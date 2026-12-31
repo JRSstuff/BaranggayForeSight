@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["pdf-lib", "node:sqlite"],
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   webpack: (config, { isServer }) => {
     if (isServer) {
       const externals = Array.isArray(config.externals)

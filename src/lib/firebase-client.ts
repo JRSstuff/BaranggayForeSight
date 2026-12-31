@@ -1,15 +1,11 @@
 "use client";
 
-import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
-import {
-  getAnalytics,
-  isSupported,
-  logEvent,
-  type Analytics,
-} from "firebase/analytics";
+import type { FirebaseApp } from "firebase/app";
+import type { Analytics } from "firebase/analytics";
 
 let clientApp: FirebaseApp | null = null;
 let analyticsInstance: Analytics | null = null;
+let logEventFn: ((analytics: Analytics, eventName: string, params?: Record<string, string | number | boolean>) => void) | null = null;
 let analyticsInitAttempted = false;
 
 function getPublicConfig() {
@@ -34,9 +30,14 @@ function getPublicConfig() {
   };
 }
 
-async function ensureAnalytics(): Promise<Analytics | null> {
+async function ensureAnalytics(): Promise<{
+  analytics: Analytics;
+  logEvent: NonNullable<typeof logEventFn>;
+} | null> {
   if (typeof window === "undefined") return null;
-  if (analyticsInstance) return analyticsInstance;
+  if (analyticsInstance && logEventFn) {
+    return { analytics: analyticsInstance, logEvent: logEventFn };
+  }
   if (analyticsInitAttempted) return null;
   analyticsInitAttempted = true;
 
@@ -44,13 +45,19 @@ async function ensureAnalytics(): Promise<Analytics | null> {
   if (!cfg || !cfg.measurementId) return null;
 
   try {
+    const [{ getApps, initializeApp }, { getAnalytics, isSupported, logEvent }] =
+      await Promise.all([
+        import("firebase/app"),
+        import("firebase/analytics"),
+      ]);
     const supported = await isSupported();
     if (!supported) return null;
     if (!clientApp) {
       clientApp = getApps()[0] ?? initializeApp(cfg);
     }
     analyticsInstance = getAnalytics(clientApp);
-    return analyticsInstance;
+    logEventFn = logEvent as NonNullable<typeof logEventFn>;
+    return { analytics: analyticsInstance, logEvent: logEventFn };
   } catch {
     return null;
   }
@@ -69,10 +76,10 @@ export function trackCivicEvent(
   params?: Record<string, string | number | boolean>
 ): void {
   if (typeof window === "undefined") return;
-  void ensureAnalytics().then((analytics) => {
-    if (!analytics) return;
+  void ensureAnalytics().then((ready) => {
+    if (!ready) return;
     try {
-      logEvent(analytics, eventName, params);
+      ready.logEvent(ready.analytics, eventName, params);
     } catch {
       // Analytics is strictly best-effort and never interrupts civic workflows
     }

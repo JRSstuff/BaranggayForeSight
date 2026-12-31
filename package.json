@@ -3,8 +3,9 @@
   "version": "0.6.0-beta.1",
   "private": true,
   "scripts": {
-    "predev": "node -e \"const fs=require('fs');if(fs.existsSync('.next/BUILD_ID'))fs.rmSync('.next',{recursive:true,force:true});\"",
-    "dev": "next dev",
+    "predev": "node -e \"const fs=require('fs');if(fs.existsSync('.next'))fs.rmSync('.next',{recursive:true,force:true});\"",
+    "dev": "next dev --turbopack",
+    "dev:webpack": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

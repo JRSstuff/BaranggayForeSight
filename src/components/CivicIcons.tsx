@@ -1,40 +1,38 @@
 "use client";
 
 import React from "react";
-import {
-  CalendarCheck,
-  Check,
-  Clock,
-  Cloud,
-  Compass,
-  Contrast,
-  Copy,
-  Database,
-  Download,
-  FileText,
-  Folder,
-  Info,
-  Lock,
-  Menu,
-  Plus,
-  Printer,
-  Radar,
-  Scan,
-  Search,
-  Send,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  Table,
-  Tag,
-  Trash,
-  UserCheck,
-  Wallet,
-  Wifi,
-  WifiOff,
-  Wrench,
-  X,
-} from "kubai-icons-react/line";
+import CalendarCheck from "kubai-icons-react/line/icons/calendar-check";
+import Check from "kubai-icons-react/line/icons/check";
+import Clock from "kubai-icons-react/line/icons/clock";
+import Cloud from "kubai-icons-react/line/icons/cloud";
+import Compass from "kubai-icons-react/line/icons/compass";
+import Contrast from "kubai-icons-react/line/icons/contrast";
+import Copy from "kubai-icons-react/line/icons/copy";
+import Database from "kubai-icons-react/line/icons/database";
+import Download from "kubai-icons-react/line/icons/download";
+import FileText from "kubai-icons-react/line/icons/file-text";
+import Folder from "kubai-icons-react/line/icons/folder";
+import Info from "kubai-icons-react/line/icons/info";
+import Lock from "kubai-icons-react/line/icons/lock";
+import Menu from "kubai-icons-react/line/icons/menu";
+import Plus from "kubai-icons-react/line/icons/plus";
+import Printer from "kubai-icons-react/line/icons/printer";
+import Radar from "kubai-icons-react/line/icons/radar";
+import Scan from "kubai-icons-react/line/icons/scan";
+import Search from "kubai-icons-react/line/icons/search";
+import Send from "kubai-icons-react/line/icons/send";
+import ShieldAlert from "kubai-icons-react/line/icons/shield-alert";
+import ShieldCheck from "kubai-icons-react/line/icons/shield-check";
+import Sparkles from "kubai-icons-react/line/icons/sparkles";
+import Table from "kubai-icons-react/line/icons/table";
+import Tag from "kubai-icons-react/line/icons/tag";
+import Trash from "kubai-icons-react/line/icons/trash";
+import UserCheck from "kubai-icons-react/line/icons/user-check";
+import Wallet from "kubai-icons-react/line/icons/wallet";
+import Wifi from "kubai-icons-react/line/icons/wifi";
+import WifiOff from "kubai-icons-react/line/icons/wifi-off";
+import Wrench from "kubai-icons-react/line/icons/wrench";
+import X from "kubai-icons-react/line/icons/x";
 
 interface IconWrapProps {
   className?: string;
