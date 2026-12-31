@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-label="Pure-code 3D civic shield and radar rings">
+  <defs>
+    <linearGradient id="sh-face" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#147D72" />
+      <stop offset="100%" stop-color="#094842" />
+    </linearGradient>
+    <linearGradient id="sh-side" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#083C36" />
+      <stop offset="100%" stop-color="#052622" />
+    </linearGradient>
+    <linearGradient id="sh-ring" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B9EFE6" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#7AD2C4" stop-opacity="0.85" />
+    </linearGradient>
+    <filter id="sh-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#0D3D38" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <!-- Back halves of orbiting mint radar rings -->
+  <g id="layer-rings-back" fill="none">
+    <path d="M 46 184 A 134 46 0 0 1 314 184" stroke="#B9EFE6" stroke-width="6" stroke-opacity="0.7" />
+    <path d="M 64 214 A 116 40 0 0 1 296 214" stroke="#9CE0D5" stroke-width="5" stroke-opacity="0.55" />
+  </g>
+
+  <!-- 3D Extruded Civic Teal Shield -->
+  <g id="layer-shield" filter="url(#sh-glow)">
+    <!-- 3D Depth Slab -->
+    <path d="M186,62 L266,94 L266,184 C266,244 226,282 186,304 C146,282 106,244 106,184 L106,94 Z" fill="url(#sh-side)" />
+    <!-- Front Beveled Face -->
+    <path d="M174,56 L254,88 L254,178 C254,238 214,276 174,298 C134,276 94,238 94,178 L94,88 Z" fill="url(#sh-face)" stroke="#B9EFE6" stroke-opacity="0.45" stroke-width="3" />
+    <!-- Recessed Inner Shield Rim -->
+    <path d="M174,76 L236,101 L236,174 C236,222 204,254 174,273 C144,254 112,222 112,174 L112,101 Z" fill="#0B544D" stroke="#B9EFE6" stroke-opacity="0.22" stroke-width="2" />
+  </g>
+
+  <!-- Raised White Checkmark -->
+  <g id="layer-check">
+    <path d="M144,174 L167,197 L212,148" fill="none" stroke="#07342F" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" transform="translate(4,6)" opacity="0.45" />
+    <path d="M144,174 L167,197 L212,148" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Front halves of orbiting mint radar rings -->
+  <g id="layer-rings-front" fill="none">
+    <path d="M 46 184 A 134 46 0 0 0 314 184" stroke="url(#sh-ring)" stroke-width="7" stroke-linecap="round" />
+    <path d="M 64 214 A 116 40 0 0 0 296 214" stroke="url(#sh-ring)" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.88" />
+  </g>
+</svg>

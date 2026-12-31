@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="BarangayForesight studio backdrop">
+  <defs>
+    <linearGradient id="bg-wall" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ECEEE8" />
+      <stop offset="56%" stop-color="#F6F7F4" />
+      <stop offset="100%" stop-color="#E5E9E2" />
+    </linearGradient>
+    <radialGradient id="bg-mint-glow" cx="50%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#B9EFE6" stop-opacity="0.52" />
+      <stop offset="60%" stop-color="#CBEAE4" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#F6F7F4" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bg-vignette" cx="50%" cy="48%" r="68%">
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="100%" stop-color="#C8CFC9" stop-opacity="0.34" />
+    </radialGradient>
+    <linearGradient id="grid-fade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8FA19B" stop-opacity="0" />
+      <stop offset="28%" stop-color="#8FA19B" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#8FA19B" stop-opacity="0.42" />
+    </linearGradient>
+  </defs>
+
+  <g id="layer-studio-wall">
+    <rect width="1920" height="1080" fill="url(#bg-wall)" />
+    <rect width="1920" height="1080" fill="url(#bg-mint-glow)" />
+  </g>
+
+  <!-- Receding perspective architectural grid on floor plane -->
+  <g id="layer-floor-grid" stroke="url(#grid-fade)" stroke-width="1.4" fill="none">
+    <!-- Horizontal depth lines -->
+    <line x1="0" y1="640" x2="1920" y2="640" stroke-opacity="0.18" />
+    <line x1="0" y1="676" x2="1920" y2="676" stroke-opacity="0.26" />
+    <line x1="0" y1="720" x2="1920" y2="720" stroke-opacity="0.34" />
+    <line x1="0" y1="774" x2="1920" y2="774" stroke-opacity="0.42" />
+    <line x1="0" y1="840" x2="1920" y2="840" stroke-opacity="0.5" />
+    <line x1="0" y1="920" x2="1920" y2="920" stroke-opacity="0.58" />
+    <line x1="0" y1="1016" x2="1920" y2="1016" stroke-opacity="0.65" />
+
+    <!-- Perspective vanishing rays from (960, 480) -->
+    <line x1="960" y1="620" x2="960" y2="1080" />
+    <line x1="880" y1="620" x2="730" y2="1080" />
+    <line x1="1040" y1="620" x2="1190" y2="1080" />
+    <line x1="800" y1="620" x2="490" y2="1080" />
+    <line x1="1120" y1="620" x2="1430" y2="1080" />
+    <line x1="720" y1="620" x2="230" y2="1080" />
+    <line x1="1200" y1="620" x2="1690" y2="1080" />
+    <line x1="640" y1="620" x2="-60" y2="1080" />
+    <line x1="1280" y1="620" x2="1980" y2="1080" />
+    <line x1="560" y1="620" x2="-360" y2="1080" />
+    <line x1="1360" y1="620" x2="2280" y2="1080" />
+  </g>
+
+  <rect width="1920" height="1080" fill="url(#bg-vignette)" />
+</svg>

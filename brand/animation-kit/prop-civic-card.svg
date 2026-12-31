@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 400" width="360" height="400" role="img" aria-label="Pure-code 3D frosted glass civic card">
+  <defs>
+    <linearGradient id="cd-stone" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E4E8E1" />
+    </linearGradient>
+    <linearGradient id="cd-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DDF7F2" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#AEE6DC" stop-opacity="0.82" />
+    </linearGradient>
+    <linearGradient id="cd-ochre" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C88E1A" />
+      <stop offset="100%" stop-color="#8B5B00" />
+    </linearGradient>
+    <filter id="cd-shadow" x="-20%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#0D3D38" flood-opacity="0.18" />
+    </filter>
+  </defs>
+
+  <!-- Isometric tilted 3D card group -->
+  <g filter="url(#cd-shadow)" transform="translate(180, 200) skewY(13) translate(-180, -200)">
+    <!-- Back warm-stone slab -->
+    <g id="layer-card-back">
+      <rect x="96" y="42" width="194" height="264" rx="22" fill="#CFD6CE" />
+      <rect x="86" y="42" width="194" height="264" rx="22" fill="url(#cd-stone)" stroke="#FFFFFF" stroke-width="2" />
+    </g>
+
+    <!-- Front frosted mint-glass pane -->
+    <g id="layer-card-glass">
+      <rect x="68" y="64" width="194" height="264" rx="22" fill="#82C9BC" fill-opacity="0.45" />
+      <rect x="60" y="64" width="194" height="264" rx="22" fill="url(#cd-glass)" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2.5" />
+
+      <!-- Warm Ochre status pill -->
+      <rect x="172" y="92" width="60" height="22" rx="11" fill="#6D4600" transform="translate(3,3)" opacity="0.35" />
+      <rect x="172" y="92" width="60" height="22" rx="11" fill="url(#cd-ochre)" />
+
+      <!-- Mint progress bars -->
+      <rect x="84" y="132" width="148" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.55" />
+      <rect x="84" y="132" width="112" height="14" rx="7" fill="#0D5C54" fill-opacity="0.65" />
+
+      <rect x="84" y="158" width="148" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.55" />
+      <rect x="84" y="158" width="84" height="14" rx="7" fill="#187E73" fill-opacity="0.65" />
+
+      <!-- Crisp geometric text-free ledger lines -->
+      <rect x="84" y="200" width="146" height="10" rx="5" fill="#FFFFFF" />
+      <rect x="84" y="222" width="146" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.9" />
+      <rect x="84" y="244" width="108" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.85" />
+      <rect x="200" y="244" width="30" height="10" rx="5" fill="#0D5C54" fill-opacity="0.45" />
+      <rect x="84" y="266" width="128" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.8" />
+    </g>
+  </g>
+</svg>

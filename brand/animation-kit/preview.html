@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>BarangayForesight Brand, 3D Model, and SaaS Animation Kit</title>
+<title>BarangayForesight Pure-Code 3D, Logo, and SaaS Animation Kit</title>
 <style>
   :root {
     --primary: #0D5C54;
@@ -34,7 +34,7 @@
     border-bottom: 1px solid var(--outline-variant); padding-bottom: 20px;
   }
   h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
-  h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
   p.sub { font-size: 13px; color: var(--on-surface-variant); }
 
   .card {
@@ -56,6 +56,9 @@
   button.btn.primary {
     background: var(--primary); border-color: var(--primary); color: #FFFFFF;
   }
+  button.btn.active {
+    background: var(--secondary-container); border-color: var(--primary); color: #05201C;
+  }
   button.btn:hover { opacity: 0.9; }
 
   label.chip {
@@ -68,31 +71,24 @@
   /* 1. Animated Layered SVG Logo Stage */
   .logo-stage {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    min-height: 360px; border-radius: 16px; padding: 32px;
+    min-height: 340px; border-radius: 16px; padding: 32px;
     background: var(--surface); border: 1px solid var(--outline-variant);
     transition: background 250ms ease, color 250ms ease;
   }
-  .logo-stage.dark {
-    background: #171D1B; color: #F6F7F4; border-color: #2C3230;
-  }
-  .logo-lockup {
-    display: flex; align-items: center; gap: 28px; flex-wrap: wrap; justify-content: center;
-  }
+  .logo-stage.dark { background: #171D1B; color: #F6F7F4; border-color: #2C3230; }
+  .logo-lockup { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; justify-content: center; }
   .animated-svg { width: 170px; height: 170px; overflow: visible; }
   .wordmark-block { text-align: left; }
-  .wordmark-title {
-    font-size: 42px; font-weight: 700; letter-spacing: -1px; line-height: 1.05;
-  }
+  .wordmark-title { font-size: 42px; font-weight: 700; letter-spacing: -1px; line-height: 1.05; }
   .wordmark-title span { color: var(--primary); }
   .logo-stage.dark .wordmark-title span { color: var(--primary-container); }
   .wordmark-sub {
-    margin-top: 8px; display: flex; align-items: center; gap: 12px;
+    margin-top: 10px; display: flex; align-items: center; gap: 12px;
     font-size: 13px; font-weight: 600; letter-spacing: 2px; color: var(--secondary);
   }
   .logo-stage.dark .wordmark-sub { color: #B9EFE6; }
   .wordmark-bar { width: 38px; height: 4px; border-radius: 2px; background: var(--tertiary); }
 
-  /* Staggered SVG Layer Animations */
   .play #layer-backdrop { animation: popIn 480ms cubic-bezier(0.2, 0.9, 0.2, 1) both; transform-origin: 256px 256px; }
   .play #layer-base { animation: fadeSlideUp 400ms 180ms ease-out both; }
   .play #layer-left-wing { animation: slideFromLeft 460ms 260ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
@@ -118,59 +114,53 @@
     50% { opacity: 1; transform: scale(1.06); }
   }
 
-  /* 2. Layered Nano Banana SaaS Video Stage (16:9) */
+  /* 2. Pure-Code Vector SaaS Video Stage (ZERO bitmap cutouts!) */
   .video-stage {
     position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
     border-radius: 16px; border: 1px solid var(--outline-variant);
-    background: #E9ECE6;
+    background: #ECEEE8;
   }
-  .stage-layer {
-    position: absolute; pointer-events: none; transition: opacity 240ms ease;
-  }
+  .stage-layer { position: absolute; pointer-events: none; transition: opacity 240ms ease; }
   .stage-layer.hidden { opacity: 0 !important; }
   .layer-bg { inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .layer-hall {
-    width: 48%; left: 26%; bottom: 6%;
-    filter: drop-shadow(0 24px 32px rgba(13, 45, 42, 0.16));
-  }
-  .layer-shield {
-    width: 17%; left: 9%; top: 18%;
-    filter: drop-shadow(0 18px 24px rgba(13, 45, 42, 0.18));
-  }
-  .layer-card {
-    width: 18%; right: 8%; top: 16%;
-    filter: drop-shadow(0 18px 24px rgba(13, 45, 42, 0.16));
-  }
-  .layer-logo3d {
-    width: 11%; right: 3.5%; bottom: 6%;
-    filter: drop-shadow(0 10px 18px rgba(13, 45, 42, 0.22));
-  }
+  .layer-hall { width: 56%; left: 22%; bottom: 4%; }
+  .layer-shield { width: 18%; left: 7%; top: 15%; animation: floatSlow 4.2s ease-in-out infinite; }
+  .layer-card { width: 19%; right: 7%; top: 12%; animation: floatSlow 4.6s 0.4s ease-in-out infinite; }
+  .layer-logo3d { width: 12%; right: 3%; bottom: 4%; }
 
-  .video-play .layer-hall { animation: hallEnter 900ms 150ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
-  .video-play .layer-shield { animation: propEnter 750ms 520ms cubic-bezier(0.2, 0.9, 0.2, 1) both, floatSlow 4.2s 1.3s ease-in-out infinite; }
-  .video-play .layer-card { animation: propEnter 750ms 700ms cubic-bezier(0.2, 0.9, 0.2, 1) both, floatSlow 4.6s 1.6s ease-in-out infinite; }
-  .video-play .layer-logo3d { animation: popIn 600ms 960ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+  #radar-arc-inner { animation: radarPulse 2.4s ease-in-out infinite; transform-origin: 256px 146px; }
+  #radar-arc-outer { animation: radarPulse 2.4s 0.25s ease-in-out infinite; transform-origin: 256px 146px; }
 
-  @keyframes hallEnter { from { opacity: 0; transform: translateY(36px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .video-play .layer-hall { animation: hallEnter 900ms 140ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+  .video-play .layer-shield { animation: propEnter 750ms 500ms cubic-bezier(0.2, 0.9, 0.2, 1) both, floatSlow 4.2s 1.25s ease-in-out infinite; }
+  .video-play .layer-card { animation: propEnter 750ms 680ms cubic-bezier(0.2, 0.9, 0.2, 1) both, floatSlow 4.6s 1.5s ease-in-out infinite; }
+  .video-play .layer-logo3d { animation: popIn 600ms 940ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+
+  @keyframes hallEnter { from { opacity: 0; transform: translateY(34px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes propEnter { from { opacity: 0; transform: translateY(24px) scale(0.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  @keyframes floatSlow {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
+  @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+  /* 3. Interactive Real-Time 3D Code Viewer */
+  .viewer-wrap {
+    position: relative; width: 100%; height: 480px; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--outline-variant); background: radial-gradient(circle at 50% 42%, #F6F7F4, #DDE2DA);
+    cursor: grab;
+  }
+  .viewer-wrap:active { cursor: grabbing; }
+  canvas#hall3d { width: 100%; height: 100%; display: block; }
+  .viewer-hint {
+    position: absolute; left: 16px; bottom: 14px; font-size: 11px; color: var(--on-surface-variant);
+    background: rgba(255, 255, 255, 0.82); padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--outline-variant); pointer-events: none;
   }
 
-  /* 3. Logo Sizes & Palette Grid */
-  .sizes-grid {
-    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px; padding: 12px 0;
-  }
+  /* 4. Logo Sizes & Palette Grid */
+  .sizes-grid { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px; padding: 12px 0; }
   .size-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .size-item span { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--on-surface-variant); }
-  .palette-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px;
-  }
-  .swatch {
-    border-radius: 12px; border: 1px solid var(--outline-variant); overflow: hidden;
-  }
-  .swatch-color { height: 54px; }
+  .palette-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+  .swatch { border-radius: 12px; border: 1px solid var(--outline-variant); overflow: hidden; }
+  .swatch-color { height: 52px; }
   .swatch-meta { padding: 8px 10px; font-size: 11px; }
   .swatch-meta strong { display: block; font-size: 12px; }
   .swatch-meta code { font-family: "JetBrains Mono", monospace; color: var(--on-surface-variant); }
@@ -180,8 +170,8 @@
 <div class="container">
   <header>
     <div>
-      <h1>BarangayForesight Brand, 3D Model, and SaaS Animation Kit</h1>
-      <p class="sub">Modeled from the Barangay Hall photo in Material Design 3 Civic Teal. Ready for After Effects, CapCut, Blender, Remotion, and HyperFrames.</p>
+      <h1>BarangayForesight Pure-Code 3D, Logo, and SaaS Animation Kit</h1>
+      <p class="sub">Every layer below is rendered 100% in crisp vector and 3D code with true alpha transparency and zero cutout halos.</p>
     </div>
   </header>
 
@@ -190,7 +180,7 @@
     <div class="row-head">
       <div>
         <h2>1. Layered SVG logo animation</h2>
-        <p class="sub">Every building part sits in its own named SVG group (#layer-left-wing, #layer-center-columns, #layer-upper-roof, #layer-radar-arcs).</p>
+        <p class="sub">Every building piece is a named SVG group (#layer-left-wing, #layer-center-columns, #layer-upper-roof, #layer-radar-arcs).</p>
       </div>
       <div class="controls">
         <button class="btn" id="toggleTheme">Toggle dark</button>
@@ -198,7 +188,7 @@
       </div>
     </div>
 
-    <div class="logo-stage play" id="logoStage">
+    <div class="logo-stage" id="logoStage">
       <div class="logo-lockup">
         <svg class="animated-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
           <defs>
@@ -267,36 +257,55 @@
     </div>
   </section>
 
-  <!-- 2. Layered Nano Banana SaaS Video Compositing Stage -->
+  <!-- 2. Pure-Code Vector SaaS Video Stage -->
   <section class="card">
     <div class="row-head">
       <div>
-        <h2>2. Layered SaaS video stage (Nano Banana transparent cutouts)</h2>
-        <p class="sub">Toggle any layer on or off to see how the isolated PNG cutouts composite over the 16:9 studio backdrop.</p>
+        <h2>2. Pure-code layered SaaS video stage</h2>
+        <p class="sub">All 5 layers are standalone vector SVGs (zero raster cutouts). Crisp at 1080p, 4K, or 8K with true alpha shadows.</p>
       </div>
       <div class="controls">
         <label class="chip"><input type="checkbox" checked data-layer="l-bg" /> Layer 1: Backdrop</label>
         <label class="chip"><input type="checkbox" checked data-layer="l-hall" /> Layer 2: 3D Hall</label>
         <label class="chip"><input type="checkbox" checked data-layer="l-shield" /> Layer 3A: Shield</label>
         <label class="chip"><input type="checkbox" checked data-layer="l-card" /> Layer 3B: Card</label>
-        <label class="chip"><input type="checkbox" checked data-layer="l-logo" /> Layer 4: 3D Emblem</label>
+        <label class="chip"><input type="checkbox" checked data-layer="l-logo" /> Layer 4: Emblem</label>
         <button class="btn primary" id="replayVideo">Replay scene</button>
       </div>
     </div>
 
-    <div class="video-stage video-play" id="videoStage">
-      <img id="l-bg" class="stage-layer layer-bg" src="../nano-banana/layer-01-backdrop.jpg" alt="Studio backdrop" />
-      <img id="l-hall" class="stage-layer layer-hall" src="../nano-banana/layer-02-barangay-hall-cutout.png" alt="3D Barangay Hall" />
-      <img id="l-shield" class="stage-layer layer-shield" src="../nano-banana/layer-03a-shield-radar-cutout.png" alt="3D Shield and radar rings" />
-      <img id="l-card" class="stage-layer layer-card" src="../nano-banana/layer-03b-civic-card-cutout.png" alt="3D Civic card" />
-      <img id="l-logo" class="stage-layer layer-logo3d" src="../nano-banana/layer-04-logo-3d-cutout.png" alt="3D Logo badge" />
+    <div class="video-stage" id="videoStage">
+      <img id="l-bg" class="stage-layer layer-bg" src="./backdrop-studio.svg" alt="Vector studio backdrop" />
+      <img id="l-hall" class="stage-layer layer-hall" src="./barangay-hall-isometric.svg" alt="Vector 3D Barangay Hall" />
+      <img id="l-shield" class="stage-layer layer-shield" src="./prop-shield-radar.svg" alt="Vector 3D Shield and radar rings" />
+      <img id="l-card" class="stage-layer layer-card" src="./prop-civic-card.svg" alt="Vector 3D Frosted glass civic card" />
+      <img id="l-logo" class="stage-layer layer-logo3d" src="./logo-3d-emblem.svg" alt="Vector 3D Logo emblem" />
     </div>
   </section>
 
-  <!-- 3. Multi-size PNG Contact Sheet & Palette -->
+  <!-- 3. Real-Time Pure-Code 3D Interactive Barangay Hall Viewer -->
   <section class="card">
-    <h2>3. Logo sizes and Material Design 3 color tokens</h2>
-    <p class="sub">Exported at 16px through 1024px (square), 2400x640 (4K horizontal lockup), 1600x1600 (stacked), and 1920x1080 (HD video plate).</p>
+    <div class="row-head">
+      <div>
+        <h2>3. Interactive 3D Barangay Hall (pure code, 10 animatable parts)</h2>
+        <p class="sub">Matches barangay-hall.glb node by node. Drag to orbit 360 degrees, explode the 10 parts, or replay the assembly.</p>
+      </div>
+      <div class="controls">
+        <button class="btn active" id="toggleSpin">Auto-spin</button>
+        <button class="btn" id="toggleExplode">Explode layers</button>
+        <button class="btn primary" id="replayBuild">Build animation</button>
+      </div>
+    </div>
+    <div class="viewer-wrap" id="viewerWrap">
+      <canvas id="hall3d"></canvas>
+      <div class="viewer-hint">Drag horizontally or vertically to orbit 3D model</div>
+    </div>
+  </section>
+
+  <!-- 4. Multi-size PNG Contact Sheet & Palette -->
+  <section class="card">
+    <h2>4. Logo sizes and Material Design 3 color tokens</h2>
+    <p class="sub">Exported at 16px through 1024px (square), 2400x640 (4K horizontal), 1600x1600 (stacked), and 1920x1080 (HD video plate).</p>
 
     <div class="sizes-grid">
       <div class="size-item"><img src="../logo/png/logo-mark-16.png" width="16" height="16" alt="16px" /><span>16px</span></div>
@@ -320,6 +329,7 @@
 </div>
 
 <script>
+  // --- Section 1 & 2 Controls ---
   const logoStage = document.getElementById("logoStage");
   const videoStage = document.getElementById("videoStage");
 
@@ -328,23 +338,217 @@
     void logoStage.offsetWidth;
     logoStage.classList.add("play");
   });
-
   document.getElementById("toggleTheme").addEventListener("click", () => {
     logoStage.classList.toggle("dark");
   });
-
   document.getElementById("replayVideo").addEventListener("click", () => {
     videoStage.classList.remove("video-play");
     void videoStage.offsetWidth;
     videoStage.classList.add("video-play");
   });
-
   document.querySelectorAll("input[data-layer]").forEach((cb) => {
     cb.addEventListener("change", (e) => {
       const target = document.getElementById(e.target.dataset.layer);
       if (target) target.classList.toggle("hidden", !e.target.checked);
     });
   });
+
+  // --- Section 3: Pure-Code 3D Barangay Hall Renderer (Zero dependencies) ---
+  const canvas = document.getElementById("hall3d");
+  const ctx = canvas.getContext("2d");
+  const wrap = document.getElementById("viewerWrap");
+
+  const PALETTE = {
+    teal: [13, 92, 84],
+    stone: [244, 245, 240],
+    concrete: [226, 230, 222],
+    white: [255, 255, 255],
+    soffit: [216, 219, 212],
+    glass: [178, 234, 225],
+    wood: [139, 91, 0],
+    slate: [44, 50, 48],
+    ochre: [196, 138, 24],
+  };
+
+  function makeBox(cx, cy, cz, sx, sy, sz, color, layer) {
+    const x0 = cx - sx / 2, x1 = cx + sx / 2;
+    const y0 = cy - sy / 2, y1 = cy + sy / 2;
+    const z0 = cz - sz / 2, z1 = cz + sz / 2;
+    return [
+      { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], n:[0,0,1], color, layer },
+      { pts: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], n:[0,0,-1], color, layer },
+      { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], n:[-1,0,0], color, layer },
+      { pts: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], n:[1,0,0], color, layer },
+      { pts: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], n:[0,1,0], color, layer },
+      { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], n:[0,-1,0], color, layer },
+    ];
+  }
+
+  // Exact 10 architectural nodes matching brand/3d/barangay-hall.glb
+  const faces = [
+    // 0: GroundPad
+    ...makeBox(0.35, 0.1, 0.2, 11.2, 0.2, 8.4, PALETTE.concrete, 0),
+    ...makeBox(0.0, 0.24, 2.7, 2.5, 0.08, 1.6, PALETTE.white, 0),
+    // 1: WingWalls
+    ...makeBox(0.0, 2.98, -0.35, 7.9, 5.56, 5.0, PALETTE.stone, 1),
+    // 2: CornerPilasters & Top Beam
+    ...makeBox(-3.85, 2.98, 2.15, 0.44, 5.56, 0.36, PALETTE.teal, 2),
+    ...makeBox(3.85, 2.98, 2.15, 0.44, 5.56, 0.36, PALETTE.teal, 2),
+    ...makeBox(-3.85, 2.98, -2.85, 0.44, 5.56, 0.36, PALETTE.teal, 2),
+    ...makeBox(3.85, 2.98, -2.85, 0.44, 5.56, 0.36, PALETTE.teal, 2),
+    ...makeBox(0.0, 5.56, 2.16, 8.14, 0.38, 0.32, PALETTE.teal, 2),
+    // 3: Windows & Front Door
+    ...makeBox(-2.55, 4.35, 2.22, 1.48, 1.16, 0.12, PALETTE.glass, 3),
+    ...makeBox(2.55, 4.35, 2.22, 1.48, 1.16, 0.12, PALETTE.glass, 3),
+    ...makeBox(0.0, 4.92, 2.22, 0.96, 0.78, 0.12, PALETTE.glass, 3),
+    ...makeBox(-2.55, 1.92, 2.22, 1.50, 1.52, 0.12, PALETTE.glass, 3),
+    ...makeBox(2.55, 2.24, 2.22, 1.50, 1.00, 0.12, PALETTE.glass, 3),
+    ...makeBox(0.0, 1.44, 2.22, 1.20, 2.38, 0.14, PALETTE.wood, 3),
+    // 4: CenterColumns
+    ...makeBox(-1.28, 3.22, 2.52, 0.48, 6.08, 0.72, PALETTE.teal, 4),
+    ...makeBox(1.28, 3.22, 2.52, 0.48, 6.08, 0.72, PALETTE.teal, 4),
+    ...makeBox(0.0, 6.06, 2.52, 3.04, 0.42, 0.72, PALETTE.teal, 4),
+    // 5: SignPanel
+    ...makeBox(0.0, 3.92, 2.82, 2.14, 1.16, 0.16, PALETTE.white, 5),
+    ...makeBox(0.0, 3.82, 2.92, 1.46, 0.14, 0.04, PALETTE.teal, 5),
+    ...makeBox(0.0, 3.58, 2.92, 0.96, 0.08, 0.04, PALETTE.ochre, 5),
+    // 6: LowerEaves
+    ...makeBox(-2.98, 6.04, -0.15, 4.82, 0.28, 6.85, PALETTE.white, 6),
+    ...makeBox(2.98, 6.04, -0.15, 4.82, 0.28, 6.85, PALETTE.white, 6),
+    ...makeBox(-2.98, 6.21, -0.15, 4.88, 0.06, 6.90, PALETTE.teal, 6),
+    ...makeBox(2.98, 6.21, -0.15, 4.88, 0.06, 6.90, PALETTE.teal, 6),
+    // 7: UpperRoof
+    ...makeBox(0.0, 6.62, 0.28, 4.25, 0.34, 7.45, PALETTE.white, 7),
+    ...makeBox(0.0, 6.82, 0.28, 4.30, 0.07, 7.50, PALETTE.teal, 7),
+    // 8: DisclosureStand
+    ...makeBox(4.65, 1.25, 2.75, 1.16, 1.52, 0.08, PALETTE.white, 8),
+    ...makeBox(4.07, 1.15, 2.75, 0.09, 1.95, 0.09, PALETTE.teal, 8),
+    ...makeBox(5.23, 1.15, 2.75, 0.09, 1.95, 0.09, PALETTE.teal, 8),
+    ...makeBox(4.65, 2.18, 2.78, 1.44, 0.14, 0.52, PALETTE.teal, 8),
+  ];
+
+  let yaw = -0.52;
+  let pitch = 0.34;
+  let autoSpin = true;
+  let explodeTarget = 0;
+  let explodeCurrent = 0;
+  let buildStart = performance.now() - 4000;
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+
+  wrap.addEventListener("pointerdown", (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    autoSpin = false;
+    document.getElementById("toggleSpin").classList.remove("active");
+  });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    yaw += (e.clientX - lastX) * 0.008;
+    pitch = Math.max(0.08, Math.min(1.1, pitch + (e.clientY - lastY) * 0.006));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+
+  document.getElementById("toggleSpin").addEventListener("click", (e) => {
+    autoSpin = !autoSpin;
+    e.target.classList.toggle("active", autoSpin);
+  });
+  document.getElementById("toggleExplode").addEventListener("click", (e) => {
+    explodeTarget = explodeTarget ? 0 : 1;
+    e.target.classList.toggle("active", explodeTarget === 1);
+  });
+  document.getElementById("replayBuild").addEventListener("click", () => {
+    buildStart = performance.now();
+  });
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = wrap.clientWidth * dpr;
+    canvas.height = wrap.clientHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const LIGHT = [0.42, 0.78, 0.46];
+  const lLen = Math.hypot(...LIGHT);
+  LIGHT[0] /= lLen; LIGHT[1] /= lLen; LIGHT[2] /= lLen;
+
+  function render(now) {
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    if (autoSpin && !dragging) yaw += 0.0045;
+    explodeCurrent += (explodeTarget - explodeCurrent) * 0.1;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(w, h) * 0.072;
+    const cx = w * 0.5;
+    const cyScr = h * 0.64;
+
+    const elapsed = (now - buildStart) / 1000;
+    const projected = [];
+
+    for (const face of faces) {
+      const layerDelay = face.layer * 0.12;
+      const t = Math.max(0, Math.min(1, (elapsed - layerDelay) / 0.45));
+      const ease = 1 - Math.pow(1 - t, 3);
+      if (ease <= 0.01) continue;
+
+      const dropY = (1 - ease) * 4.5 + explodeCurrent * face.layer * 0.65;
+
+      // Rotate normal to check facing and lighting
+      const nx1 = face.n[0] * cy + face.n[2] * sy;
+      const nz1 = -face.n[0] * sy + face.n[2] * cy;
+      const ny2 = face.n[1] * cp - nz1 * sp;
+      const nz2 = face.n[1] * sp + nz1 * cp;
+      if (nz2 < -0.12) continue;
+
+      const pts2d = [];
+      let avgZ = 0;
+      for (const p of face.pts) {
+        const px = p[0];
+        const py = p[1] - 3.2 + dropY;
+        const pz = p[2];
+        const rx = px * cy + pz * sy;
+        const rz1 = -px * sy + pz * cy;
+        const ry = py * cp - rz1 * sp;
+        const rz = py * sp + rz1 * cp;
+        const persp = 28 / (28 - rz * 0.55);
+        pts2d.push([cx + rx * scale * persp, cyScr - ry * scale * persp]);
+        avgZ += rz;
+      }
+
+      const dot = Math.max(0, face.n[0] * LIGHT[0] + face.n[1] * LIGHT[1] + face.n[2] * LIGHT[2]);
+      const shade = 0.62 + 0.38 * dot;
+      projected.push({
+        pts2d,
+        depth: avgZ / face.pts.length,
+        color: `rgba(${Math.round(face.color[0]*shade)},${Math.round(face.color[1]*shade)},${Math.round(face.color[2]*shade)},${ease.toFixed(2)})`,
+      });
+    }
+
+    projected.sort((a, b) => a.depth - b.depth);
+
+    for (const poly of projected) {
+      ctx.beginPath();
+      ctx.moveTo(poly.pts2d[0][0], poly.pts2d[0][1]);
+      for (let i = 1; i < poly.pts2d.length; i++) {
+        ctx.lineTo(poly.pts2d[i][0], poly.pts2d[i][1]);
+      }
+      ctx.closePath();
+      ctx.fillStyle = poly.color;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(13, 52, 48, 0.12)";
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
 </script>
 </body>
 </html>

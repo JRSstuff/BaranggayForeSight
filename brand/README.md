@@ -36,19 +36,19 @@ Animatable 3D node names inside `barangay-hall.glb`:
 9. `WindowsAndGrilles`
 10. `DisclosureStand`
 
-## 2. Layered Nano Banana SaaS video pack (`brand/nano-banana/`)
+## 2. Pure-code vector SaaS video layers (`brand/animation-kit/`)
 
-Isolated studio renders and alpha-transparent PNG cutouts ready for multi-layer compositing in CapCut, After Effects, Premiere, DaVinci Resolve, or HyperFrames.
+Recreated 100% in code as standalone transparent SVGs so there are zero raster cutout halos at any resolution (1080p, 4K, or 8K):
 
 | Layer | File | Purpose |
 | --- | --- | --- |
-| Layer 1 | `layer-01-backdrop.jpg` | 16:9 warm stone studio cyclorama with soft mint horizon glow and subtle grid |
-| Layer 2 | `layer-02-barangay-hall-cutout.png` | Transparent 3D isometric Barangay Hall modeled after the photo (`layer-02-barangay-hall-3d.png` original included) |
-| Layer 3A | `layer-03a-shield-radar-cutout.png` | Transparent 3D Civic Teal security shield with checkmark and mint radar rings |
-| Layer 3B | `layer-03b-civic-card-cutout.png` | Transparent 3D frosted glass document card with ochre badge and progress bars |
-| Layer 4 | `layer-04-logo-3d-cutout.png` | Transparent 3D extruded Civic Teal logo emblem for intro and outro stingers |
+| Layer 1 | `backdrop-studio.svg` | 1920x1080 vector warm stone studio cyclorama with soft mint horizon glow and perspective grid |
+| Layer 2 | `barangay-hall-isometric.svg` | Layered isometric 3D Barangay Hall vector (`#hall-ground-pad`, `#hall-wing-walls`, `#hall-corner-pilasters`, `#hall-windows`, `#hall-front-door`, `#hall-center-portal`, `#hall-lower-eaves`, `#hall-upper-roof`, `#hall-disclosure-stand`) |
+| Layer 3A | `prop-shield-radar.svg` | Vector 3D Civic Teal shield with checkmark and mint orbiting radar rings |
+| Layer 3B | `prop-civic-card.svg` | Vector 3D frosted mint-glass document card with warm ochre badge and progress bars |
+| Layer 4 | `logo-3d-emblem.svg` | Vector 3D extruded Civic Teal logo emblem with smooth vector shadow |
 
-Run `python brand/nano-banana/extract_layers.py` to re-extract transparent cutouts if you regenerate any plate.
+Reference Nano Banana concept plates remain stored in `brand/nano-banana/` for visual reference.
 
 ## 3. Layered SVG logo system (`brand/logo/svg/`)
 
