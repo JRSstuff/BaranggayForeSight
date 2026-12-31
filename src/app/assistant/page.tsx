@@ -8,7 +8,6 @@ import {
   CalendarPlus,
   CheckCircle2,
   ClipboardCopy,
-  Cpu,
   Download,
   ExternalLink,
   FileText,
@@ -18,20 +17,19 @@ import {
 import {
   KubaiCloud,
   KubaiCopy,
-  KubaiDatabase,
   KubaiDownload,
   KubaiFolder,
   KubaiSend,
   KubaiSparkles,
   KubaiTable,
   KubaiTrash,
-  KubaiWrench,
 } from "@/components/CivicIcons";
 import { useOffline } from "@/components/OfflineContext";
 import {
   AiModeBadge,
   CacheBadge,
   ErrorBanner,
+  InlineLoadingCard,
   LoadingPanel,
 } from "@/components/StatusPrimitives";
 import { trackCivicEvent } from "@/lib/firebase-client";
@@ -53,9 +51,21 @@ type AssistantTab = "copilot" | "draft" | "workspace";
 
 const LANG_OPTIONS: { code: BriefLanguage; label: string }[] = [
   { code: "en", label: "English" },
-  { code: "ceb", label: "Bisaya (CDO)" },
+  { code: "ceb", label: "Bisaya" },
   { code: "tl", label: "Tagalog" },
 ];
+
+const TOOL_LABELS: Record<string, string> = {
+  get_voucher_checks: "Checked vouchers",
+  get_budget_summary: "Checked budget",
+  get_active_alerts: "Checked alerts",
+  verify_ledger_integrity: "Checked records",
+  get_bdrrmf_and_bfdp_status: "Checked disaster fund",
+};
+
+function formatToolLabel(name: string): string {
+  return TOOL_LABELS[name] ?? "Checked records";
+}
 
 const DRAFT_TEMPLATES: {
   id: DraftTemplateType;
@@ -65,33 +75,33 @@ const DRAFT_TEMPLATES: {
 }[] = [
   {
     id: "SUPPLEMENTAL_ORDINANCE",
-    label: "Supplemental Ordinance",
-    office: "Sangguniang Barangay",
-    desc: "Formal realignment ordinance addressing updated budget allocations.",
+    label: "Budget update ordinance",
+    office: "Council",
+    desc: "Records changes to an approved budget line.",
   },
   {
     id: "ANNEX7_CORRECTION",
-    label: "Annex 7 Correction Memo",
-    office: "Barangay Treasurer",
-    desc: "Explains & reconciles blank Sec. D or stale BFR annex rows.",
+    label: "Quarterly report correction",
+    office: "Treasurer",
+    desc: "Fixes blank spending lines in the quarterly report.",
   },
   {
     id: "BDRRMF_TRANSMITTAL",
-    label: "BDRRMF Transmittal",
-    office: "BDRRMC / CDRRMD",
-    desc: "Transmits utilization report & Year-5 STF reversion action plan.",
+    label: "Disaster fund letter",
+    office: "Disaster desk",
+    desc: "Shares fund usage and expiring balance plans.",
   },
   {
     id: "DEV_FUND_CORRECTION",
-    label: "20% Dev Fund Correction",
-    office: "Barangay Secretary",
-    desc: "Reconciles project naming & PGCA coding discrepancies.",
+    label: "Development fund fix",
+    office: "Secretary",
+    desc: "Fixes duplicate project names or account codes.",
   },
   {
     id: "COA_PREAUDIT_MEMO",
-    label: "COA Pre-Audit Advisory",
-    office: "Punong Barangay",
-    desc: "Documents parallel pre-signing checks & hash verification status.",
+    label: "Pre-audit note",
+    office: "Captain",
+    desc: "Notes review checks made before signing.",
   },
 ];
 
@@ -99,43 +109,43 @@ function getStarterPrompts(role: OfficialRole, lang: BriefLanguage): string[] {
   if (lang === "ceb") {
     return [
       "Unsa ang pinakakritikal nga alerto sa badyet ug voucher karon?",
-      "Check kon naa bay stale o overdraft nga disbursement voucher.",
-      "Pila na lang ang BDRRMF ug unsa ang hapit na ma-revert?",
-      "Verified ba ang SHA-256 ledger chain nato karon?",
+      "Naa bay outdated o sobra nga voucher?",
+      "Pila na lang ang pundo sa disaster fund?",
+      "Intact ba ang atong saved records?",
     ];
   }
   if (lang === "tl") {
     return [
-      "Ano ang pinakakritikal na alerto sa budget at voucher ngayon?",
-      "Suriin kung may stale o overdraft na disbursement voucher.",
-      "Kumusta ang BDRRMF utilization at Year-5 reversion risk?",
-      "Buo ba at verified ang SHA-256 ledger chain natin?",
+      "Ano ang pinakamahalagang alerto sa budget ngayon?",
+      "May outdated o lagpas na voucher ba?",
+      "Kumusta ang natitirang disaster fund?",
+      "Kumpleto ba ang saved records natin?",
     ];
   }
   const byRole: Record<OfficialRole, string[]> = {
     "Punong Barangay": [
-      "Summarize our highest-priority risks before the council session.",
-      "Are any pending vouchers stale or causing overdrafts?",
-      "What is our BDRRMF reversion exposure and BFDP compliance status?",
-      "Verify the SHA-256 ledger chain integrity right now.",
+      "What are the top items to discuss in the meeting?",
+      "Are any vouchers over budget or outdated?",
+      "How much disaster fund is left or expiring?",
+      "Are all saved records intact?",
     ],
     "Barangay Treasurer": [
-      "List every pending voucher that fails budget version or balance checks.",
-      "Which budget lines are closest to their statutory cap or overdraft?",
-      "What is the exact BDRRMF Year-5 expiring balance?",
-      "Verify SHA-256 ledger integrity for audit turnover readiness.",
+      "Which vouchers fail budget checks?",
+      "Which budget lines are nearly used up?",
+      "What disaster fund amount is expiring?",
+      "Are all saved records intact?",
     ],
     "Barangay Secretary": [
-      "What BFDP postings and Annex 7 disclosures need immediate follow-up?",
-      "Summarize recent ordinance amendments and impacted vouchers.",
-      "Check BDRRMF pending deliverables for council minutes.",
-      "Are all ledger records verified and free of tampering?",
+      "Which public reports need follow-up?",
+      "Summarize recent budget changes.",
+      "What disaster fund items are still pending?",
+      "Are all saved records intact?",
     ],
     "BAC Chair": [
-      "Which procurement vouchers or canvass lines are affected by budget drift?",
-      "Show me remaining balances on Capital Outlay and laptop lines.",
-      "Check if DV-2026-014 is aligned with the latest ordinance version.",
-      "What procurement-related compliance alerts are active?",
+      "Which purchase vouchers are affected by budget changes?",
+      "How much is left for office laptops?",
+      "Is DV-2026-014 still within budget?",
+      "What buying alerts are active?",
     ],
   };
   return byRole[role];
@@ -199,18 +209,15 @@ function AssistantHubContent() {
   const [tab, setTab] = useState<AssistantTab>(initialTab);
   const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
 
-  // Tab 1: Copilot state
   const [question, setQuestion] = useState("");
   const [copilotLoading, setCopilotLoading] = useState(false);
   const [copilotError, setCopilotError] = useState<string | null>(null);
   const [copilotResult, setCopilotResult] = useState<CopilotResponse | null>(null);
 
-  // Tab 1: Semantic Search state
   const [searchQuery, setSearchQuery] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchResult, setSearchResult] = useState<SemanticSearchResponse | null>(null);
 
-  // Tab 2: Google Docs Drafter state
   const [templateType, setTemplateType] = useState<DraftTemplateType>(
     "SUPPLEMENTAL_ORDINANCE"
   );
@@ -220,17 +227,16 @@ function AssistantHubContent() {
   const [draftError, setDraftError] = useState<string | null>(null);
   const [draftResult, setDraftResult] = useState<OfficialDraftResponse | null>(null);
 
-  // Tab 3: Calendar Deadlines & Firebase Cloud state
   const [deadlines, setDeadlines] = useState<CalendarDeadline[]>([]);
   const [deadlinesLoading, setDeadlinesLoading] = useState(false);
-  const [copyingTsv, setCopyingTsv] = useState(false);
+  const [copyingTable, setCopyingTable] = useState(false);
   const [fbStatus, setFbStatus] = useState<FirebaseServiceStatus | null>(null);
   const [fbLoading, setFbLoading] = useState(false);
   const [fbSyncing, setFbSyncing] = useState(false);
   const [fbSyncResult, setFbSyncResult] = useState<FirebaseSyncSummary | null>(null);
   const [clearingCache, setClearingCache] = useState(false);
 
-  const loadFirebaseStatus = useCallback(async () => {
+  const loadBackupStatus = useCallback(async () => {
     setFbLoading(true);
     try {
       const res = await fetch(
@@ -250,11 +256,11 @@ function AssistantHubContent() {
 
   useEffect(() => {
     if (tab === "workspace") {
-      void loadFirebaseStatus();
+      void loadBackupStatus();
     }
-  }, [tab, loadFirebaseStatus, refreshEpoch]);
+  }, [tab, loadBackupStatus, refreshEpoch]);
 
-  const handleSyncFirestore = async () => {
+  const handleBackUp = async () => {
     setFbSyncing(true);
     setFbSyncResult(null);
     trackCivicEvent("firebase_sync_attempted", { offlineMode });
@@ -266,33 +272,35 @@ function AssistantHubContent() {
       });
       const json = (await res.json()) as ApiResponse<FirebaseSyncSummary>;
       if (!res.ok || !json.success || !json.data) {
-        throw new Error(json.error ?? "Sync failed.");
+        throw new Error(json.error ?? "Backup could not finish.");
       }
       setFbSyncResult(json.data);
-      notify(json.data.message, json.data.destination === "FIRESTORE" ? "success" : "info");
-      void loadFirebaseStatus();
+      notify(
+        json.data.destination === "FIRESTORE"
+          ? "Backed up to cloud."
+          : "Saved on this PC.",
+        json.data.destination === "FIRESTORE" ? "success" : "info"
+      );
+      void loadBackupStatus();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Could not sync to Firestore.", "error");
+      notify(err instanceof Error ? err.message : "Could not back up records.", "error");
     } finally {
       setFbSyncing(false);
     }
   };
 
-  const handleClearAiCache = async () => {
+  const handleClearCache = async () => {
     setClearingCache(true);
     try {
       const res = await fetch("/api/firebase/cache", { method: "DELETE" });
       const json = (await res.json()) as ApiResponse<{ cleared: number }>;
       if (!res.ok || !json.success || !json.data) {
-        throw new Error(json.error ?? "Failed to clear cache.");
+        throw new Error(json.error ?? "Could not clear saved answers.");
       }
-      notify(
-        `Cleared ${json.data.cleared} cached AI response(s), next query will run fresh (Cache MISS).`,
-        "info"
-      );
-      void loadFirebaseStatus();
+      notify(`Cleared ${json.data.cleared} saved answer(s).`, "info");
+      void loadBackupStatus();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Could not clear cache.", "error");
+      notify(err instanceof Error ? err.message : "Could not clear saved answers.", "error");
     } finally {
       setClearingCache(false);
     }
@@ -332,7 +340,7 @@ function AssistantHubContent() {
         setDeadlines(json.data);
       }
     } catch {
-      // Handled silently until user retries
+      // Non-fatal
     } finally {
       setDeadlinesLoading(false);
     }
@@ -348,10 +356,10 @@ function AssistantHubContent() {
     [activeRole, briefLanguage]
   );
 
-  const handleAskCopilot = async (promptText?: string) => {
+  const handleAsk = async (promptText?: string) => {
     const finalMsg = (promptText ?? question).trim();
     if (!finalMsg) {
-      notify("Enter a question or pick one of the starter prompts.", "warning");
+      notify("Type a question or pick one below.", "warning");
       return;
     }
     if (promptText) setQuestion(promptText);
@@ -370,11 +378,11 @@ function AssistantHubContent() {
       });
       const json = (await res.json()) as ApiResponse<CopilotResponse>;
       if (!res.ok || !json.success || !json.data) {
-        throw new Error(json.error ?? "Copilot query failed.");
+        throw new Error(json.error ?? "Could not get an answer.");
       }
       setCopilotResult(json.data);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Could not reach copilot.";
+      const msg = err instanceof Error ? err.message : "Could not get an answer.";
       setCopilotError(msg);
       notify(msg, "error");
     } finally {
@@ -382,7 +390,7 @@ function AssistantHubContent() {
     }
   };
 
-  const handleSemanticSearch = async (e: React.FormEvent) => {
+  const handleQuickSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const q = searchQuery.trim();
     if (!q) return;
@@ -395,11 +403,11 @@ function AssistantHubContent() {
       });
       const json = (await res.json()) as ApiResponse<SemanticSearchResponse>;
       if (!res.ok || !json.success || !json.data) {
-        throw new Error(json.error ?? "Semantic search failed.");
+        throw new Error(json.error ?? "Search could not finish.");
       }
       setSearchResult(json.data);
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Search failed.", "error");
+      notify(err instanceof Error ? err.message : "Could not search records.", "error");
     } finally {
       setSearchLoading(false);
     }
@@ -423,12 +431,12 @@ function AssistantHubContent() {
       });
       const json = (await res.json()) as ApiResponse<OfficialDraftResponse>;
       if (!res.ok || !json.success || !json.data) {
-        throw new Error(json.error ?? "Failed to draft document.");
+        throw new Error(json.error ?? "Could not write memo.");
       }
       setDraftResult(json.data);
-      notify(`Drafted ${json.data.docCode} grounded in live ledger records.`, "success");
+      notify("Memo draft ready.", "success");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Draft generation failed.";
+      const msg = err instanceof Error ? err.message : "Could not write memo.";
       setDraftError(msg);
       notify(msg, "error");
     } finally {
@@ -436,7 +444,7 @@ function AssistantHubContent() {
     }
   };
 
-  const handleCopyDraftForDocs = async () => {
+  const handleCopyDraft = async () => {
     if (!draftResult) return;
     const ok = await copyRichHtmlToClipboard(
       draftResult.htmlBody,
@@ -444,8 +452,8 @@ function AssistantHubContent() {
     );
     notify(
       ok
-        ? "Formatted draft copied, paste directly into Google Docs (Ctrl+V)."
-        : "Clipboard access denied. Use Download .doc instead.",
+        ? "Copied. Paste into Google Docs or Word."
+        : "Could not copy. Select Download instead.",
       ok ? "success" : "warning"
     );
   };
@@ -458,18 +466,17 @@ function AssistantHubContent() {
       "application/msword;charset=utf-8",
       `${draftResult.docCode.replace(/[^a-zA-Z0-9_-]/g, "_")}.doc`
     );
-    notify("Downloaded Word / Google Docs compatible .doc file.", "success");
+    notify("Memo downloaded.", "success");
   };
 
-  const handleCopySheetsTsv = async () => {
-    setCopyingTsv(true);
+  const handleCopyTable = async () => {
+    setCopyingTable(true);
     try {
       const res = await fetch("/api/export/sheets?type=budget");
-      if (!res.ok) throw new Error("Could not fetch sheet data.");
+      if (!res.ok) throw new Error("Could not load spreadsheet.");
       const csvText = await res.text();
-      // Convert CSV rows (respecting quotes) to TSV for instant Ctrl+V into Google Sheets
       const cleanCsv = csvText.replace(/^\uFEFF/, "");
-      const tsvLines = cleanCsv
+      const tableLines = cleanCsv
         .split(/\r?\n/)
         .filter((l) => l.length > 0)
         .map((line) => {
@@ -497,46 +504,42 @@ function AssistantHubContent() {
         })
         .join("\n");
 
-      await navigator.clipboard.writeText(tsvLines);
-      notify("Copied formula-ready TSV, open sheets.new and press Ctrl+V!", "success");
+      await navigator.clipboard.writeText(tableLines);
+      notify("Table copied. Paste into any spreadsheet.", "success");
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Failed to copy TSV.", "error");
+      notify(err instanceof Error ? err.message : "Could not copy table.", "error");
     } finally {
-      setCopyingTsv(false);
+      setCopyingTable(false);
     }
   };
 
+  const isCloudReady =
+    fbStatus?.firestore === "CONNECTED" || fbStatus?.storage === "CONNECTED";
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
-              AI Copilot &amp; Google Workspace Hub
-            </h1>
-            <AiModeBadge
-              mode={offlineMode ? "OFFLINE_DETERMINISTIC" : "GEMINI_FLASH"}
-              modelLabel={offlineMode ? "Offline Tool Engine" : "Gemini 3.5 Flash-Lite"}
-            />
-          </div>
-          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-            Live SQLite Function Calling, <span className="font-mono text-xs">gemini-embedding-001</span> semantic search, and 1-click Google Docs, Sheets, Calendar &amp; Drive workflows tailored for <strong>{activeRole}</strong>.
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+            Assistant
+          </h1>
+          <p className="mt-0.5 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+            Ask questions, draft memos, and back up your barangay files.
           </p>
         </div>
 
-        {/* Language Toggle */}
         <div
-          className="inline-flex shrink-0 items-center self-start rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-1"
+          className="inline-flex shrink-0 items-center self-start rounded-full bg-[var(--md-sys-color-surface-container-high)] p-0.5"
           role="group"
-          aria-label="Response language"
+          aria-label="Language"
         >
           {LANG_OPTIONS.map((opt) => (
             <button
               key={opt.code}
               type="button"
               onClick={() => setBriefLanguage(opt.code)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                 briefLanguage === opt.code
                   ? "bg-[var(--md-sys-color-primary)] text-white"
                   : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
@@ -553,81 +556,73 @@ function AssistantHubContent() {
         <button
           type="button"
           onClick={() => setTab("copilot")}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-colors ${
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
             tab === "copilot"
               ? "border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]"
               : "border-transparent text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
           }`}
         >
           <KubaiSparkles size={16} />
-          Ask the ledger
+          Ask
         </button>
         <button
           type="button"
           onClick={() => setTab("draft")}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-colors ${
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
             tab === "draft"
               ? "border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]"
               : "border-transparent text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
           }`}
         >
           <FileText className="h-4 w-4" />
-          Google Docs drafter
+          Write memo
         </button>
         <button
           type="button"
           onClick={() => setTab("workspace")}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-colors ${
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
             tab === "workspace"
               ? "border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]"
               : "border-transparent text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
           }`}
         >
           <KubaiTable size={16} />
-          Workspace and Firebase
+          Backups
         </button>
       </div>
 
-      {/* TAB 1: Ask the Ledger (AI Copilot) + Semantic Search */}
+      {/* TAB 1: Ask */}
       {tab === "copilot" && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          {/* Left: Function-Calling Copilot */}
           <section className="space-y-4 xl:col-span-7">
             <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                    Ask the Ledger, Grounded AI Copilot
-                  </h2>
-                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                    Queries live SQLite records via Gemini Function Calling. Advisory only, zero hallucinated balances.
-                  </p>
-                </div>
-                <span className="rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-2.5 py-1 text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
-                  {activeRole}
-                </span>
+                <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
+                  Ask about your budget
+                </h2>
+                <AiModeBadge
+                  mode={offlineMode ? "OFFLINE_DETERMINISTIC" : "GEMINI_FLASH"}
+                />
               </div>
 
-              {/* Starter chips */}
               <div className="mt-4 flex flex-wrap gap-2">
                 {starterPrompts.map((prompt) => (
                   <button
                     key={prompt}
                     type="button"
                     disabled={copilotLoading}
-                    onClick={() => void handleAskCopilot(prompt)}
-                    className="rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3 py-1.5 text-left text-[11px] font-medium text-[var(--md-sys-color-primary)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-info-container)] disabled:opacity-60"
+                    onClick={() => void handleAsk(prompt)}
+                    className="rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-1.5 text-left text-xs font-medium text-[var(--md-sys-color-primary)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary-container)] disabled:opacity-60"
                   >
                     {prompt}
                   </button>
                 ))}
               </div>
 
-              {/* Input form */}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void handleAskCopilot();
+                  void handleAsk();
                 }}
                 className="mt-4 flex flex-col gap-2.5 sm:flex-row"
               >
@@ -635,73 +630,47 @@ function AssistantHubContent() {
                   type="text"
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
-                  placeholder={`Ask as ${activeRole} in ${
-                    briefLanguage === "ceb"
-                      ? "Bisaya (CDO)"
-                      : briefLanguage === "tl"
-                      ? "Tagalog"
-                      : "English"
-                  }…`}
-                  className="flex-1 rounded-xl border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-2.5 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
+                  placeholder="Type your question here..."
+                  className="h-10 flex-1 rounded-full border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] px-4 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={copilotLoading}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
                 >
                   <KubaiSend size={15} />
-                  {copilotLoading ? "Querying" : "Ask ledger"}
+                  {copilotLoading ? "Thinking..." : "Ask"}
                 </button>
               </form>
             </div>
 
             {copilotError && <ErrorBanner message={copilotError} />}
+            {copilotLoading && <InlineLoadingCard message="Checking your budget and vouchers..." />}
 
-            {copilotResult && (
+            {!copilotLoading && copilotResult && (
               <article className="space-y-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 pb-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <AiModeBadge
-                      mode={copilotResult.aiMode}
-                      modelLabel={copilotResult.modelUsed}
-                    />
-                    <CacheBadge
-                      status={copilotResult.cacheStatus}
-                      latencyMs={copilotResult.latencyMs}
-                    />
-                    <span className="rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
-                      {copilotResult.language}
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-medium text-[var(--md-sys-color-primary)]">
-                    Advisory Only · Grounded in SQLite
-                  </span>
+                <div className="flex flex-wrap items-center gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 pb-3">
+                  <AiModeBadge mode={copilotResult.aiMode} />
+                  <CacheBadge status={copilotResult.cacheStatus} />
                 </div>
 
-                {/* Gemini Tool Calls Executed pills */}
                 {copilotResult.toolsUsed.length > 0 && (
-                  <div className="space-y-1.5">
-                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                      <KubaiWrench size={13} className="text-[var(--md-sys-color-primary)]" />
-                      Gemini tool calls run ({copilotResult.toolsUsed.length})
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {copilotResult.toolsUsed.map((tool, idx) => (
-                        <span
-                          key={`${tool.name}-${idx}`}
-                          title={tool.summary}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--md-sys-color-primary)]"
-                        >
-                          <KubaiDatabase size={13} />
-                          {tool.name}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="flex flex-wrap gap-2">
+                    {Array.from(
+                      new Set(copilotResult.toolsUsed.map((t) => formatToolLabel(t.name)))
+                    ).map((label) => (
+                      <span
+                        key={label}
+                        className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-primary-container)]"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {label}
+                      </span>
+                    ))}
                   </div>
                 )}
 
-                {/* Answer body (safe inline markdown rendering) */}
-                <div className="space-y-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-4 text-[13px] leading-relaxed text-[var(--md-sys-color-on-surface)]">
+                <div className="space-y-1.5 rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4 text-[13px] leading-relaxed text-[var(--md-sys-color-on-surface)]">
                   {copilotResult.answer.split(/\r?\n/).map((line, lineIdx) => {
                     const trimmed = line.trim();
                     if (!trimmed) {
@@ -755,117 +724,77 @@ function AssistantHubContent() {
                   })}
                 </div>
 
-                {/* Citations */}
-                {copilotResult.citations.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                      Citations:
-                    </span>
-                    {copilotResult.citations.map((cite, idx) => (
-                      <span
-                        key={idx}
-                        className="font-mono rounded border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-2 py-0.5 text-[10px] font-medium text-[var(--md-sys-color-primary)]"
-                      >
-                        {cite}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Suggested Follow-Ups */}
                 {copilotResult.suggestedFollowUps.length > 0 && (
-                  <div className="border-t border-[var(--md-sys-color-outline-variant)]/60 pt-3">
-                    <p className="mb-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                      Suggested Follow-Ups
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {copilotResult.suggestedFollowUps.map((f, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => void handleAskCopilot(f)}
-                          className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1 text-[11px] font-medium text-[var(--md-sys-color-primary)] hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)]"
-                        >
-                          <span>{f}</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
-                      ))}
-                    </div>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {copilotResult.suggestedFollowUps.map((f, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => void handleAsk(f)}
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)]"
+                      >
+                        <span>{f}</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    ))}
                   </div>
                 )}
               </article>
             )}
           </section>
 
-          {/* Right: Semantic Ledger Search */}
+          {/* Quick search */}
           <section className="space-y-4 xl:col-span-5">
             <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
               <div className="flex items-center gap-2">
                 <Search className="h-4 w-4 text-[var(--md-sys-color-primary)]" />
                 <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                  Semantic Ledger Search
+                  Find records
                 </h2>
               </div>
               <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                Vector similarity powered by <span className="font-mono">gemini-embedding-001</span> (3072-dim) with instant offline lexical fallback.
+                Search budgets, vouchers, or saved papers by keyword.
               </p>
 
-              <form onSubmit={handleSemanticSearch} className="mt-4 flex gap-2">
+              <form onSubmit={handleQuickSearch} className="mt-4 flex gap-2">
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="e.g. expiring calamity fund, laptop voucher, blank annex…"
-                  className="flex-1 rounded-xl border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
+                  placeholder="disaster fund, laptop, report..."
+                  className="h-10 flex-1 rounded-full border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] px-4 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={searchLoading}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--md-sys-color-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
                 >
-                  <Search className="h-3.5 w-3.5" />
-                  {searchLoading ? "…" : "Search"}
+                  {searchLoading ? "..." : "Find"}
                 </button>
               </form>
 
-              {searchResult && (
-                <div className="mt-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--md-sys-color-primary)]">
-                      <Cpu className="h-3 w-3" />
-                      {searchResult.mode === "GEMINI_EMBEDDING"
-                        ? "gemini-embedding-001"
-                        : "Offline Lexical"}
-                    </span>
-                    <span className="font-mono tabular-nums">
-                      {searchResult.hits.length} hits · {searchResult.latencyMs}ms
-                    </span>
-                  </div>
+              {searchLoading && (
+                <div className="mt-4">
+                  <InlineLoadingCard message="Searching saved files..." />
+                </div>
+              )}
 
-                  <div className="space-y-2">
-                    {searchResult.hits.map((hit) => (
-                      <Link
-                        key={`${hit.kind}-${hit.id}`}
-                        href={hit.href}
-                        className="block rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3 transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-lowest)]"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="rounded border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--md-sys-color-primary)]">
-                            {hit.kind}
-                          </span>
-                          <span className="font-mono tabular-nums rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-2 py-0.5 text-[10px] font-bold text-[var(--md-sys-color-primary)]">
-                            {Math.round(hit.score * 100)}% match
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-xs font-bold text-[var(--md-sys-color-on-surface)]">
-                          {hit.title}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
-                          {hit.subtitle}
-                        </p>
-                      </Link>
-                    ))}
-                  </div>
+              {!searchLoading && searchResult && (
+                <div className="mt-4 space-y-2">
+                  {searchResult.hits.map((hit) => (
+                    <Link
+                      key={`${hit.kind}-${hit.id}`}
+                      href={hit.href}
+                      className="block rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3 transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-lowest)]"
+                    >
+                      <p className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
+                        {hit.title}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+                        {hit.subtitle}
+                      </p>
+                    </Link>
+                  ))}
                 </div>
               )}
             </div>
@@ -873,24 +802,15 @@ function AssistantHubContent() {
         </div>
       )}
 
-      {/* TAB 2: Google Docs Drafter */}
+      {/* TAB 2: Write memo */}
       {tab === "draft" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Controls */}
           <section className="space-y-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5 lg:col-span-5">
-            <div>
-              <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                Official Document Drafter
-              </h2>
-              <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                Generates formal Philippine Barangay memos grounded in verified ledger numbers for 1-click Google Docs editing.
-              </p>
-            </div>
+            <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
+              Pick a memo
+            </h2>
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
-                1. Choose Template
-              </p>
               {DRAFT_TEMPLATES.map((tpl) => {
                 const active = templateType === tpl.id;
                 return (
@@ -900,19 +820,21 @@ function AssistantHubContent() {
                     onClick={() => setTemplateType(tpl.id)}
                     className={`w-full rounded-xl border p-3 text-left transition-colors ${
                       active
-                        ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-info-container)]/45"
+                        ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-secondary-container)]/60"
                         : "border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] hover:bg-[var(--md-sys-color-surface-container-low)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
+                      <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                         {tpl.label}
                       </span>
-                      <span className="text-[10px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+                      <span className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                         {tpl.office}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">{tpl.desc}</p>
+                    <p className="mt-0.5 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+                      {tpl.desc}
+                    </p>
                   </button>
                 );
               })}
@@ -923,7 +845,7 @@ function AssistantHubContent() {
                 htmlFor="draft-alert-select"
                 className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]"
               >
-                2. Link Radar Alert Context (Optional)
+                Related item (optional)
               </label>
               <select
                 id="draft-alert-select"
@@ -931,10 +853,10 @@ function AssistantHubContent() {
                 onChange={(e) => setSelectedAlertId(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
               >
-                <option value="">General Barangay Snapshot</option>
+                <option value="">General summary</option>
                 {(dashboard?.alerts ?? []).map((a) => (
                   <option key={a.id} value={a.id}>
-                    [{a.severity}] {a.code}, {a.title}
+                    {a.title}
                   </option>
                 ))}
               </select>
@@ -945,14 +867,14 @@ function AssistantHubContent() {
                 htmlFor="draft-custom-notes"
                 className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]"
               >
-                3. Additional Notes (Optional)
+                Notes (optional)
               </label>
               <textarea
                 id="draft-custom-notes"
                 rows={3}
                 value={customNotes}
                 onChange={(e) => setCustomNotes(e.target.value)}
-                placeholder="e.g. Request action before Friday regular council session…"
+                placeholder="Add any extra details for this memo..."
                 className="mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
               />
             </div>
@@ -961,63 +883,56 @@ function AssistantHubContent() {
               type="button"
               disabled={draftLoading}
               onClick={() => void handleGenerateDraft()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
             >
               <KubaiSparkles size={16} />
-              {draftLoading ? "Drafting document" : "Generate draft"}
+              {draftLoading ? "Writing..." : "Draft"}
             </button>
 
             {draftError && <ErrorBanner message={draftError} />}
           </section>
 
-          {/* Preview Sheet */}
           <section className="space-y-4 lg:col-span-7">
-            {draftResult ? (
+            {draftLoading ? (
+              <InlineLoadingCard message="Writing memo from your saved records..." />
+            ) : draftResult ? (
               <div className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-5 py-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[var(--md-sys-color-primary)]">
+                    <span className="font-mono text-xs font-semibold text-[var(--md-sys-color-primary)]">
                       {draftResult.docCode}
                     </span>
-                    <AiModeBadge
-                      mode={draftResult.aiMode}
-                      modelLabel={draftResult.modelUsed}
-                    />
-                    <CacheBadge
-                      status={draftResult.cacheStatus}
-                      latencyMs={draftResult.latencyMs}
-                    />
+                    <CacheBadge status={draftResult.cacheStatus} />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => void handleCopyDraftForDocs()}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--md-sys-color-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                      onClick={() => void handleCopyDraft()}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-3.5 text-xs font-medium text-white hover:opacity-90"
                     >
                       <KubaiCopy size={14} />
-                      Copy for Google Docs
+                      Copy
                     </button>
                     <a
                       href="https://docs.new"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1.5 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)]"
+                      className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 text-xs font-medium text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)]"
                     >
-                      Open docs.new
+                      Google Docs
                       <ExternalLink className="h-3 w-3" />
                     </a>
                     <button
                       type="button"
                       onClick={handleDownloadDoc}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1.5 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+                      className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
                     >
                       <KubaiDownload size={14} />
-                      Download .doc
+                      Download
                     </button>
                   </div>
                 </div>
 
-                {/* Safe HTML Preview rendered as clean formatted paper */}
                 <div className="p-6 sm:p-8">
                   <div
                     className="prose prose-sm max-w-none text-[var(--md-sys-color-on-surface)]"
@@ -1026,13 +941,13 @@ function AssistantHubContent() {
                 </div>
               </div>
             ) : (
-              <div className="flex h-full min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-8 text-center">
-                <FileText className="h-10 w-10 text-slate-300" />
-                <p className="mt-3 text-sm font-bold text-[var(--md-sys-color-on-surface)]">
-                  Ready to Draft Formal Barangay Documents
+              <div className="flex h-full min-h-[340px] flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-8 text-center">
+                <FileText className="h-9 w-9 text-[var(--md-sys-color-outline)]" />
+                <p className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+                  No draft yet
                 </p>
-                <p className="mt-1 max-w-md text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                  Pick a template and click <strong>Generate Official Draft</strong> to produce a Google-Docs-ready HTML memo grounded in your live SHA-256 verified ledger.
+                <p className="mt-1 max-w-sm text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                  Choose a memo type on the left and select Draft.
                 </p>
               </div>
             )}
@@ -1040,335 +955,207 @@ function AssistantHubContent() {
         </div>
       )}
 
-      {/* TAB 3: Google Workspace Sync & Firebase Cloud */}
+      {/* TAB 3: Backups */}
       {tab === "workspace" && (
         <div className="space-y-6">
-          {/* Firebase Cloud Sync, Hash-Keyed AI Cache & Evidence Vault */}
+          {/* Card 1: Cloud backup */}
           <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-            <div className="border-b border-[var(--md-sys-color-outline-variant)]/60 pb-4">
+            <div className="flex flex-col justify-between gap-4 border-b border-[var(--md-sys-color-outline-variant)]/60 pb-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
                   <KubaiCloud size={20} />
                 </div>
-                <div className="min-w-0 flex-1">
+                <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                      Firebase mirror, AI cache, and scan vault
+                      Cloud backup
                     </h2>
-                    {fbStatus?.projectId && (
-                      <span className="font-mono rounded-full border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[11px] font-medium text-[var(--md-sys-color-on-tertiary-container)]">
-                        {fbStatus.projectId}
-                      </span>
-                    )}
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        isCloudReady
+                          ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
+                          : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+                      }`}
+                    >
+                      {isCloudReady ? "Cloud ready" : "Saved on this PC"}
+                    </span>
                   </div>
-                  <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-                    The app stores AI responses under the active SHA-256 ledger hash. Repeat reads return in milliseconds with zero Gemini tokens used. Any budget amendment invalidates stale entries.
+                  <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                    Saves a backup copy of your records and keeps common answers fast.
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={fbLoading}
-                  onClick={() => void loadFirebaseStatus()}
+                  onClick={() => void loadBackupStatus()}
                   className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-low)] disabled:opacity-60"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${fbLoading ? "animate-spin" : ""}`} />
-                  Probe status
+                  Refresh
                 </button>
                 <button
                   type="button"
                   disabled={clearingCache}
-                  onClick={() => void handleClearAiCache()}
+                  onClick={() => void handleClearCache()}
                   className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)] hover:text-[var(--md-sys-color-on-surface)] disabled:opacity-60"
                 >
                   <KubaiTrash size={15} />
-                  Clear AI cache
+                  Clear cache
                 </button>
                 <button
                   type="button"
                   disabled={fbSyncing}
-                  onClick={() => void handleSyncFirestore()}
+                  onClick={() => void handleBackUp()}
                   className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium whitespace-nowrap text-white hover:opacity-90 disabled:opacity-60"
                 >
                   <KubaiCloud size={15} />
-                  {fbSyncing ? "Syncing" : "Sync ledger to Firestore"}
+                  {fbSyncing ? "Backing up..." : "Back up"}
                 </button>
               </div>
             </div>
 
-            {/* 4 Telemetry Tiles */}
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3">
-                <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                  Cached AI Entries
+            {fbSyncing && (
+              <div className="mt-4">
+                <InlineLoadingCard message="Backing up your records..." />
+              </div>
+            )}
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3.5">
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                  Saved answers
                 </p>
                 <p className="font-mono tabular-nums mt-1 text-xl font-bold text-[var(--md-sys-color-on-surface)]">
                   {fbStatus?.cacheStats.entries ?? 0}
                 </p>
-                <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">Keyed by ledger SHA-256</p>
               </div>
-              <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3">
-                <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                  Cache Hits Served
-                </p>
-                <p className="font-mono tabular-nums mt-1 text-xl font-bold text-[var(--md-sys-color-info)]">
-                  {fbStatus?.cacheStats.totalHits ?? 0}
-                </p>
-                <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">Instant (&lt;10ms local)</p>
-              </div>
-              <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3">
-                <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                  Est. Tokens Saved
+              <div className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3.5">
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                  Quick replies
                 </p>
                 <p className="font-mono tabular-nums mt-1 text-xl font-bold text-[var(--md-sys-color-primary)]">
-                  {(fbStatus?.cacheStats.estimatedTokensSaved ?? 0).toLocaleString()}
+                  {fbStatus?.cacheStats.totalHits ?? 0}
                 </p>
-                <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">Zero-cost repeat briefs</p>
               </div>
-              <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3">
-                <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                  Evidence Scans
+              <div className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3.5">
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                  Saved photos
                 </p>
                 <p className="font-mono tabular-nums mt-1 text-xl font-bold text-[var(--md-sys-color-on-surface)]">
                   {fbStatus?.evidenceCount ?? 0}
                 </p>
-                <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">RA 10173 gated</p>
               </div>
             </div>
 
-            {/* Service Status Pills */}
-            {fbStatus && (
-              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 p-3 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[var(--md-sys-color-on-surface)]">Cloud Firestore Mirror</span>
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                        fbStatus.firestore === "CONNECTED"
-                          ? "border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]"
-                          : "border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
-                      }`}
-                    >
-                      {fbStatus.firestore === "CONNECTED"
-                        ? "CONNECTED"
-                        : fbStatus.firestore === "OFFLINE"
-                        ? "OFFLINE"
-                        : "LOCAL FALLBACK"}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-snug text-[var(--md-sys-color-on-surface-variant)]">
-                    {fbStatus.firestoreNote}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 p-3 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[var(--md-sys-color-on-surface)]">Firebase Storage Vault</span>
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                        fbStatus.storage === "CONNECTED"
-                          ? "border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]"
-                          : "border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
-                      }`}
-                    >
-                      {fbStatus.storage === "CONNECTED"
-                        ? "CONNECTED"
-                        : fbStatus.storage === "OFFLINE"
-                        ? "OFFLINE"
-                        : "LOCAL VAULT"}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-snug text-[var(--md-sys-color-on-surface-variant)]">
-                    {fbStatus.storageNote}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 p-3 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[var(--md-sys-color-on-surface)]">Firebase Analytics</span>
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                        fbStatus.analyticsConfigured
-                          ? "border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]"
-                          : "border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
-                      }`}
-                    >
-                      {fbStatus.analyticsConfigured ? "READY" : "UNSET"}
-                    </span>
-                  </div>
-                  <p className="mt-1 font-mono text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
-                    {fbStatus.measurementId
-                      ? `ID: ${fbStatus.measurementId} (non-PII events only)`
-                      : "Set NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID"}
-                  </p>
-                </div>
-              </div>
-            )}
-
             {fbSyncResult && (
-              <div
-                className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs ${
-                  fbSyncResult.destination === "FIRESTORE"
-                    ? "border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
-                    : "border-[var(--md-sys-color-info)]/25 bg-[var(--md-sys-color-info-container)] text-[var(--md-sys-color-on-info-container)]"
-                }`}
-              >
-                <strong>{fbSyncResult.destination}:</strong> {fbSyncResult.message}
+              <div className="mt-3 rounded-xl bg-[var(--md-sys-color-primary-container)] px-4 py-2.5 text-xs font-medium text-[var(--md-sys-color-on-primary-container)]">
+                {fbSyncResult.destination === "FIRESTORE"
+                  ? "Backup saved to cloud."
+                  : "Backup kept on this PC. Cloud storage is not turned on yet."}
               </div>
             )}
 
-            {fbStatus &&
-              (fbStatus.firestore === "RULES_OR_SETUP_NEEDED" ||
-                fbStatus.storage === "RULES_OR_SETUP_NEEDED") && (
-                <details className="mt-3 rounded-xl border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-3.5 py-2.5 text-xs text-[var(--md-sys-color-on-tertiary-container)]">
-                  <summary className="cursor-pointer font-semibold">
-                    Enable Live Cloud Firestore &amp; Storage (30-second Console Setup)
-                  </summary>
-                  <p className="mt-1.5 leading-relaxed">
-                    In Firebase Console for <strong>{fbStatus.projectId}</strong>, open Firestore Database, select Create database, and paste <code className="font-mono">firebase/firestore.rules</code>. Then open Storage, select Get started, and paste <code className="font-mono">firebase/storage.rules</code>. Until then, the app runs on the local SQLite AI cache and local scan vault.
-                  </p>
-                </details>
-              )}
+            <details className="mt-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 px-3.5 py-2.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              <summary className="cursor-pointer font-medium text-[var(--md-sys-color-on-surface)]">
+                IT setup
+              </summary>
+              <p className="mt-1.5 leading-relaxed">
+                For office IT staff only. To turn on cloud sync, enable Database and Storage in your cloud console and paste <code className="font-mono">firebase/firestore.rules</code> and <code className="font-mono">firebase/storage.rules</code>. Until then, everything saves safely on this PC.
+              </p>
+            </details>
           </section>
 
-          {/* Google Sheets & Google Drive row */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* Google Sheets Card */}
-            <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
-                    <KubaiTable size={20} />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                      Google Sheets Export (with Live Formulas)
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                      UTF-8 BOM CSV exports with native <span className="font-mono">=C2-D2</span> &amp; <span className="font-mono">=SUM()</span> formulas ready for Treasurer reconciliation.
-                    </p>
-                  </div>
-                </div>
+          {/* Card 2: Spreadsheets and files */}
+          <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
+                <KubaiTable size={20} />
               </div>
-
-              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <a
-                  href="/api/export/sheets?type=budget"
-                  download
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-lowest)]"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Budget CSV
-                </a>
-                <a
-                  href="/api/export/sheets?type=vouchers"
-                  download
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-lowest)]"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Vouchers CSV
-                </a>
-                <a
-                  href="/api/export/sheets?type=reconciliation"
-                  download
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-lowest)]"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Reconciliation CSV
-                </a>
+              <div>
+                <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
+                  Spreadsheets and files
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                  Download ready-to-open files for Excel, Google Sheets, or archiving.
+                </p>
               </div>
+            </div>
 
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={copyingTsv}
-                  onClick={() => void handleCopySheetsTsv()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
-                >
-                  <ClipboardCopy className="h-3.5 w-3.5" />
-                  {copyingTsv ? "Copying…" : "Copy TSV for Sheets"}
-                </button>
-                <a
-                  href="https://sheets.new"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-4 py-2 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)]"
-                >
-                  Open sheets.new
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </section>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a
+                href="/api/export/sheets?type=budget"
+                download
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 text-xs font-medium text-[var(--md-sys-color-primary)] hover:border-[var(--md-sys-color-primary)]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Budget CSV
+              </a>
+              <a
+                href="/api/export/sheets?type=vouchers"
+                download
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 text-xs font-medium text-[var(--md-sys-color-primary)] hover:border-[var(--md-sys-color-primary)]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Vouchers CSV
+              </a>
+              <a
+                href="/api/export/sheets?type=reconciliation"
+                download
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 text-xs font-medium text-[var(--md-sys-color-primary)] hover:border-[var(--md-sys-color-primary)]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Audit CSV
+              </a>
+              <button
+                type="button"
+                disabled={copyingTable}
+                onClick={() => void handleCopyTable()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
+              >
+                <ClipboardCopy className="h-3.5 w-3.5" />
+                {copyingTable ? "Copying..." : "Copy table"}
+              </button>
+              <a
+                href="/api/export/drive-manifest"
+                download
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-4 text-xs font-medium text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-low)]"
+              >
+                <KubaiFolder size={15} />
+                Backup JSON
+              </a>
+            </div>
+          </section>
 
-            {/* Google Drive Archive Card */}
-            <section className="flex flex-col justify-between rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-info-container)] text-[var(--md-sys-color-info)]">
-                  <KubaiFolder size={20} />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                    Google Drive Verified Archive
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                    Download a SHA-256 verified manifest JSON of all ordinances, annex reports, and turnover hashes for your shared barangay Google Drive backup folder.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                <div className="flex items-center gap-2 font-semibold text-[var(--md-sys-color-primary)]">
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>
-                    {dashboard
-                      ? `${dashboard.kpis.verifiedDocs}/${dashboard.kpis.totalDocs} ledger records ready for archival`
-                      : "Verified archive manifest ready"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <a
-                  href="/api/export/drive-manifest"
-                  download
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Download Verified Archive Manifest (.json)
-                </a>
-              </div>
-            </section>
-          </div>
-
-          {/* Google Calendar Statutory Deadlines */}
+          {/* Card 3: Upcoming deadlines */}
           <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <CalendarPlus className="h-5 w-5 text-[var(--md-sys-color-primary)]" />
                 <div>
                   <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                    Google Calendar, Statutory Compliance Deadlines
+                    Upcoming deadlines
                   </h2>
                   <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                    Add individual reminders straight to Google Calendar or import all CY 2026 milestones via RFC 5545 <span className="font-mono">.ics</span>.
+                    Add filing dates to your calendar.
                   </p>
                 </div>
               </div>
               <a
                 href="/api/export/calendar?format=ics"
                 download
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium text-white hover:opacity-90"
               >
                 <Download className="h-3.5 w-3.5" />
-                Download All (.ics)
+                Download (.ics)
               </a>
             </div>
 
             {deadlinesLoading && deadlines.length === 0 ? (
               <div className="p-5">
-                <LoadingPanel label="Loading statutory calendar deadlines…" />
+                <InlineLoadingCard message="Loading deadlines..." />
               </div>
             ) : (
               <div className="divide-y divide-[var(--md-sys-color-outline-variant)]/50">
@@ -1380,37 +1167,39 @@ function AssistantHubContent() {
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-bold  ${
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                             dl.priority === "URGENT"
-                              ? "border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-error)]"
+                              ? "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-error)]"
                               : dl.priority === "SOON"
-                              ? "border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
-                              : "border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+                              ? "bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
+                              : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
                           }`}
                         >
-                          {dl.priority}
+                          {dl.priority === "URGENT"
+                            ? "Urgent"
+                            : dl.priority === "SOON"
+                            ? "Soon"
+                            : "Regular"}
                         </span>
-                        <span className="font-mono text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
-                          Due {dl.dueDate}
-                        </span>
-                        <span className="rounded border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                          {dl.statutoryRef}
+                        <span className="font-mono text-xs font-semibold text-[var(--md-sys-color-primary)]">
+                          {dl.dueDate}
                         </span>
                       </div>
-                      <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">{dl.title}</p>
+                      <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+                        {dl.title}
+                      </p>
                       <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                        <span className="font-semibold text-[var(--md-sys-color-primary)]">{dl.office}:</span>{" "}
-                        {dl.details}
+                        {dl.office}: {dl.details}
                       </p>
                     </div>
                     <a
                       href={dl.googleCalendarUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 py-2 text-xs font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-white"
+                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-4 text-xs font-medium text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-white"
                     >
                       <CalendarPlus className="h-3.5 w-3.5" />
-                      Add to Google Calendar
+                      Add
                     </a>
                   </div>
                 ))}
@@ -1425,7 +1214,7 @@ function AssistantHubContent() {
 
 export default function AssistantPage() {
   return (
-    <Suspense fallback={<LoadingPanel label="Loading AI Copilot & Google Workspace Hub…" />}>
+    <Suspense fallback={<LoadingPanel label="Loading assistant..." />}>
       <AssistantHubContent />
     </Suspense>
   );

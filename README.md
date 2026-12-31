@@ -1,10 +1,10 @@
-# BarangayForesight (v0.5.0-beta)
+# BarangayForesight (v0.6.0-beta)
 
 BarangayForesight is an advisory financial radar for Philippine barangays. It checks pending vouchers against active budget hashes, scrubs personal data under RA 10173, logs document versions in a SHA-256 chain, and drafts council summaries in English, Bisaya, and Tagalog.
 
 Team Pew Pew built this beta prototype for INNOVATEHACK+ 2.0 under the Sustainability category (UN SDG 16).
 
-![Version](https://img.shields.io/badge/version-v0.5.0--beta-0D5C54?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.6.0--beta-0D5C54?style=flat-square)
 ![Design](https://img.shields.io/badge/design-Material%20Design%203-0D5C54?style=flat-square)
 ![Icons](https://img.shields.io/badge/icons-kubai--icons--react-48645F?style=flat-square)
 ![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square)
@@ -20,7 +20,7 @@ BarangayForesight runs beside existing paper workflows. It warns officials befor
 
 ## Prototype status and privacy
 
-This repository holds a beta prototype (`v0.5.0-beta`). All sample records use anonymized names under `Barangay Poblacion Uno (Sample CDO)` with a CY 2026 budget total of PHP 5,118,897.00. No real citizen names, official names, phone numbers, emails, or real court case IDs appear in this repository.
+This repository holds a beta prototype (`v0.6.0-beta`). All sample records use anonymized names under `Barangay Poblacion Uno (Sample CDO)` with a CY 2026 budget total of PHP 5,118,897.00. No real citizen names, official names, phone numbers, emails, or real court case IDs appear in this repository.
 
 See [CHANGELOG.md](./CHANGELOG.md) for the release history.
 
@@ -41,53 +41,53 @@ The interface uses Material Design 3 CSS variables in `src/app/globals.css`, Rob
 
 All eight screenshots were taken from the running app at 1280 by 800 pixels.
 
-### Overview (`/`)
+### Home (`/`)
 
-Shows the CY 2026 budget total, active alert count, SHA-256 chain status, BFDP disclosure count, role view bar, semantic search input, statutory bars, and turnover timeline.
+Shows the greeting, quick search bar, four key metrics, items to review with short Memo and Open actions, fund limits, disaster fund watch, and handover log.
 
-![Overview page](docs/screenshots/01-radar-overview.png)
+![Home page](docs/screenshots/01-radar-overview.png)
 
-### Budget and vouchers (`/vouchers`)
+### Budget (`/vouchers`)
 
-Links each disbursement voucher to the budget version and hash it cited. When a user cuts `BL-CO-01` from PHP 80,000 to PHP 65,000, voucher `DV-2026-014` flips from Pass to Stale and overdraft.
+Shows a slim fund limits strip above pending vouchers so vouchers sit above the fold. Cutting the laptop budget from PHP 80,000 to PHP 65,000 flips voucher `DV-2026-014` to Outdated and over.
 
 ![Budget and vouchers page](docs/screenshots/02-vouchers-stale-alert.png)
 
-### Document intake (`/intake`)
+### Add paper (`/intake`)
 
-Accepts photos, PDFs, CSV files, and pasted Google Sheets TSV rows. The RA 10173 privacy guard replaces names, phone numbers, emails, and court case IDs with `[REDACTED_*]` tokens before ledger hashing or AI requests.
+Accepts photos, PDFs, CSV files, and pasted spreadsheet rows. The privacy check sits side by side showing original text next to text with personal details hidden.
 
-![Document intake page](docs/screenshots/03-intake-ra10173-scrubber.png)
+![Add paper page](docs/screenshots/03-intake-ra10173-scrubber.png)
 
-### Version ledger (`/ledger`)
+### Records (`/ledger`)
 
-Stores each ordinance, amendment, annex report, and intake record in a SHA-256 hash chain. Users can test an unlogged edit, inspect the broken hash, and restore the original record.
+Shows whether every saved file matches its original copy. Staff can check all files, run a tamper test, compare budget changes, and open a record dialog with technical details collapsed.
 
-![Version ledger page](docs/screenshots/04-ledger-tamper-verify.png)
+![Saved records page](docs/screenshots/04-ledger-tamper-verify.png)
 
-### AI copilot (`/assistant`)
+### Assistant, Ask tab (`/assistant`)
 
-Answers budget questions by calling five read-only SQLite tools through Gemini function calling. Displays tool call badges, citations, inline code formatting, and a semantic search box powered by `gemini-embedding-001`.
+Answers budget questions using live records and shows plain check badges (`Checked vouchers`, `Checked budget`) with a Find records box beside it.
 
-![AI copilot tab](docs/screenshots/05-ai-copilot-workspace.png)
+![Assistant ask tab](docs/screenshots/05-ai-copilot-workspace.png)
 
-### Google Docs drafter (`/assistant?tab=draft`)
+### Assistant, Write memo tab (`/assistant?tab=draft`)
 
-Drafts five types of barangay memos and ordinances from live SQLite totals. Users can copy formatted HTML straight into Google Docs, open `docs.new`, or download a `.doc` file.
+Drafts five types of barangay memos from live records with short Copy, Google Docs, and Download actions.
 
-![Google Docs drafter tab](docs/screenshots/06-docs-drafter.png)
+![Write memo tab](docs/screenshots/06-docs-drafter.png)
 
-### Firebase mirror, AI cache, and Google Workspace sync (`/assistant?tab=workspace`)
+### Assistant, Backups tab (`/assistant?tab=workspace`)
 
-Shows live status for Cloud Firestore, Firebase Storage, and Firebase Analytics. Displays cached AI entries, cache hit counts, estimated tokens saved, and evidence scans. Includes formula-ready Sheets CSV exports, Google Calendar deadlines with `.ics` export, and a Drive manifest JSON export.
+Groups backups into three plain cards: Cloud backup (with Refresh, Clear cache, and Back up buttons plus collapsed IT setup), Spreadsheets and files, and Upcoming deadlines.
 
-![Firebase cloud cache and Workspace sync tab](docs/screenshots/07-firebase-cloud-cache.png)
+![Backups tab](docs/screenshots/07-firebase-cloud-cache.png)
 
-### Session brief (`/brief`)
+### Brief (`/brief`)
 
-Formats a one-page A4 council summary answering what is happening, what might happen next, and what each office should do now. Supports English, Bisaya, and Tagalog, copy for Google Docs, print, and PDF download.
+Formats a one-page A4 meeting brief answering what is happening, what might happen next, and what each office should do now. Supports English, Bisaya, and Tagalog with Refresh, Copy, Print, and Save PDF.
 
-![Session brief page in Bisaya](docs/screenshots/08-session-brief-bisaya.png)
+![Meeting brief page in Bisaya](docs/screenshots/08-session-brief-bisaya.png)
 
 ## Why each Google service is in the stack
 
@@ -192,9 +192,10 @@ npm run build
 | `v0.2.0-beta` | Done | Gemini 3.5 Flash-Lite cascade, copilot, embeddings, Workspace exports, dev RSC fix |
 | `v0.3.0-beta` | Done | Firebase AI cache, RA 10173 scan vault, Firestore mirror, Analytics, security rules |
 | `v0.4.0-beta` | Done | Material Design 3 palette, navigation rail, High contrast toggle, Roboto |
-| `v0.5.0-beta` | Current | Kubai animated line icons, layout fixes, plain-language copy pass, 8 screenshots |
-| `v0.6.0-beta` | Months 1 to 2 | One-barangay shadow pilot in Cagayan de Oro with Apps Script CSV sync |
-| `v0.7.0-beta` | Months 3 to 6 | USTP CDObites TBI incubation, OAuth Drive backup, weekly digest emails |
+| `v0.5.0-beta` | Done | Kubai animated line icons, layout fixes, plain-language copy pass, 8 screenshots |
+| `v0.6.0-beta` | Current | Plain-language barangay UI, short buttons, loading bar/cards, collapsed technical details |
+| `v0.7.0-beta` | Months 1 to 2 | One-barangay shadow pilot in Cagayan de Oro with Apps Script CSV sync |
+| `v0.8.0-beta` | Months 3 to 6 | USTP CDObites TBI incubation, OAuth Drive backup, weekly digest emails |
 | `v1.0.0` | Months 7 to 12 | Clustered deployment across 80 Cagayan de Oro barangays |
 
 Team Pew Pew, University of Science and Technology of Southern Philippines (USTP), INNOVATEHACK+ 2.0.

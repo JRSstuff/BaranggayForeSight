@@ -22,11 +22,11 @@ import {
   KubaiWifi,
   KubaiWifiOff,
 } from "@/components/CivicIcons";
+import { NavigationProgress } from "@/components/NavigationProgress";
 import { useOffline } from "@/components/OfflineContext";
 import { Modal } from "@/components/StatusPrimitives";
 import { trackCivicEvent } from "@/lib/firebase-client";
 import {
-  APP_CODENAME,
   APP_STAGE,
   APP_VERSION,
   RELEASE_HISTORY,
@@ -48,54 +48,54 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Overview", icon: KubaiRadar },
-  { href: "/vouchers", label: "Budget and vouchers", icon: KubaiWallet },
-  { href: "/intake", label: "Document intake", icon: KubaiScan },
-  { href: "/ledger", label: "Version ledger", icon: KubaiLock },
-  { href: "/assistant", label: "AI and Workspace", icon: KubaiSparkles },
-  { href: "/brief", label: "Session brief", icon: KubaiFileText },
+  { href: "/", label: "Home", icon: KubaiRadar },
+  { href: "/vouchers", label: "Budget", icon: KubaiWallet },
+  { href: "/intake", label: "Add paper", icon: KubaiScan },
+  { href: "/ledger", label: "Records", icon: KubaiLock },
+  { href: "/assistant", label: "Assistant", icon: KubaiSparkles },
+  { href: "/brief", label: "Brief", icon: KubaiFileText },
 ];
 
 const DEMO_STEPS = [
   {
     step: 1,
-    title: "Amend the laptop budget and check the voucher flag",
+    title: "Edit the laptop budget",
     route: "/vouchers",
-    cta: "Open vouchers",
+    cta: "Open",
     detail:
-      "Cut BL-CO-01 from PHP 80,000 to PHP 65,000. Pending voucher DV-2026-014 changes to Stale and overdraft.",
+      "Cut the laptop budget from PHP 80,000 to PHP 65,000. Pending voucher DV-2026-014 changes to Outdated and over.",
   },
   {
     step: 2,
-    title: "Scan a field document and redact personal details",
+    title: "Add a paper and hide personal details",
     route: "/intake",
-    cta: "Open intake",
+    cta: "Open",
     detail:
-      "Load the bulletin board photo sample or the Google Sheets TSV sample. The scrubber removes names, phone numbers, and case IDs before hashing.",
+      "Load the court notice sample or spreadsheet paste sample. The privacy guard hides names, phone numbers, and case numbers before saving.",
   },
   {
     step: 3,
-    title: "Verify the SHA-256 ledger and test tamper detection",
+    title: "Check saved records for changes",
     route: "/ledger",
-    cta: "Open ledger",
+    cta: "Open",
     detail:
-      "Run the unlogged tamper test to break a document hash. Verify the chain, then restore the original record.",
+      "Select Test tamper to simulate an unlogged edit, check all records, then restore the original file.",
   },
   {
     step: 4,
-    title: "Query SQLite tools and inspect Firebase cache hits",
+    title: "Ask a question or write a memo",
     route: "/assistant",
-    cta: "Open AI and Workspace",
+    cta: "Open",
     detail:
-      "Ask the copilot a budget question in English or Bisaya. Check the tool call badges, draft a Google Docs memo, and inspect cache hits.",
+      "Ask a budget question in English, Bisaya, or Tagalog. Draft a ready-to-print memo or back up records.",
   },
   {
     step: 5,
-    title: "Export a one-page session brief",
+    title: "Print the meeting brief",
     route: "/brief",
-    cta: "Open brief",
+    cta: "Open",
     detail:
-      "Switch between English, Bisaya, and Tagalog. Repeat reads come from the hash-keyed cache in milliseconds with zero tokens used.",
+      "Switch between English, Bisaya, and Tagalog, then copy, print, or save a one-page PDF.",
   },
 ];
 
@@ -123,13 +123,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       const res = await fetch("/api/demo/reset", { method: "POST" });
       const json = (await res.json()) as ApiResponse<{ reset: boolean; timestamp: string }>;
       if (!res.ok || !json.success) {
-        throw new Error(json.error ?? "Failed to reset demo data.");
+        throw new Error(json.error ?? "Could not reset sample data.");
       }
       triggerRefresh();
       trackCivicEvent("demo_reset");
-      notify("Demo data restored to CY 2026 baseline records.", "success");
+      notify("Sample data restored to the starting records.", "success");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Could not reset demo database.";
+      const msg = err instanceof Error ? err.message : "Could not reset sample data.";
       notify(msg, "error");
     } finally {
       setResetting(false);
@@ -148,7 +148,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               BarangayForesight
             </p>
             <p className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              {APP_CODENAME}
+              Barangay 1
             </p>
           </div>
         </div>
@@ -159,13 +159,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-primary-container)] px-4 text-sm font-medium text-[var(--md-sys-color-on-primary-container)] transition-opacity duration-[var(--md-sys-motion-duration)] hover:opacity-90"
         >
           <KubaiPlus size={18} />
-          <span>Scan document</span>
+          <span>Add paper</span>
         </Link>
       </div>
 
       <nav
         className="flex-1 space-y-1 overflow-y-auto px-3 py-2"
-        aria-label="Primary navigation"
+        aria-label="Main menu"
       >
         {NAV_ITEMS.map((item) => {
           const isActive =
@@ -189,32 +189,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      <div className="border-t border-[var(--md-sys-color-outline-variant)]/50 p-4">
-        <div className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-surface-container-low)] p-3.5">
-          <p className="text-xs font-semibold text-[var(--md-sys-color-primary)]">
-            Advisory only
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-            Runs beside desk paperwork. It never blocks signing.
-          </p>
-        </div>
+      <div className="border-t border-[var(--md-sys-color-outline-variant)]/50 px-4 py-3 space-y-2">
+        <p className="px-1 text-xs leading-snug text-[var(--md-sys-color-on-surface-variant)]">
+          For guidance only. Never blocks signing.
+        </p>
 
-        <button
-          type="button"
-          onClick={() => setVersionOpen(true)}
-          className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-3 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-secondary-container)] hover:text-[var(--md-sys-color-on-secondary-container)]"
-          title="View prototype release notes"
-        >
-          <KubaiTag size={14} />
-          <span>{APP_STAGE}</span>
-          <span className="font-mono text-[11px] font-semibold">{APP_VERSION}</span>
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              if (onNavigate) onNavigate();
+              setGuideOpen(true);
+            }}
+            className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-secondary-container)]"
+          >
+            <KubaiCompass size={14} className="shrink-0" />
+            <span>Demo guide</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (onNavigate) onNavigate();
+              setVersionOpen(true);
+            }}
+            className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2.5 text-[11px] font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-secondary-container)] hover:text-[var(--md-sys-color-on-secondary-container)]"
+            title="View updates"
+          >
+            <KubaiTag size={12} className="shrink-0" />
+            <span className="font-mono">{APP_VERSION}</span>
+          </button>
+        </div>
       </div>
     </div>
   );
 
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
+      <NavigationProgress />
+
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
         {renderRailContent()}
       </aside>
@@ -230,7 +243,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setMobileOpen(false)}
               className="absolute right-3 top-4 z-10 rounded-full p-2 text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-highest)]"
-              aria-label="Close navigation menu"
+              aria-label="Close menu"
             >
               <KubaiClose size={16} />
             </button>
@@ -247,13 +260,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] lg:hidden"
-                aria-label="Open navigation menu"
+                aria-label="Open menu"
               >
                 <KubaiMenu size={20} />
               </button>
 
               <span className="text-sm font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface)]">
-                Brgy. Poblacion Uno, CY 2026
+                Barangay 1, 2026
               </span>
             </div>
 
@@ -261,7 +274,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3">
                 <KubaiUserCheck size={15} className="shrink-0 text-[var(--md-sys-color-primary)]" />
                 <label htmlFor="topbar-role-select" className="sr-only">
-                  Active official role
+                  Your role
                 </label>
                 <select
                   id="topbar-role-select"
@@ -270,7 +283,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     const nextRole = e.target.value as OfficialRole;
                     setActiveRole(nextRole);
                     trackCivicEvent("role_switched", { role: nextRole });
-                    notify(`Viewing as ${nextRole}.`, "info");
+                    notify(`Switched view to ${nextRole}.`, "info");
                   }}
                   className="bg-transparent text-xs font-medium text-[var(--md-sys-color-on-surface)] focus:outline-none"
                 >
@@ -285,13 +298,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div
                 className="inline-flex h-9 shrink-0 items-center gap-0.5 rounded-full bg-[var(--md-sys-color-surface-container-high)] p-0.5"
                 role="group"
-                aria-label="Connectivity mode"
+                aria-label="Connection mode"
               >
                 <button
                   type="button"
                   onClick={() => {
                     setOfflineMode(false);
-                    notify("Online mode enabled.", "info");
+                    notify("Online mode on.", "info");
                   }}
                   className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors ${
                     !offlineMode
@@ -306,7 +319,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => {
                     setOfflineMode(true);
-                    notify("Offline mode enabled. Local SQLite rules remain active.", "warning");
+                    notify("Offline mode on. Your saved records still work.", "warning");
                   }}
                   className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors ${
                     offlineMode
@@ -324,12 +337,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => {
                   toggleHighContrast();
                   notify(
-                    highContrast ? "Standard contrast enabled." : "High contrast enabled.",
+                    highContrast ? "Standard contrast on." : "High contrast on.",
                     "info"
                   );
                 }}
                 aria-pressed={highContrast}
-                title="Toggle high contrast mode"
+                title="High contrast"
                 className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
                   highContrast
                     ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
@@ -337,16 +350,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 }`}
               >
                 <KubaiContrast size={15} />
-                <span className="hidden xl:inline">Contrast</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setGuideOpen(true)}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
-              >
-                <KubaiCompass size={15} className="text-[var(--md-sys-color-primary)]" />
-                <span>Demo guide</span>
+                <span className="hidden md:inline">Contrast</span>
               </button>
 
               <button
@@ -362,7 +366,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="print-only-expand mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="print-only-expand mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>
@@ -370,8 +374,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Modal
         open={guideOpen}
         onClose={() => setGuideOpen(false)}
-        title="5-step live demo guide"
-        subtitle="BarangayForesight runs beside daily paperwork. It never blocks signing."
+        title="Quick demo guide"
+        subtitle="Five short steps to test how this app helps your barangay office."
         maxWidthClass="max-w-2xl"
       >
         <div className="space-y-3">
@@ -407,7 +411,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-primary-container)] px-4 py-3 text-xs text-[var(--md-sys-color-on-primary-container)]">
           <span>
-            Switch to <strong>Offline</strong> in the top bar at any time to run locally without internet.
+            Switch to <strong>Offline</strong> in the top bar anytime to work without internet.
           </span>
           <button
             type="button"
@@ -418,7 +422,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container-lowest)] px-3 text-xs font-medium text-[var(--md-sys-color-primary)] hover:opacity-90"
           >
             <RotateCcw className="h-3 w-3" />
-            Reset demo data
+            Reset
           </button>
         </div>
       </Modal>
@@ -426,13 +430,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Modal
         open={versionOpen}
         onClose={() => setVersionOpen(false)}
-        title={`Prototype release notes for ${APP_VERSION}`}
-        subtitle={`${APP_STAGE} using anonymized CY 2026 sample data.`}
+        title={`Updates for ${APP_VERSION}`}
+        subtitle={`${APP_STAGE} using anonymized 2026 sample records.`}
         maxWidthClass="max-w-2xl"
       >
         <div className="space-y-4">
           <div className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-tertiary-container)] px-4 py-3 text-xs text-[var(--md-sys-color-on-tertiary-container)]">
-            <strong>Beta notice.</strong> Names, phone numbers, and case IDs in this prototype are anonymized under RA 10173.
+            <strong>Sample data notice.</strong> Names, phone numbers, and case numbers in this test build are placeholders.
           </div>
 
           <div className="space-y-3">
@@ -475,7 +479,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="border-t border-[var(--md-sys-color-outline-variant)]/60 pt-4">
             <h3 className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
-              Upcoming roadmap
+              Next steps
             </h3>
             <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {UPCOMING_ROADMAP.map((item) => (

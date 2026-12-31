@@ -2,9 +2,20 @@
 
 This file lists updates for BarangayForesight. The project uses pre-release version numbers (`v0.x.y-beta`) during hackathon testing and pilot preparation.
 
-## v0.5.0-beta (2026-12-31)
+## v0.6.0-beta (2026-12-31)
 
 Current testing build.
+
+- Replaced developer terms in menus, badges, buttons, and modals with plain barangay office words (`Home`, `Budget`, `Add paper`, `Records`, `Assistant`, `Brief`, `Cloud backup`, `Back up`, `Clear cache`, `Fast saved copy`, `Fresh update`).
+- Shortened button labels to one or two words across all six pages (`Find`, `Edit`, `Read`, `Save`, `Check all`, `Test tamper`, `Restore`, `Ask`, `Draft`, `Copy`, `Print`, `Save PDF`).
+- Removed the hero paragraph card and redundant role summary strip from `/` so alerts and metrics sit closer to the top.
+- Replaced four tall statutory cards on `/vouchers` with a slim fund limits strip so pending vouchers appear above the fold.
+- Added `src/components/NavigationProgress.tsx` for a smooth top loading bar when moving between pages.
+- Added `InlineLoadingCard` in `src/components/StatusPrimitives.tsx` for search, document reading, assistant questions, memo drafting, backup sync, and brief refreshes.
+- Moved raw SHA-256 hashes and JSON payloads inside collapsed `Technical details` sections and moved cloud setup notes inside a collapsed `IT setup` section.
+- Mapped raw tool call names inside `/assistant` replies to plain labels (`Checked vouchers`, `Checked budget`, `Checked alerts`, `Checked records`, `Checked disaster fund`).
+
+## v0.5.0-beta (2026-12-31)
 
 - Added `kubai-icons-react/line` icons that animate on hover across the navigation rail, top bar, and page actions.
 - Fixed button wrapping in the Firebase card on `/assistant` so Probe status, Clear AI cache, and Sync ledger to Firestore stay on one aligned row.

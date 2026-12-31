@@ -21,9 +21,9 @@ import type {
 } from "@/lib/types";
 
 export function truncateHash(hash: string | null | undefined, head = 8, tail = 6): string {
-  if (!hash) return "—";
+  if (!hash) return "-";
   if (hash.length <= head + tail + 3) return hash;
-  return `${hash.slice(0, head)}…${hash.slice(-tail)}`;
+  return `${hash.slice(0, head)}...${hash.slice(-tail)}`;
 }
 
 export function formatDateTime(iso: string): string {
@@ -52,10 +52,10 @@ export function SeverityBadge({ severity }: { severity: AlertSeverity }) {
       "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]",
   };
   const labels: Record<AlertSeverity, string> = {
-    CRITICAL: "Critical",
+    CRITICAL: "Urgent",
     HIGH: "High",
     MEDIUM: "Medium",
-    INFO: "Info",
+    INFO: "Note",
   };
   const icons: Record<AlertSeverity, React.ReactNode> = {
     CRITICAL: <AlertCircle className="h-3.5 w-3.5 shrink-0" />,
@@ -79,7 +79,7 @@ export function VoucherStatusPill({ status }: { status?: VoucherCheckStatus }) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-primary-container)]">
         <CheckCircle2 className="h-3.5 w-3.5" />
-        Pass
+        OK
       </span>
     );
   }
@@ -87,7 +87,7 @@ export function VoucherStatusPill({ status }: { status?: VoucherCheckStatus }) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-tertiary-container)]">
         <AlertTriangle className="h-3.5 w-3.5" />
-        Stale budget
+        Outdated
       </span>
     );
   }
@@ -95,14 +95,14 @@ export function VoucherStatusPill({ status }: { status?: VoucherCheckStatus }) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-error-container)] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-error-container)]">
         <AlertCircle className="h-3.5 w-3.5" />
-        Overdraft
+        Over budget
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-error)] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-error)]">
       <ShieldAlert className="h-3.5 w-3.5" />
-      Stale &amp; overdraft
+      Outdated &amp; over
     </span>
   );
 }
@@ -110,15 +110,15 @@ export function VoucherStatusPill({ status }: { status?: VoucherCheckStatus }) {
 export function GaugeStatusPill({ status }: { status: "PASS" | "WARN" | "FAIL" }) {
   const map = {
     PASS: {
-      label: "Pass",
+      label: "OK",
       cls: "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]",
     },
     WARN: {
-      label: "Warn",
+      label: "Check",
       cls: "bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]",
     },
     FAIL: {
-      label: "Fail",
+      label: "Fix",
       cls: "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]",
     },
   };
@@ -134,12 +134,12 @@ export function GaugeStatusPill({ status }: { status: "PASS" | "WARN" | "FAIL" }
 
 export function CategoryTag({ category }: { category: BudgetCategory }) {
   const labels: Record<BudgetCategory, string> = {
-    PS: "PS",
-    MOOE: "MOOE",
-    CO: "CO",
-    SPA_CALAMITY: "BDRRMF 5%",
-    SPA_DEV: "Dev Fund 20%",
-    SPA_SK: "SK Fund 10%",
+    PS: "Salaries",
+    MOOE: "Operations",
+    CO: "Equipment",
+    SPA_CALAMITY: "Disaster 5%",
+    SPA_DEV: "Dev 20%",
+    SPA_SK: "SK 10%",
   };
   return (
     <span className="inline-flex items-center rounded-[var(--md-sys-shape-corner-small)] bg-[var(--md-sys-color-surface-container-high)] px-2 py-0.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
@@ -153,21 +153,20 @@ export function ChainStatusBadge({ valid }: { valid: boolean }) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-primary-container)]">
         <ShieldCheck className="h-3.5 w-3.5" />
-        Verified
+        Intact
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-error-container)] px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-error-container)]">
       <ShieldAlert className="h-3.5 w-3.5" />
-      Tampered
+      Changed
     </span>
   );
 }
 
 export function AiModeBadge({
   mode,
-  modelLabel,
 }: {
   mode: "GEMINI_FLASH" | "OFFLINE_DETERMINISTIC" | "OFFLINE_FALLBACK" | "NONE";
   modelLabel?: string;
@@ -176,28 +175,27 @@ export function AiModeBadge({
     return (
       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-primary-container)]">
         <Sparkles className="h-3.5 w-3.5" />
-        {modelLabel ?? "Gemini 3.5 Flash-Lite"}
+        Live assistant
       </span>
     );
   }
   if (mode === "NONE") {
     return (
       <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--md-sys-color-surface-container-high)] px-3 py-1 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
-        Manual entry
+        Manual
       </span>
     );
   }
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-3 py-1 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-tertiary-container)]">
       <Cpu className="h-3.5 w-3.5" />
-      {modelLabel ?? "Offline local engine"}
+      Offline mode
     </span>
   );
 }
 
 export function CacheBadge({
   status,
-  latencyMs,
 }: {
   status?: CacheStatus;
   latencyMs?: number;
@@ -207,24 +205,45 @@ export function CacheBadge({
   if (isHit) {
     return (
       <span
-        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--md-sys-color-info-container)] px-3 py-1 font-mono text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-info-container)]"
-        title="Served from SHA-256 hash-keyed AI cache, zero Gemini tokens used"
+        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--md-sys-color-info-container)] px-3 py-1 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-info-container)]"
+        title="Loaded quickly from a saved copy matching your current records"
       >
-        {status === "HIT_FIRESTORE" ? "Firestore hit" : "Cache hit"}
-        {latencyMs !== undefined ? ` · ${latencyMs}ms` : ""}
-        {" · 0 tokens"}
+        Fast saved copy
       </span>
     );
   }
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-3 py-1 font-mono text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]"
-      title="Fresh generation stored under active ledger SHA-256 hash"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-3 py-1 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]"
+      title="Updated from your latest records"
     >
-      Cache miss
-      {latencyMs !== undefined ? ` · ${latencyMs}ms` : ""}
+      Fresh update
     </span>
   );
+}
+
+function formatPlainToken(token: string): string {
+  switch (token) {
+    case "[REDACTED_NAME]":
+    case "[REDACTED_PERSON]":
+      return "[Name hidden]";
+    case "[REDACTED_PHONE]":
+      return "[Phone hidden]";
+    case "[REDACTED_EMAIL]":
+      return "[Email hidden]";
+    case "[REDACTED_CASE_ID]":
+      return "[Case no. hidden]";
+    case "[REDACTED_ADDRESS]":
+      return "[Address hidden]";
+    case "[REDACTED_ID]":
+      return "[ID hidden]";
+    default:
+      return token
+        .replace(/^\[REDACTED_/, "[")
+        .replace(/_/g, " ")
+        .replace(/\]$/, " hidden]")
+        .toLowerCase();
+  }
 }
 
 export function HighlightedRedactedText({ text }: { text: string }) {
@@ -236,9 +255,9 @@ export function HighlightedRedactedText({ text }: { text: string }) {
           return (
             <span
               key={idx}
-              className="mx-0.5 inline-block rounded bg-[var(--md-sys-color-primary-container)] px-1.5 py-0 text-xs font-medium text-[var(--md-sys-color-on-primary-container)]"
+              className="mx-0.5 inline-block rounded bg-[var(--md-sys-color-primary-container)] px-1.5 py-0 font-sans text-xs font-medium text-[var(--md-sys-color-on-primary-container)]"
             >
-              {part}
+              {formatPlainToken(part)}
             </span>
           );
         }
@@ -248,10 +267,43 @@ export function HighlightedRedactedText({ text }: { text: string }) {
   );
 }
 
-export function LoadingPanel({ label = "Loading records…" }: { label?: string }) {
+export function InlineLoadingCard({ message = "Working..." }: { message?: string }) {
+  return (
+    <div
+      className="overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="h-1 w-full overflow-hidden bg-[var(--md-sys-color-primary-container)]">
+        <div className="h-full w-2/5 animate-pulse rounded-full bg-[var(--md-sys-color-primary)]" />
+      </div>
+      <div className="space-y-3 p-5">
+        <div className="flex items-center gap-2.5 text-sm font-medium text-[var(--md-sys-color-primary)]">
+          <RefreshCw className="h-4 w-4 animate-spin shrink-0" />
+          <span>{message}</span>
+        </div>
+        <div className="space-y-2">
+          <div className="h-3 w-4/5 animate-pulse rounded-full bg-[var(--md-sys-color-surface-container-high)]" />
+          <div className="h-3 w-full animate-pulse rounded-full bg-[var(--md-sys-color-surface-container-low)]" />
+          <div className="h-3 w-3/5 animate-pulse rounded-full bg-[var(--md-sys-color-surface-container-high)]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function LoadingPanel({ label = "Loading records..." }: { label?: string }) {
   return (
     <div className="space-y-4">
-      <div className="h-24 animate-pulse rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-surface-container-low)] p-5" />
+      <div className="overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-lowest)]">
+        <div className="h-1 w-full bg-[var(--md-sys-color-primary-container)]">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-[var(--md-sys-color-primary)]" />
+        </div>
+        <div className="h-20 animate-pulse p-5">
+          <div className="h-4 w-48 rounded-full bg-[var(--md-sys-color-surface-container-high)]" />
+          <div className="mt-3 h-3 w-72 rounded-full bg-[var(--md-sys-color-surface-container-low)]" />
+        </div>
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[1, 2, 3, 4].map((n) => (
           <div
@@ -368,7 +420,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             className="rounded-full p-2 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container-high)]"
-            aria-label="Close dialog"
+            aria-label="Close"
           >
             <X className="h-4 w-4" />
           </button>
