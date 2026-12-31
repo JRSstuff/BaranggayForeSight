@@ -28,6 +28,8 @@ interface OfflineContextValue {
   setActiveRole: (role: OfficialRole) => void;
   briefLanguage: BriefLanguage;
   setBriefLanguage: (lang: BriefLanguage) => void;
+  highContrast: boolean;
+  toggleHighContrast: () => void;
   refreshEpoch: number;
   triggerRefresh: () => void;
   geminiConfigured: boolean | null;
@@ -38,6 +40,7 @@ interface OfflineContextValue {
 const STORAGE_KEY = "barangay_foresight_offline_mode";
 const ROLE_STORAGE_KEY = "barangay_foresight_active_role";
 const LANG_STORAGE_KEY = "barangay_foresight_brief_lang";
+const CONTRAST_STORAGE_KEY = "barangay_foresight_high_contrast";
 
 const VALID_ROLES: OfficialRole[] = [
   "Punong Barangay",
@@ -54,6 +57,7 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
   const [offlineMode, setOfflineModeState] = useState<boolean>(false);
   const [activeRole, setActiveRoleState] = useState<OfficialRole>("Punong Barangay");
   const [briefLanguage, setBriefLanguageState] = useState<BriefLanguage>("en");
+  const [highContrast, setHighContrastState] = useState<boolean>(false);
   const [refreshEpoch, setRefreshEpoch] = useState<number>(0);
   const [geminiConfigured, setGeminiConfiguredState] = useState<boolean | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -63,21 +67,21 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "true") {
-        setOfflineModeState(true);
-      } else if (saved === "false") {
-        setOfflineModeState(false);
-      }
+      if (saved === "true") setOfflineModeState(true);
+      else if (saved === "false") setOfflineModeState(false);
+
       const savedRole = window.localStorage.getItem(ROLE_STORAGE_KEY) as OfficialRole | null;
-      if (savedRole && VALID_ROLES.includes(savedRole)) {
-        setActiveRoleState(savedRole);
-      }
+      if (savedRole && VALID_ROLES.includes(savedRole)) setActiveRoleState(savedRole);
+
       const savedLang = window.localStorage.getItem(LANG_STORAGE_KEY) as BriefLanguage | null;
-      if (savedLang && VALID_LANGS.includes(savedLang)) {
-        setBriefLanguageState(savedLang);
+      if (savedLang && VALID_LANGS.includes(savedLang)) setBriefLanguageState(savedLang);
+
+      if (window.localStorage.getItem(CONTRAST_STORAGE_KEY) === "true") {
+        setHighContrastState(true);
+        document.documentElement.dataset.contrast = "high";
       }
     } catch {
-      // Ignore storage access errors in restricted contexts
+      // Restricted storage contexts degrade gracefully
     }
   }, []);
 
@@ -93,27 +97,33 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
     setOfflineModeState(value);
     try {
       window.localStorage.setItem(STORAGE_KEY, String(value));
-    } catch {
-      // Ignore storage write errors
-    }
+    } catch {}
   }, []);
 
   const setActiveRole = useCallback((role: OfficialRole) => {
     setActiveRoleState(role);
     try {
       window.localStorage.setItem(ROLE_STORAGE_KEY, role);
-    } catch {
-      // Ignore storage write errors
-    }
+    } catch {}
   }, []);
 
   const setBriefLanguage = useCallback((lang: BriefLanguage) => {
     setBriefLanguageState(lang);
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, lang);
-    } catch {
-      // Ignore storage write errors
-    }
+    } catch {}
+  }, []);
+
+  const toggleHighContrast = useCallback(() => {
+    setHighContrastState((prev) => {
+      const next = !prev;
+      if (next) document.documentElement.dataset.contrast = "high";
+      else delete document.documentElement.dataset.contrast;
+      try {
+        window.localStorage.setItem(CONTRAST_STORAGE_KEY, String(next));
+      } catch {}
+      return next;
+    });
   }, []);
 
   const toggleOfflineMode = useCallback(() => {
@@ -121,9 +131,7 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
       const next = !prev;
       try {
         window.localStorage.setItem(STORAGE_KEY, String(next));
-      } catch {
-        // Ignore storage write errors
-      }
+      } catch {}
       return next;
     });
   }, []);
@@ -145,18 +153,15 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
-  const notify = useCallback(
-    (message: string, tone: ToastTone = "success") => {
-      const id = toastCounterRef.current++;
-      setToasts((prev) => [...prev.slice(-3), { id, message, tone }]);
-      const timer = setTimeout(() => {
-        timeoutsRef.current.delete(id);
-        setToasts((prev) => prev.filter((item) => item.id !== id));
-      }, 4200);
-      timeoutsRef.current.set(id, timer);
-    },
-    []
-  );
+  const notify = useCallback((message: string, tone: ToastTone = "success") => {
+    const id = toastCounterRef.current++;
+    setToasts((prev) => [...prev.slice(-3), { id, message, tone }]);
+    const timer = setTimeout(() => {
+      timeoutsRef.current.delete(id);
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 4200);
+    timeoutsRef.current.set(id, timer);
+  }, []);
 
   const value = useMemo<OfflineContextValue>(
     () => ({
@@ -167,6 +172,8 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
       setActiveRole,
       briefLanguage,
       setBriefLanguage,
+      highContrast,
+      toggleHighContrast,
       refreshEpoch,
       triggerRefresh,
       geminiConfigured,
@@ -181,6 +188,8 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
       setActiveRole,
       briefLanguage,
       setBriefLanguage,
+      highContrast,
+      toggleHighContrast,
       refreshEpoch,
       triggerRefresh,
       geminiConfigured,
@@ -194,36 +203,34 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
       {children}
       {toasts.length > 0 && (
         <div
-          className="no-print fixed right-4 bottom-4 z-[60] flex max-w-sm flex-col gap-2"
+          className="no-print fixed right-5 bottom-5 z-[60] flex max-w-sm flex-col gap-2"
           aria-live="polite"
         >
           {toasts.map((toast) => {
-            const styleMap: Record<ToastTone, string> = {
-              success: "border-emerald-200 bg-white text-[#0F172A]",
-              warning: "border-amber-200 bg-amber-50 text-[#78350F]",
-              error: "border-red-200 bg-red-50 text-[#7F1D1D]",
-              info: "border-slate-200 bg-white text-[#0F172A]",
-            };
             const iconMap: Record<ToastTone, React.ReactNode> = {
-              success: <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F766E]" />,
-              warning: <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309]" />,
-              error: <AlertTriangle className="h-4 w-4 shrink-0 text-[#B91C1C]" />,
-              info: <Info className="h-4 w-4 shrink-0 text-[#0F2942]" />,
+              success: (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--md-sys-color-inverse-primary)]" />
+              ),
+              warning: <AlertTriangle className="h-4 w-4 shrink-0 text-[#FFD18C]" />,
+              error: <AlertTriangle className="h-4 w-4 shrink-0 text-[#FFB4AB]" />,
+              info: (
+                <Info className="h-4 w-4 shrink-0 text-[var(--md-sys-color-inverse-primary)]" />
+              ),
             };
             return (
               <div
                 key={toast.id}
-                className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm shadow-lg ${styleMap[toast.tone]}`}
+                className="flex items-center gap-3 rounded-[var(--md-sys-shape-corner-small)] bg-[var(--md-sys-color-inverse-surface)] px-4 py-3 text-sm text-[var(--md-sys-color-inverse-on-surface)] shadow-md"
               >
-                <span className="mt-0.5">{iconMap[toast.tone]}</span>
+                {iconMap[toast.tone]}
                 <p className="flex-1 leading-snug">{toast.message}</p>
                 <button
                   type="button"
                   onClick={() => dismissToast(toast.id)}
-                  className="rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                  className="rounded-full p-1 text-[var(--md-sys-color-inverse-on-surface)]/80 transition-colors hover:bg-white/10"
                   aria-label="Dismiss notification"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             );

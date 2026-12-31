@@ -1,4 +1,4 @@
-export const APP_VERSION = "v0.3.0-beta";
+export const APP_VERSION = "v0.4.0-beta";
 export const APP_STAGE = "Beta Prototype";
 export const APP_CODENAME = "CDO Civic Radar";
 export const APP_RELEASE_DATE = "2026-12-31";
@@ -19,6 +19,19 @@ export interface RoadmapEntry {
 }
 
 export const RELEASE_HISTORY: ReleaseEntry[] = [
+  {
+    version: "v0.4.0-beta",
+    stage: "Beta",
+    date: "2026-12-31",
+    title: "Material Design 3 Civic Teal, High-Contrast Mode & Deslop Pass",
+    highlights: [
+      "Redesigned the entire interface using Material Design 3 tokens (--md-sys-color-*) generated from a calm Philippine Civic Teal seed (#0D5C54) on warm stone tonal surfaces (#F6F7F4).",
+      "Replaced dark SaaS sidebar with a tonal MD3 Expanded Navigation Rail, pill-shaped secondary-container active indicators, 48px touch targets, and an Extended FAB ('Scan document').",
+      "Added a persistent High-Contrast Mode toggle in the top app bar ([data-contrast='high']) for older barangay officials and bright conference projectors.",
+      "Switched display/body typography to Roboto + JetBrains Mono with tabular numerals, sentence-case labels, and calm 180ms motion respecting prefers-reduced-motion.",
+      "Completed a Cursor Deslop cleanup pass removing redundant micro-eyebrows, ping animations, badge clutter, and hardcoded legacy hex values while keeping 100% of backend/AI/Firebase behavior intact.",
+    ],
+  },
   {
     version: "v0.3.0-beta",
     stage: "Beta",
@@ -63,14 +76,14 @@ export const RELEASE_HISTORY: ReleaseEntry[] = [
 
 export const UPCOMING_ROADMAP: RoadmapEntry[] = [
   {
-    version: "v0.3.0-beta",
+    version: "v0.5.0-beta",
     target: "Months 1–2",
     title: "Single-Barangay Shadow Pilot",
     summary:
       "Validate real CSV/Excel exports in 1 Cagayan de Oro barangay alongside paper signing with zero operational stoppage, plus Google Apps Script auto-sync.",
   },
   {
-    version: "v0.4.0-beta",
+    version: "v0.6.0-beta",
     target: "Months 3–6",
     title: "USTP CDObites TBI & Multi-Office Sync",
     summary:

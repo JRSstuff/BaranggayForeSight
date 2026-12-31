@@ -280,10 +280,10 @@ export default function IntakePage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
             Document Intake, AI OCR &amp; RA 10173 Scrubber
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
+          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
             Digitize paper memos, canvass sheets, and annex reports while automatically redacting citizen PII before ledger hashing.
           </p>
         </div>
@@ -302,29 +302,29 @@ export default function IntakePage() {
             type="button"
             disabled={extracting}
             onClick={() => void handleSampleClick(sample.id)}
-            className="group flex flex-col items-start rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left shadow-xs transition-all hover:border-[#0F2942] hover:shadow-sm disabled:opacity-60"
+            className="group flex flex-col items-start rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4 text-left transition-all hover:border-[var(--md-sys-color-primary)] hover:shadow-[0_1px_2px_rgba(0,0,0,0.04)] disabled:opacity-60"
           >
             <div className="flex w-full items-center justify-between gap-2">
               <span
-                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold  tracking-wide ${
                   sample.id === "bulletin_pii"
-                    ? "border-emerald-200 bg-[#ECFDF5] text-[#0F766E]"
+                    ? "border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]"
                     : sample.id === "annex7"
-                    ? "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
+                    ? "border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
                     : sample.id === "sheets_tsv"
                     ? "border-cyan-200 bg-cyan-50 text-cyan-800"
-                    : "border-sky-200 bg-[#EFF6FF] text-[#1D4ED8]"
+                    : "border-[var(--md-sys-color-info)]/25 bg-[var(--md-sys-color-info-container)] text-[var(--md-sys-color-info)]"
                 }`}
               >
                 {sample.tag}
               </span>
-              <Sparkles className="h-3.5 w-3.5 text-slate-400 transition-colors group-hover:text-[#0F2942]" />
+              <Sparkles className="h-3.5 w-3.5 text-slate-400 transition-colors group-hover:text-[var(--md-sys-color-primary)]" />
             </div>
-            <p className="mt-2.5 text-sm font-bold text-[#0F172A]">{sample.title}</p>
-            <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
+            <p className="mt-2.5 text-sm font-bold text-[var(--md-sys-color-on-surface)]">{sample.title}</p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
               {sample.description}
             </p>
-            <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F2942] group-hover:underline">
+            <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--md-sys-color-primary)] group-hover:underline">
               Load &amp; Analyze Sample
               <ArrowRight className="h-3 w-3" />
             </span>
@@ -343,8 +343,8 @@ export default function IntakePage() {
           onDrop={handleDrop}
           className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors lg:col-span-5 ${
             dragActive
-              ? "border-[#0F2942] bg-[#EFF6FF]/60"
-              : "border-[#CBD5E1] bg-white hover:border-[#0F2942]/50"
+              ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-info-container)]/45"
+              : "border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-lowest)] hover:border-[var(--md-sys-color-primary)]/50"
           }`}
         >
           <input
@@ -361,25 +361,25 @@ export default function IntakePage() {
               <img
                 src={imagePreviewUrl}
                 alt="Uploaded document preview"
-                className="mx-auto max-h-44 rounded-lg border border-[#E2E8F0] object-contain"
+                className="mx-auto max-h-44 rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 object-contain"
               />
-              <p className="truncate font-mono text-xs font-medium text-[#0F172A]">
+              <p className="truncate font-mono text-xs font-medium text-[var(--md-sys-color-on-surface)]">
                 {fileName}
               </p>
             </div>
           ) : (
             <>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F8FAFC] text-[#0F2942] ring-1 ring-[#E2E8F0]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-surface-container-low)] text-[var(--md-sys-color-primary)] ring-1 ring-[var(--md-sys-color-outline-variant)]/60">
                 <Upload className="h-5 w-5" />
               </div>
-              <p className="mt-3 text-sm font-bold text-[#0F172A]">
+              <p className="mt-3 text-sm font-bold text-[var(--md-sys-color-on-surface)]">
                 Drop field photo, PDF, CSV, or TXT
               </p>
-              <p className="mt-1 text-xs text-[#64748B]">
+              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 Processed through RA 10173 PII scrubber before ledger registration
               </p>
               {fileName && (
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-[#ECFDF5] px-3 py-1 font-mono text-[11px] font-semibold text-[#0F766E]">
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
                   <FileText className="h-3 w-3" />
                   {fileName}
                 </span>
@@ -390,17 +390,17 @@ export default function IntakePage() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#0F2942] hover:bg-slate-100"
+            className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-4 py-2 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-high)]"
           >
             Choose File
           </button>
         </div>
 
-        <div className="flex flex-col rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs lg:col-span-7">
+        <div className="flex flex-col rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5 lg:col-span-7">
           <div className="flex items-center justify-between">
             <label
               htmlFor="raw-intake-text"
-              className="text-xs font-bold tracking-wide text-[#0F172A] uppercase"
+              className="text-xs font-bold tracking-wide text-[var(--md-sys-color-on-surface)]"
             >
               Raw Document Text (Optional Override)
             </label>
@@ -408,7 +408,7 @@ export default function IntakePage() {
               <button
                 type="button"
                 onClick={() => setRawText("")}
-                className="text-[11px] font-medium text-[#64748B] hover:text-[#0F172A]"
+                className="text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
               >
                 Clear
               </button>
@@ -420,12 +420,12 @@ export default function IntakePage() {
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
             placeholder="Paste raw text from a barangay memo, canvass sheet, or bulletin board announcement here (e.g., include a phone number like 0917-555-1234 or email to watch RA 10173 redaction)…"
-            className="mt-2 flex-1 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3 font-mono text-xs leading-relaxed text-[#0F172A] focus:border-[#0F2942] focus:bg-white focus:outline-none"
+            className="mt-2 flex-1 rounded-xl border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3 font-mono text-xs leading-relaxed text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
               Uses{" "}
-              <strong className="text-[#0F172A]">
+              <strong className="text-[var(--md-sys-color-on-surface)]">
                 {offlineMode
                   ? "Offline Deterministic Engine"
                   : "Gemini 3.5 Flash-Lite (with local fallback)"}
@@ -435,7 +435,7 @@ export default function IntakePage() {
               type="button"
               disabled={extracting}
               onClick={() => void handleManualExtract()}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0F2942] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#1B3B5C] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-90 disabled:opacity-60"
             >
               <FileScan className={`h-4 w-4 ${extracting ? "animate-pulse" : ""}`} />
               {extracting ? "Extracting & Scrubbing…" : "Extract & Scrub PII"}
@@ -450,21 +450,21 @@ export default function IntakePage() {
       {result && (
         <div className="space-y-6">
           {result.warning && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-[#FFFBEB] px-4 py-3 text-xs text-[#92400E]">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-4 py-3 text-xs text-[var(--md-sys-color-on-tertiary-container)]">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--md-sys-color-tertiary)]" />
               <span>{result.warning}</span>
             </div>
           )}
 
           {/* Side-by-Side RA 10173 Privacy Guard */}
-          <section className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
+          <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <span
                   className={`rounded-lg p-1.5 ${
                     result.wasRedacted
-                      ? "bg-[#ECFDF5] text-[#0F766E]"
-                      : "bg-slate-100 text-[#475569]"
+                      ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]"
+                      : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
                   }`}
                 >
                   {result.wasRedacted ? (
@@ -474,10 +474,10 @@ export default function IntakePage() {
                   )}
                 </span>
                 <div>
-                  <h2 className="font-display text-base font-bold text-[#0F172A]">
+                  <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                     RA 10173 Privacy Guard
                   </h2>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                     Automated PII screening prevents citizen names, phone numbers, emails, and case IDs from entering the immutable ledger.
                   </p>
                 </div>
@@ -485,14 +485,14 @@ export default function IntakePage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 {result.piiFindings.length === 0 ? (
-                  <span className="rounded-full border border-emerald-200 bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+                  <span className="rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
                     0 PII Tokens Detected
                   </span>
                 ) : (
                   result.piiFindings.map((finding) => (
                     <span
                       key={finding.type}
-                      className="rounded-full border border-amber-200 bg-[#FFFBEB] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#B45309]"
+                      className="rounded-full border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--md-sys-color-tertiary)]"
                     >
                       {finding.type}: {finding.count}
                     </span>
@@ -501,23 +501,23 @@ export default function IntakePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <div className="grid grid-cols-1 divide-y divide-[var(--md-sys-color-outline-variant)]/50 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
               <div className="p-5">
-                <p className="mb-2 text-[11px] font-bold tracking-wide text-[#64748B] uppercase">
+                <p className="mb-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                   Raw Preview (Unredacted — Local Only)
                 </p>
-                <div className="max-h-72 overflow-y-auto rounded-xl border border-[#E2E8F0] bg-[#FEF2F2]/35 p-3.5">
-                  <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[#0F172A]">
+                <div className="max-h-72 overflow-y-auto rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-error-container)]/30 p-3.5">
+                  <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[var(--md-sys-color-on-surface)]">
                     {result.rawTextPreview}
                   </pre>
                 </div>
               </div>
 
               <div className="p-5">
-                <p className="mb-2 text-[11px] font-bold tracking-wide text-[#0F766E] uppercase">
+                <p className="mb-2 text-xs font-medium text-[var(--md-sys-color-primary)]">
                   Redacted Preview (Safe for Ledger Hashing)
                 </p>
-                <div className="max-h-72 overflow-y-auto rounded-xl border border-emerald-200 bg-[#ECFDF5]/40 p-3.5">
+                <div className="max-h-72 overflow-y-auto rounded-xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)]/35 p-3.5">
                   <HighlightedRedactedText text={result.redactedTextPreview} />
                 </div>
               </div>
@@ -525,13 +525,13 @@ export default function IntakePage() {
           </section>
 
           {/* Editable Structured Extraction + Register Button */}
-          <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+          <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)]/60 pb-4">
               <div>
-                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                   Structured Extraction &amp; Ledger Registration
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   Review or edit extracted metadata before anchoring its SHA-256 hash into the chain.
                 </p>
               </div>
@@ -540,7 +540,7 @@ export default function IntakePage() {
 
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="md:col-span-2">
-                <label htmlFor="ext-title" className="text-xs font-semibold text-[#0F172A]">
+                <label htmlFor="ext-title" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                   Document Title
                 </label>
                 <input
@@ -548,19 +548,19 @@ export default function IntakePage() {
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="ext-type" className="text-xs font-semibold text-[#0F172A]">
+                <label htmlFor="ext-type" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                   Document Type
                 </label>
                 <select
                   id="ext-type"
                   value={editDocType}
                   onChange={(e) => setEditDocType(e.target.value as DocType)}
-                  className="mt-1 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 >
                   {DOC_TYPES.map((dt) => (
                     <option key={dt} value={dt}>
@@ -571,7 +571,7 @@ export default function IntakePage() {
               </div>
 
               <div>
-                <label htmlFor="ext-ref" className="text-xs font-semibold text-[#0F172A]">
+                <label htmlFor="ext-ref" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                   Reference / Doc Code
                 </label>
                 <input
@@ -579,12 +579,12 @@ export default function IntakePage() {
                   type="text"
                   value={editRefNo}
                   onChange={(e) => setEditRefNo(e.target.value)}
-                  className="font-mono mt-1 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="font-mono mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="ext-amount" className="text-xs font-semibold text-[#0F172A]">
+                <label htmlFor="ext-amount" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                   Amount (PHP)
                 </label>
                 <input
@@ -593,12 +593,12 @@ export default function IntakePage() {
                   step="0.01"
                   value={editAmount}
                   onChange={(e) => setEditAmount(e.target.value)}
-                  className="font-mono tabular-nums mt-1 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="font-mono tabular-nums mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="ext-period" className="text-xs font-semibold text-[#0F172A]">
+                <label htmlFor="ext-period" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                   Period
                 </label>
                 <input
@@ -606,12 +606,12 @@ export default function IntakePage() {
                   type="text"
                   value={editPeriod}
                   onChange={(e) => setEditPeriod(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="ext-office" className="text-xs font-semibold text-[#0F172A]">
+                <label htmlFor="ext-office" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                   Responsible Office
                 </label>
                 <input
@@ -619,12 +619,12 @@ export default function IntakePage() {
                   type="text"
                   value={editOffice}
                   onChange={(e) => setEditOffice(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label htmlFor="ext-signatory" className="text-xs font-semibold text-[#0F172A]">
+                <label htmlFor="ext-signatory" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                   Signatory Role
                 </label>
                 <input
@@ -632,12 +632,12 @@ export default function IntakePage() {
                   type="text"
                   value={editSignatory}
                   onChange={(e) => setEditSignatory(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>
 
               <div className="md:col-span-3">
-                <label htmlFor="ext-notes" className="text-xs font-semibold text-[#0F172A]">
+                <label htmlFor="ext-notes" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                   Extraction Notes / Flags
                 </label>
                 <textarea
@@ -645,20 +645,20 @@ export default function IntakePage() {
                   rows={2}
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="mt-5 flex flex-col justify-between gap-3 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:items-center">
-              <p className="text-xs text-[#64748B]">
+            <div className="mt-5 flex flex-col justify-between gap-3 border-t border-[var(--md-sys-color-outline-variant)]/60 pt-4 sm:flex-row sm:items-center">
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 Only the redacted preview and structured metadata will be written to the ledger.
               </p>
               <button
                 type="button"
                 disabled={registering}
                 onClick={() => void handleRegisterDocument()}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0D655E] disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-90 disabled:opacity-60"
               >
                 <LockKeyhole className="h-4 w-4" />
                 {registering ? "Hashing & Registering…" : "Register to SHA-256 Ledger"}
@@ -667,35 +667,35 @@ export default function IntakePage() {
 
             {/* Confirmation banner */}
             {registeredDoc && (
-              <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-emerald-200 bg-[#ECFDF5] p-4 sm:flex-row sm:items-center">
+              <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] p-4 sm:flex-row sm:items-center">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#0F766E]">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[var(--md-sys-color-primary)]">
                     <CheckCircle2 className="h-4 w-4" />
                     <span>Document Anchored to Tamper-Evident Ledger</span>
                   </div>
-                  <p className="font-mono text-[11px] break-all text-[#0F172A]">
+                  <p className="font-mono text-[11px] break-all text-[var(--md-sys-color-on-surface)]">
                     {registeredDoc.docCode} · SHA-256: {registeredDoc.contentHash}
                   </p>
                   {registeredDoc.evidenceStorage && (
                     <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
                       {registeredDoc.evidenceStorage === "BLOCKED_RA10173" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-[#FFFBEB] px-2.5 py-0.5 font-semibold text-[#B45309]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-tertiary)]/40 bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-0.5 font-semibold text-[var(--md-sys-color-tertiary)]">
                           <ShieldAlert className="h-3 w-3" />
                           Raw Photo Blocked from Cloud (RA 10173 PII Detected)
                         </span>
                       ) : registeredDoc.evidenceStorage === "FIREBASE_STORAGE" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-sky-300 bg-[#EFF6FF] px-2.5 py-0.5 font-semibold text-[#1D4ED8]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-info)]/35 bg-[var(--md-sys-color-info-container)] px-2.5 py-0.5 font-semibold text-[var(--md-sys-color-info)]">
                           <ShieldCheck className="h-3 w-3" />
                           Scan Archived in Firebase Storage
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white px-2.5 py-0.5 font-semibold text-[#0F766E]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-primary)]/35 bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-0.5 font-semibold text-[var(--md-sys-color-primary)]">
                           <ShieldCheck className="h-3 w-3" />
                           Scan Stored in Local Evidence Vault
                         </span>
                       )}
                       {registeredDoc.evidenceSha256 && (
-                        <span className="font-mono text-[10px] text-[#475569]">
+                        <span className="font-mono text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
                           File SHA-256: {registeredDoc.evidenceSha256.slice(0, 12)}…
                         </span>
                       )}
@@ -704,7 +704,7 @@ export default function IntakePage() {
                 </div>
                 <Link
                   href="/ledger"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#0F2942] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1B3B5C]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--md-sys-color-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
                 >
                   Inspect in Ledger
                   <ArrowRight className="h-3.5 w-3.5" />

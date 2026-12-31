@@ -254,10 +254,10 @@ export default function VouchersPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
             Budget vs. Voucher Cross-Checker
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
+          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
             Live hash-bound verification linking every disbursement voucher to its exact ordinance version.
           </p>
         </div>
@@ -265,7 +265,7 @@ export default function VouchersPage() {
           <button
             type="button"
             onClick={() => void fetchVouchers()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#475569] hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 py-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -273,7 +273,7 @@ export default function VouchersPage() {
           <button
             type="button"
             onClick={() => setNewVoucherOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#1B3B5C]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" />
             Log Voucher / PR
@@ -282,18 +282,18 @@ export default function VouchersPage() {
       </div>
 
       {/* Subtle Core Demo Flow Banner (amber-free crisp slate/navy) */}
-      <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 shadow-xs sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-4 py-3.5 sm:flex-row sm:items-center">
         <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 rounded-lg bg-[#EFF6FF] p-1.5 text-[#1D4ED8]">
+          <span className="mt-0.5 rounded-lg bg-[var(--md-sys-color-info-container)] p-1.5 text-[var(--md-sys-color-info)]">
             <Sparkles className="h-4 w-4" />
           </span>
-          <p className="text-xs leading-relaxed text-[#0F172A]">
+          <p className="text-xs leading-relaxed text-[var(--md-sys-color-on-surface)]">
             <span className="font-bold">Core Demo Flow:</span> Amend{" "}
-            <span className="font-mono font-semibold text-[#0F2942]">BL-CO-01 (Laptop)</span>{" "}
+            <span className="font-mono font-semibold text-[var(--md-sys-color-primary)]">BL-CO-01 (Laptop)</span>{" "}
             from <span className="font-mono font-semibold">₱80,000</span> to{" "}
             <span className="font-mono font-semibold">₱65,000</span> to watch{" "}
-            <span className="font-mono font-semibold text-[#0F2942]">DV-2026-014</span>{" "}
-            instantly flip to <span className="font-semibold text-[#B91C1C]">STALE BUDGET &amp; OVERDRAFT</span>.
+            <span className="font-mono font-semibold text-[var(--md-sys-color-primary)]">DV-2026-014</span>{" "}
+            instantly flip to <span className="font-semibold text-[var(--md-sys-color-error)]">STALE BUDGET &amp; OVERDRAFT</span>.
           </p>
         </div>
         {data.budgetLines.find((b) => b.id === "BL-CO-01" || b.code === "BL-CO-01") && (
@@ -305,7 +305,7 @@ export default function VouchersPage() {
               );
               if (laptop) openAmendModal(laptop);
             }}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#0F2942] bg-[#0F2942] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1B3B5C]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:opacity-90"
           >
             <Edit3 className="h-3.5 w-3.5" />
             Amend BL-CO-01
@@ -315,16 +315,16 @@ export default function VouchersPage() {
 
       {/* Post-Amendment Impact Callout */}
       {impactBanner && (
-        <div className="rounded-xl border border-red-200 bg-[#FEF2F2] p-4 shadow-xs">
+        <div className="rounded-xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#B91C1C]">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--md-sys-color-error)]">
                 <AlertTriangle className="h-4 w-4" />
                 <span>
                   Supplemental Amendment Logged ({impactBanner.docCode}) — {impactBanner.lineCode} Updated
                 </span>
               </div>
-              <p className="text-xs text-[#7F1D1D]">
+              <p className="text-xs text-[var(--md-sys-color-on-error-container)]">
                 <strong>{impactBanner.lineName}</strong> changed from{" "}
                 <span className="font-mono font-semibold">{formatPHP(impactBanner.oldAmount)}</span>{" "}
                 to{" "}
@@ -339,7 +339,7 @@ export default function VouchersPage() {
                   {impactBanner.impactedVouchers.map((v) => (
                     <span
                       key={v.id}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#B91C1C]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--md-sys-color-error)]/35 bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--md-sys-color-error)]"
                     >
                       {v.refNo} · {v.checkStatus ?? "FLAGGED"}
                     </span>
@@ -349,7 +349,7 @@ export default function VouchersPage() {
             </div>
             <Link
               href="/ledger"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#B91C1C] hover:bg-red-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1.5 text-xs font-semibold text-[var(--md-sys-color-error)] hover:bg-red-50"
             >
               View v1/v2 Diff in Ledger
               <ArrowRight className="h-3.5 w-3.5" />
@@ -365,57 +365,57 @@ export default function VouchersPage() {
         {data.statutoryGauges.map((gauge) => {
           const barColor =
             gauge.status === "PASS"
-              ? "bg-[#0F766E]"
+              ? "bg-[var(--md-sys-color-primary)]"
               : gauge.status === "WARN"
-              ? "bg-[#B45309]"
-              : "bg-[#B91C1C]";
+              ? "bg-[var(--md-sys-color-tertiary)]"
+              : "bg-[var(--md-sys-color-error)]";
           return (
             <div
               key={gauge.id}
-              className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-xs"
+              className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4"
             >
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-xs font-bold text-[#0F172A]">{gauge.label}</h2>
+                <h2 className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">{gauge.label}</h2>
                 <GaugeStatusPill status={gauge.status} />
               </div>
               <div className="mt-3 flex flex-col gap-0.5">
-                <span className="font-mono tabular-nums text-2xl font-bold text-[#0F172A]">
+                <span className="font-mono tabular-nums text-2xl font-bold text-[var(--md-sys-color-on-surface)]">
                   {gauge.actualPct.toFixed(1)}%
                 </span>
-                <span className="text-[11px] font-medium text-[#64748B]">
+                <span className="text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                   {gauge.targetRule}
                 </span>
               </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-high)]">
                 <div
                   className={`h-full rounded-full transition-all ${barColor}`}
                   style={{ width: `${Math.max(3, Math.min(100, gauge.actualPct))}%` }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-[#475569]">{gauge.note}</p>
+              <p className="mt-2 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">{gauge.note}</p>
             </div>
           );
         })}
       </section>
 
       {/* Pending Vouchers Table */}
-      <section className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
+      <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-4">
           <div>
-            <h2 className="font-display text-base font-bold text-[#0F172A]">
+            <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
               Pending Vouchers Cross-Check
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
               Click any row to inspect exact staleness or overdraft reasoning. Advisory only — never blocks signing.
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-[#ECFDF5] px-2.5 py-0.5 font-semibold text-[#0F766E]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-2.5 py-0.5 font-semibold text-[var(--md-sys-color-primary)]">
               <ShieldCheck className="h-3.5 w-3.5" />
               {data.vouchers.length - flaggedVoucherCount} Clear
             </span>
             {flaggedVoucherCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-[#FEF2F2] px-2.5 py-0.5 font-semibold text-[#B91C1C]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] px-2.5 py-0.5 font-semibold text-[var(--md-sys-color-error)]">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 {flaggedVoucherCount} Flagged
               </span>
@@ -426,7 +426,7 @@ export default function VouchersPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[10px] font-semibold tracking-wide text-[#64748B] uppercase">
+              <tr className="border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                 <th className="px-3 py-2.5">Ref</th>
                 <th className="px-3 py-2.5">Particulars / Payee</th>
                 <th className="px-3 py-2.5">Budget Line</th>
@@ -437,7 +437,7 @@ export default function VouchersPage() {
                 <th className="px-3 py-2.5 text-right">Info</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-[var(--md-sys-color-outline-variant)]/50">
               {data.vouchers.map((voucher) => {
                 const isExpanded = expandedVoucherId === voucher.id;
                 const isFlagged = voucher.checkStatus && voucher.checkStatus !== "PASS";
@@ -454,26 +454,26 @@ export default function VouchersPage() {
                       }
                       className={`cursor-pointer transition-colors ${
                         isFlagged
-                          ? "bg-[#FEF2F2]/40 hover:bg-[#FEF2F2]/70"
-                          : "hover:bg-slate-50"
+                          ? "bg-[var(--md-sys-color-error-container)]/35 hover:bg-[var(--md-sys-color-error-container)]/60"
+                          : "hover:bg-[var(--md-sys-color-surface-container-low)]"
                       }`}
                     >
-                      <td className="px-3 py-2.5 font-mono text-[11px] font-semibold whitespace-nowrap text-[#0F2942]">
+                      <td className="px-3 py-2.5 font-mono text-[11px] font-semibold whitespace-nowrap text-[var(--md-sys-color-primary)]">
                         {voucher.refNo}
                       </td>
                       <td className="max-w-[200px] px-3 py-2.5">
-                        <p className="font-semibold text-[#0F172A]">{voucher.title}</p>
-                        <p className="text-[11px] text-[#64748B]">{voucher.payeeLabel}</p>
+                        <p className="font-semibold text-[var(--md-sys-color-on-surface)]">{voucher.title}</p>
+                        <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">{voucher.payeeLabel}</p>
                       </td>
                       <td className="max-w-[175px] px-3 py-2.5">
-                        <span className="font-mono rounded border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[10px] font-medium text-[#0F2942]">
+                        <span className="font-mono rounded border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--md-sys-color-primary)]">
                           {voucher.budgetLineCode ?? voucher.budgetLineId}
                         </span>
-                        <p className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-[#64748B]">
+                        <p className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-[var(--md-sys-color-on-surface-variant)]">
                           {voucher.budgetLineName ?? "—"}
                         </p>
                       </td>
-                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[11px] font-semibold whitespace-nowrap text-[#0F172A]">
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[11px] font-semibold whitespace-nowrap text-[var(--md-sys-color-on-surface)]">
                         {formatPHP(voucher.amount)}
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap">
@@ -481,21 +481,21 @@ export default function VouchersPage() {
                           <span
                             className={`rounded px-1.5 py-0.5 font-semibold ${
                               isStale
-                                ? "border border-amber-300 bg-[#FFFBEB] text-[#B45309]"
-                                : "border border-slate-200 bg-slate-100 text-[#475569]"
+                                ? "border border-[var(--md-sys-color-tertiary)]/40 bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
+                                : "border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
                             }`}
                           >
                             v{voucher.citedBudgetVersion}
                           </span>
                           <span className="text-slate-400">→</span>
-                          <span className="rounded border border-emerald-200 bg-[#ECFDF5] px-1.5 py-0.5 font-semibold text-[#0F766E]">
+                          <span className="rounded border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-1.5 py-0.5 font-semibold text-[var(--md-sys-color-primary)]">
                             v{voucher.currentBudgetVersion ?? voucher.citedBudgetVersion}
                           </span>
                         </div>
                       </td>
                       <td
                         className={`px-3 py-2.5 text-right font-mono tabular-nums text-[11px] font-semibold whitespace-nowrap ${
-                          remaining < 0 ? "text-[#B91C1C]" : "text-[#0F766E]"
+                          remaining < 0 ? "text-[var(--md-sys-color-error)]" : "text-[var(--md-sys-color-primary)]"
                         }`}
                       >
                         {formatPHP(remaining)}
@@ -510,7 +510,7 @@ export default function VouchersPage() {
                             e.stopPropagation();
                             setExpandedVoucherId(isExpanded ? null : voucher.id);
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2 py-1 text-[10px] font-medium text-[#475569] hover:text-[#0F172A]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-2 py-1 text-[10px] font-medium text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
                         >
                           {isExpanded ? (
                             <>
@@ -526,20 +526,20 @@ export default function VouchersPage() {
                     </tr>
 
                     {isExpanded && (
-                      <tr className={isFlagged ? "bg-[#FEF2F2]/60" : "bg-[#F8FAFC]"}>
+                      <tr className={isFlagged ? "bg-[var(--md-sys-color-error-container)]/50" : "bg-[var(--md-sys-color-surface-container-low)]"}>
                         <td colSpan={8} className="px-5 py-3.5">
                           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                             <div>
-                              <p className="text-[11px] font-bold tracking-wide text-[#0F172A] uppercase">
+                              <p className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                                 Cross-Check Reasoning
                               </p>
-                              <ul className="mt-1.5 space-y-1 text-xs text-[#334155]">
+                              <ul className="mt-1.5 space-y-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                                 {(voucher.checkReasons ?? ["Voucher matches active ordinance allocation and hash."]).map(
                                   (reason, idx) => (
                                     <li key={idx} className="flex items-start gap-2">
                                       <span
                                         className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
-                                          isFlagged ? "bg-[#B91C1C]" : "bg-[#0F766E]"
+                                          isFlagged ? "bg-[var(--md-sys-color-error)]" : "bg-[var(--md-sys-color-primary)]"
                                         }`}
                                       />
                                       <span>{reason}</span>
@@ -548,28 +548,28 @@ export default function VouchersPage() {
                                 )}
                               </ul>
                             </div>
-                            <div className="rounded-lg border border-[#E2E8F0] bg-white p-3 font-mono text-[11px]">
+                            <div className="rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-3 font-mono text-[11px]">
                               <div className="flex justify-between gap-2">
-                                <span className="text-[#64748B]">Cited Hash:</span>
-                                <span className="text-[#0F172A]">
+                                <span className="text-[var(--md-sys-color-on-surface-variant)]">Cited Hash:</span>
+                                <span className="text-[var(--md-sys-color-on-surface)]">
                                   {truncateHash(voucher.citedBudgetHash, 10, 8)}
                                 </span>
                               </div>
                               <div className="mt-1 flex justify-between gap-2">
-                                <span className="text-[#64748B]">Live Hash:</span>
+                                <span className="text-[var(--md-sys-color-on-surface-variant)]">Live Hash:</span>
                                 <span
                                   className={
                                     voucher.citedBudgetHash === voucher.currentBudgetHash
-                                      ? "text-[#0F766E]"
-                                      : "font-semibold text-[#B91C1C]"
+                                      ? "text-[var(--md-sys-color-primary)]"
+                                      : "font-semibold text-[var(--md-sys-color-error)]"
                                   }
                                 >
                                   {truncateHash(voucher.currentBudgetHash, 10, 8)}
                                 </span>
                               </div>
                               <div className="mt-1 flex justify-between gap-2">
-                                <span className="text-[#64748B]">Submitted By:</span>
-                                <span className="font-sans text-[#0F172A]">
+                                <span className="text-[var(--md-sys-color-on-surface-variant)]">Submitted By:</span>
+                                <span className="font-sans text-[var(--md-sys-color-on-surface)]">
                                   {voucher.submittedByRole}
                                 </span>
                               </div>
@@ -587,15 +587,15 @@ export default function VouchersPage() {
       </section>
 
       {/* Active Budget Lines Table */}
-      <section className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
+      <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
+        <div className="flex items-center justify-between border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-4">
           <div className="flex items-center gap-2">
-            <Wallet className="h-4 w-4 text-[#0F2942]" />
+            <Wallet className="h-4 w-4 text-[var(--md-sys-color-primary)]" />
             <div>
-              <h2 className="font-display text-base font-bold text-[#0F172A]">
+              <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                 Active Budget Lines (CY 2026)
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 Every amendment increments the version, updates the active SHA-256 hash, and logs a supplemental ordinance entry.
               </p>
             </div>
@@ -605,7 +605,7 @@ export default function VouchersPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold tracking-wide text-[#64748B] uppercase">
+              <tr className="border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                 <th className="px-4 py-3">Account Code</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Budget Line Name</th>
@@ -617,61 +617,61 @@ export default function VouchersPage() {
                 <th className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-[var(--md-sys-color-outline-variant)]/50">
               {data.budgetLines.map((line) => {
                 const changed = line.allocatedAmount !== line.originalAmount;
                 return (
                   <tr
                     key={line.id}
-                    className={`transition-colors hover:bg-slate-50 ${
+                    className={`transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] ${
                       line.id === "BL-CO-01" || line.code === "BL-CO-01"
-                        ? "bg-[#EFF6FF]/35"
+                        ? "bg-[var(--md-sys-color-info-container)]/30"
                         : ""
                     }`}
                   >
-                    <td className="px-4 py-3.5 font-mono font-semibold whitespace-nowrap text-[#0F2942]">
+                    <td className="px-4 py-3.5 font-mono font-semibold whitespace-nowrap text-[var(--md-sys-color-primary)]">
                       <span>{line.code}</span>
-                      <p className="text-[10px] font-medium text-[#64748B]">{line.id}</p>
+                      <p className="text-[10px] font-medium text-[var(--md-sys-color-on-surface-variant)]">{line.id}</p>
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <CategoryTag category={line.category} />
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="font-semibold text-[#0F172A]">{line.name}</p>
-                      <p className="text-[11px] text-[#64748B]">{line.ordinanceRef}</p>
+                      <p className="font-semibold text-[var(--md-sys-color-on-surface)]">{line.name}</p>
+                      <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">{line.ordinanceRef}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono tabular-nums whitespace-nowrap text-[#64748B]">
+                    <td className="px-4 py-3.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
                       {formatPHP(line.originalAmount)}
                     </td>
                     <td
                       className={`px-4 py-3.5 text-right font-mono tabular-nums font-bold whitespace-nowrap ${
-                        changed ? "text-[#B45309]" : "text-[#0F172A]"
+                        changed ? "text-[var(--md-sys-color-tertiary)]" : "text-[var(--md-sys-color-on-surface)]"
                       }`}
                     >
                       {formatPHP(line.allocatedAmount)}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono tabular-nums whitespace-nowrap text-[#475569]">
+                    <td className="px-4 py-3.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
                       {formatPHP(line.spentAmount)}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <span
                         className={`font-mono rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                           line.version > 1
-                            ? "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
-                            : "border-slate-200 bg-slate-100 text-[#475569]"
+                            ? "border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
+                            : "border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
                         }`}
                       >
                         v{line.version}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-[11px] whitespace-nowrap text-[#64748B]">
+                    <td className="px-4 py-3.5 font-mono text-[11px] whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
                       {truncateHash(line.activeHash, 8, 6)}
                     </td>
                     <td className="px-4 py-3.5 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => openAmendModal(line)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F2942] transition-colors hover:border-[#0F2942] hover:bg-[#0F2942] hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-1.5 text-xs font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-white"
                       >
                         <Edit3 className="h-3 w-3" />
                         Amend
@@ -694,16 +694,16 @@ export default function VouchersPage() {
       >
         {amendTarget && (
           <form onSubmit={handleSubmitAmend} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
               <div>
-                <p className="text-[#64748B]">Current Allocation (v{amendTarget.version})</p>
-                <p className="font-mono tabular-nums mt-0.5 text-sm font-bold text-[#0F172A]">
+                <p className="text-[var(--md-sys-color-on-surface-variant)]">Current Allocation (v{amendTarget.version})</p>
+                <p className="font-mono tabular-nums mt-0.5 text-sm font-bold text-[var(--md-sys-color-on-surface)]">
                   {formatPHP(amendTarget.allocatedAmount)}
                 </p>
               </div>
               <div>
-                <p className="text-[#64748B]">Already Spent</p>
-                <p className="font-mono tabular-nums mt-0.5 text-sm font-bold text-[#475569]">
+                <p className="text-[var(--md-sys-color-on-surface-variant)]">Already Spent</p>
+                <p className="font-mono tabular-nums mt-0.5 text-sm font-bold text-[var(--md-sys-color-on-surface-variant)]">
                   {formatPHP(amendTarget.spentAmount)}
                 </p>
               </div>
@@ -713,7 +713,7 @@ export default function VouchersPage() {
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="amend-amount"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]"
                 >
                   New Allocated Amount (PHP)
                 </label>
@@ -721,7 +721,7 @@ export default function VouchersPage() {
                   <button
                     type="button"
                     onClick={() => setAmendAmount("65000")}
-                    className="rounded-full border border-[#0F2942]/20 bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8] hover:bg-blue-100"
+                    className="rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-info-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-info)] hover:bg-blue-100"
                   >
                     ₱65,000 demo cut
                   </button>
@@ -735,7 +735,7 @@ export default function VouchersPage() {
                 required
                 value={amendAmount}
                 onChange={(e) => setAmendAmount(e.target.value)}
-                className="font-mono tabular-nums mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                className="font-mono tabular-nums mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3.5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
               />
             </div>
 
@@ -743,7 +743,7 @@ export default function VouchersPage() {
               <div>
                 <label
                   htmlFor="amend-ordinance"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]"
                 >
                   Ordinance Reference
                 </label>
@@ -753,13 +753,13 @@ export default function VouchersPage() {
                   required
                   value={amendOrdinance}
                   onChange={(e) => setAmendOrdinance(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="amend-role"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]"
                 >
                   Updated By Role
                 </label>
@@ -769,7 +769,7 @@ export default function VouchersPage() {
                   required
                   value={amendRole}
                   onChange={(e) => setAmendRole(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>
             </div>
@@ -777,7 +777,7 @@ export default function VouchersPage() {
             <div>
               <label
                 htmlFor="amend-reason"
-                className="text-xs font-semibold text-[#0F172A]"
+                className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]"
               >
                 Justification / Realignment Note
               </label>
@@ -787,7 +787,7 @@ export default function VouchersPage() {
                 required
                 value={amendReason}
                 onChange={(e) => setAmendReason(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
               />
             </div>
 
@@ -795,14 +795,14 @@ export default function VouchersPage() {
               <button
                 type="button"
                 onClick={() => setAmendTarget(null)}
-                className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-slate-50"
+                className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-4 py-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={amending}
-                className="rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B3B5C] disabled:opacity-60"
+                className="rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
               >
                 {amending ? "Recording Amendment…" : "Save Amendment & Re-Check Vouchers"}
               </button>
@@ -821,7 +821,7 @@ export default function VouchersPage() {
         <form onSubmit={handleCreateVoucher} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="v-ref" className="text-xs font-semibold text-[#0F172A]">
+              <label htmlFor="v-ref" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                 Reference No.
               </label>
               <input
@@ -830,11 +830,11 @@ export default function VouchersPage() {
                 required
                 value={vRefNo}
                 onChange={(e) => setVRefNo(e.target.value)}
-                className="font-mono mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                className="font-mono mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="v-amount" className="text-xs font-semibold text-[#0F172A]">
+              <label htmlFor="v-amount" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                 Amount (PHP)
               </label>
               <input
@@ -846,13 +846,13 @@ export default function VouchersPage() {
                 placeholder="15000"
                 value={vAmount}
                 onChange={(e) => setVAmount(e.target.value)}
-                className="font-mono tabular-nums mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                className="font-mono tabular-nums mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="v-title" className="text-xs font-semibold text-[#0F172A]">
+            <label htmlFor="v-title" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
               Voucher Particulars / Title
             </label>
             <input
@@ -862,13 +862,13 @@ export default function VouchersPage() {
               placeholder="e.g. Fuel & Oil for Barangay Rescue Vehicle"
               value={vTitle}
               onChange={(e) => setVTitle(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="v-payee" className="text-xs font-semibold text-[#0F172A]">
+              <label htmlFor="v-payee" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                 Payee Label (non-PII role/vendor)
               </label>
               <input
@@ -878,11 +878,11 @@ export default function VouchersPage() {
                 placeholder="e.g. CDO Metro Fuel Depot"
                 value={vPayee}
                 onChange={(e) => setVPayee(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="v-role" className="text-xs font-semibold text-[#0F172A]">
+              <label htmlFor="v-role" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                 Submitted By Role
               </label>
               <input
@@ -891,20 +891,20 @@ export default function VouchersPage() {
                 required
                 value={vRole}
                 onChange={(e) => setVRole(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="v-line" className="text-xs font-semibold text-[#0F172A]">
+            <label htmlFor="v-line" className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
               Charge Against Budget Line
             </label>
             <select
               id="v-line"
               value={vLineId}
               onChange={(e) => setVLineId(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
             >
               {data.budgetLines.map((line) => (
                 <option key={line.id} value={line.id}>
@@ -918,14 +918,14 @@ export default function VouchersPage() {
             <button
               type="button"
               onClick={() => setNewVoucherOpen(false)}
-              className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-slate-50"
+              className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-4 py-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={creatingVoucher}
-              className="rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B3B5C] disabled:opacity-60"
+              className="rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
             >
               {creatingVoucher ? "Checking & Logging…" : "Log Voucher"}
             </button>

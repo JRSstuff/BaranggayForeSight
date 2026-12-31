@@ -71,11 +71,11 @@ const SEVERITY_FILTERS: ("ALL" | AlertSeverity)[] = [
 function getAlertBorderClass(severity: AlertSeverity): string {
   switch (severity) {
     case "CRITICAL":
-      return "border-l-[#B91C1C]";
+      return "border-l-[var(--md-sys-color-error)]";
     case "HIGH":
-      return "border-l-[#B45309]";
+      return "border-l-[var(--md-sys-color-tertiary)]";
     case "MEDIUM":
-      return "border-l-[#1D4ED8]";
+      return "border-l-[var(--md-sys-color-info)]";
     default:
       return "border-l-slate-300";
   }
@@ -173,7 +173,7 @@ export default function RadarOverviewPage() {
           <button
             type="button"
             onClick={() => void fetchDashboard()}
-            className="rounded-lg bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B3B5C]"
+            className="rounded-lg bg-[var(--md-sys-color-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
           >
             Reload Radar
           </button>
@@ -187,33 +187,33 @@ export default function RadarOverviewPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <section className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
+      <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
         <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 lg:flex-row lg:items-center">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F2942]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
                 <Landmark className="h-3.5 w-3.5" />
                 {data.ordinanceRef}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
                 CY {data.fiscalYear} Active
               </span>
               {offlineMode ? (
-                <span className="inline-flex items-center rounded-full border border-amber-200 bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309]">
+                <span className="inline-flex items-center rounded-full border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-tertiary)]">
                   Offline-First Mode
                 </span>
               ) : (
-                <span className="inline-flex items-center rounded-full border border-sky-200 bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
+                <span className="inline-flex items-center rounded-full border border-[var(--md-sys-color-info)]/25 bg-[var(--md-sys-color-info-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-info)]">
                   {data.geminiConfigured
                     ? `${data.geminiModel ?? "Gemini 3.5 Flash-Lite"} Ready`
                     : "Local Rule Engine"}
                 </span>
               )}
             </div>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
               {data.barangayName} — Early-Warning Radar
             </h1>
-            <p className="max-w-2xl text-sm text-[#475569]">
+            <p className="max-w-2xl text-sm text-[var(--md-sys-color-on-surface-variant)]">
               Parallel financial health monitoring, stale-budget voucher detection, RA 10173 privacy guardrails, and cryptographic continuity across office handovers.
             </p>
           </div>
@@ -221,29 +221,29 @@ export default function RadarOverviewPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/vouchers"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0F2942] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#1B3B5C]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-90"
             >
               <Wallet className="h-3.5 w-3.5" />
               Check Vouchers
             </Link>
             <Link
               href="/intake"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-slate-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-4 py-2.5 text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)]"
             >
-              <FileScan className="h-3.5 w-3.5 text-[#0F766E]" />
+              <FileScan className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" />
               Scan Document
             </Link>
             <Link
               href="/brief"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-slate-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-4 py-2.5 text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)]"
             >
-              <FileText className="h-3.5 w-3.5 text-[#0F2942]" />
+              <FileText className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" />
               1-Page Brief
             </Link>
             <button
               type="button"
               onClick={() => void fetchDashboard()}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:bg-slate-50 hover:text-[#0F172A]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] hover:text-[var(--md-sys-color-on-surface)]"
               title="Refresh radar snapshot"
               aria-label="Refresh radar snapshot"
             >
@@ -254,23 +254,23 @@ export default function RadarOverviewPage() {
       </section>
 
       {/* Role Perspective Strip + Quick Semantic Search */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+      <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4">
         <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 rounded-lg bg-[#ECFDF5] p-1.5 text-[#0F766E]">
+            <span className="mt-0.5 rounded-lg bg-[var(--md-sys-color-primary-container)] p-1.5 text-[var(--md-sys-color-primary)]">
               <UserCheck className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-bold text-[#0F172A]">
+              <p className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
                 {activeRole} View —{" "}
                 <Link
                   href={ROLE_PERSPECTIVE[activeRole].ctaHref}
-                  className="text-[#0F766E] hover:underline"
+                  className="text-[var(--md-sys-color-primary)] hover:underline"
                 >
                   {ROLE_PERSPECTIVE[activeRole].ctaLabel} →
                 </Link>
               </p>
-              <p className="text-[11px] text-[#475569]">
+              <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                 {ROLE_PERSPECTIVE[activeRole].focus}
               </p>
             </div>
@@ -281,19 +281,19 @@ export default function RadarOverviewPage() {
             className="flex w-full items-center gap-2 lg:w-auto lg:min-w-[340px]"
           >
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--md-sys-color-on-surface-variant)]" />
               <input
                 type="text"
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
                 placeholder="Semantic ledger search…"
-                className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] py-2 pl-8 pr-3 text-xs text-[#0F172A] focus:border-[#0F2942] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] py-2 pl-8 pr-3 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={quickSearching}
-              className="shrink-0 rounded-xl bg-[#0F2942] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1B3B5C] disabled:opacity-60"
+              className="shrink-0 rounded-xl bg-[var(--md-sys-color-primary)] px-3 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
             >
               {quickSearching ? "…" : "Search"}
             </button>
@@ -301,15 +301,15 @@ export default function RadarOverviewPage() {
         </div>
 
         {quickResults && (
-          <div className="mt-3 border-t border-[#E2E8F0] pt-3">
-            <div className="mb-2 flex items-center justify-between text-[11px] text-[#64748B]">
+          <div className="mt-3 border-t border-[var(--md-sys-color-outline-variant)]/60 pt-3">
+            <div className="mb-2 flex items-center justify-between text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
               <span>
-                Top matches for <strong className="text-[#0F172A]">&ldquo;{quickResults.query}&rdquo;</strong> ({quickResults.mode === "GEMINI_EMBEDDING" ? "gemini-embedding-001" : "Offline Lexical"})
+                Top matches for <strong className="text-[var(--md-sys-color-on-surface)]">&ldquo;{quickResults.query}&rdquo;</strong> ({quickResults.mode === "GEMINI_EMBEDDING" ? "gemini-embedding-001" : "Offline Lexical"})
               </span>
               <button
                 type="button"
                 onClick={() => setQuickResults(null)}
-                className="font-medium text-[#0F2942] hover:underline"
+                className="font-medium text-[var(--md-sys-color-primary)] hover:underline"
               >
                 Clear
               </button>
@@ -319,17 +319,17 @@ export default function RadarOverviewPage() {
                 <Link
                   key={`${hit.kind}-${hit.id}`}
                   href={hit.href}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-xs transition-colors hover:border-[#0F2942] hover:bg-white"
+                  className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-2.5 text-xs transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-lowest)]"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="font-mono text-[10px] font-semibold text-[#64748B]">
+                    <span className="font-mono text-[10px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
                       {hit.kind}
                     </span>
-                    <span className="font-mono text-[10px] font-bold text-[#0F766E]">
+                    <span className="font-mono text-[10px] font-bold text-[var(--md-sys-color-primary)]">
                       {Math.round(hit.score * 100)}%
                     </span>
                   </div>
-                  <p className="mt-1 truncate font-bold text-[#0F172A]">{hit.title}</p>
+                  <p className="mt-1 truncate font-bold text-[var(--md-sys-color-on-surface)]">{hit.title}</p>
                 </Link>
               ))}
             </div>
@@ -342,26 +342,26 @@ export default function RadarOverviewPage() {
       {/* 4 KPI Cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* Annual Budget */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+        <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold tracking-wide text-[#64748B] uppercase">
+            <span className="text-xs font-semibold tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
               Annual Budget
             </span>
-            <span className="rounded-lg bg-slate-100 p-1.5 text-[#0F2942]">
+            <span className="rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-1.5 text-[var(--md-sys-color-primary)]">
               <Wallet className="h-4 w-4" />
             </span>
           </div>
-          <p className="font-mono tabular-nums mt-3 text-xl font-bold tracking-tight text-[#0F172A]">
+          <p className="font-mono tabular-nums mt-3 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
             {formatPHP(kpis.totalBudget)}
           </p>
           <div className="mt-3">
-            <div className="flex items-center justify-between text-[11px] text-[#475569]">
+            <div className="flex items-center justify-between text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
               <span>Spent: {formatPHP(kpis.totalSpent)}</span>
               <span className="font-mono tabular-nums font-semibold">{spentPct}%</span>
             </div>
-            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-high)]">
               <div
-                className="h-full rounded-full bg-[#0F2942] transition-all"
+                className="h-full rounded-full bg-[var(--md-sys-color-primary)] transition-all"
                 style={{ width: `${spentPct}%` }}
               />
             </div>
@@ -369,29 +369,29 @@ export default function RadarOverviewPage() {
         </div>
 
         {/* Active Radar Alerts */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+        <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold tracking-wide text-[#64748B] uppercase">
+            <span className="text-xs font-semibold tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
               Active Radar Alerts
             </span>
             <span
               className={`rounded-lg p-1.5 ${
                 kpis.criticalAlerts > 0
-                  ? "bg-[#FEF2F2] text-[#B91C1C]"
-                  : "bg-[#FFFBEB] text-[#B45309]"
+                  ? "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-error)]"
+                  : "bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
               }`}
             >
               <AlertTriangle className="h-4 w-4" />
             </span>
           </div>
-          <p className="font-mono tabular-nums mt-3 text-2xl font-bold text-[#0F172A]">
+          <p className="font-mono tabular-nums mt-3 text-2xl font-bold text-[var(--md-sys-color-on-surface)]">
             {kpis.totalAlerts}
           </p>
           <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-semibold text-[#B91C1C]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] px-2 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-error)]">
               {kpis.criticalAlerts} Critical
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-semibold text-[#B45309]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-tertiary)]">
               {kpis.highAlerts} High
             </span>
           </div>
@@ -400,17 +400,17 @@ export default function RadarOverviewPage() {
         {/* Ledger Chain Integrity */}
         <Link
           href="/ledger"
-          className="group rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition-colors hover:border-slate-300"
+          className="group rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5 transition-colors hover:border-slate-300"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold tracking-wide text-[#64748B] uppercase">
+            <span className="text-xs font-semibold tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
               Ledger Chain Integrity
             </span>
             <span
               className={`rounded-lg p-1.5 ${
                 kpis.chainIntegrity
-                  ? "bg-[#ECFDF5] text-[#0F766E]"
-                  : "bg-[#FEF2F2] text-[#B91C1C]"
+                  ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]"
+                  : "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-error)]"
               }`}
             >
               {kpis.chainIntegrity ? (
@@ -422,35 +422,35 @@ export default function RadarOverviewPage() {
           </div>
           <p
             className={`mt-3 text-xl font-bold tracking-tight ${
-              kpis.chainIntegrity ? "text-[#0F766E]" : "text-[#B91C1C]"
+              kpis.chainIntegrity ? "text-[var(--md-sys-color-primary)]" : "text-[var(--md-sys-color-error)]"
             }`}
           >
             {kpis.chainIntegrity ? "CHAIN VERIFIED" : "TAMPER DETECTED"}
           </p>
-          <div className="mt-2.5 flex items-center justify-between text-xs text-[#475569]">
+          <div className="mt-2.5 flex items-center justify-between text-xs text-[var(--md-sys-color-on-surface-variant)]">
             <span className="font-mono tabular-nums font-medium">
               Verified {kpis.verifiedDocs}/{kpis.totalDocs}
             </span>
-            <span className="font-mono text-[11px] text-[#64748B] group-hover:text-[#0F2942]">
+            <span className="font-mono text-[11px] text-[var(--md-sys-color-on-surface-variant)] group-hover:text-[var(--md-sys-color-primary)]">
               {truncateHash(data.latestLedgerHash, 6, 4)}
             </span>
           </div>
         </Link>
 
         {/* BFDP Q3 Disclosure */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+        <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold tracking-wide text-[#64748B] uppercase">
+            <span className="text-xs font-semibold tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
               BFDP Q3 Disclosure
             </span>
-            <span className="rounded-lg bg-[#ECFDF5] p-1.5 text-[#0F766E]">
+            <span className="rounded-lg bg-[var(--md-sys-color-primary-container)] p-1.5 text-[var(--md-sys-color-primary)]">
               <ClipboardCheck className="h-4 w-4" />
             </span>
           </div>
-          <p className="font-mono tabular-nums mt-3 text-2xl font-bold text-[#0F172A]">
+          <p className="font-mono tabular-nums mt-3 text-2xl font-bold text-[var(--md-sys-color-on-surface)]">
             {kpis.bfdpPostedCount}/{kpis.bfdpTotalCount} Posted
           </p>
-          <p className="mt-2 text-xs text-[#475569]">
+          <p className="mt-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">
             {kpis.pendingVouchersCount} pending voucher
             {kpis.pendingVouchersCount === 1 ? "" : "s"} ({formatPHP(kpis.pendingVouchersAmount)})
           </p>
@@ -461,13 +461,13 @@ export default function RadarOverviewPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Left: Live Early-Warning Radar */}
         <section className="xl:col-span-8">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-            <div className="flex flex-col gap-3 border-b border-[#E2E8F0] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
+            <div className="flex flex-col gap-3 border-b border-[var(--md-sys-color-outline-variant)]/60 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                   Live Early-Warning Radar
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   Deterministic statutory, budget-staleness, arithmetic, and privacy advisories.
                 </p>
               </div>
@@ -479,7 +479,7 @@ export default function RadarOverviewPage() {
                   id="office-filter"
                   value={officeFilter}
                   onChange={(e) => setOfficeFilter(e.target.value)}
-                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+                  className="rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 >
                   <option value="ALL">All Offices</option>
                   {offices.map((office) => (
@@ -492,7 +492,7 @@ export default function RadarOverviewPage() {
             </div>
 
             {/* Severity filter pills */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC]/60 px-5 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)]/60 px-5 py-3">
               {SEVERITY_FILTERS.map((sev) => {
                 const active = severityFilter === sev;
                 const count =
@@ -506,14 +506,14 @@ export default function RadarOverviewPage() {
                     onClick={() => setSeverityFilter(sev)}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                       active
-                        ? "border-[#0F2942] bg-[#0F2942] text-white"
-                        : "border-[#E2E8F0] bg-white text-[#475569] hover:border-slate-300 hover:text-[#0F172A]"
+                        ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)] text-white"
+                        : "border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface-variant)] hover:border-slate-300 hover:text-[var(--md-sys-color-on-surface)]"
                     }`}
                   >
                     <span>{sev}</span>
                     <span
                       className={`font-mono tabular-nums rounded-full px-1.5 py-0.2 text-[10px] ${
-                        active ? "bg-white/20 text-white" : "bg-slate-100 text-[#475569]"
+                        active ? "bg-[var(--md-sys-color-surface-container-lowest)]/20 text-white" : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
                       }`}
                     >
                       {count}
@@ -536,7 +536,7 @@ export default function RadarOverviewPage() {
                         setSeverityFilter("ALL");
                         setOfficeFilter("ALL");
                       }}
-                      className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2942] hover:bg-slate-50"
+                      className="rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1.5 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)]"
                     >
                       Clear Filters
                     </button>
@@ -554,37 +554,37 @@ export default function RadarOverviewPage() {
                   return (
                     <article
                       key={alert.id}
-                      className={`rounded-xl border border-[#E2E8F0] border-l-4 ${getAlertBorderClass(
+                      className={`rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 border-l-4 ${getAlertBorderClass(
                         alert.severity
-                      )} bg-white p-4 transition-shadow hover:shadow-xs`}
+                      )} bg-[var(--md-sys-color-surface-container-lowest)] p-4 transition-shadow hover:`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <SeverityBadge severity={alert.severity} />
-                          <span className="font-mono rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-[#475569]">
+                          <span className="font-mono rounded border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-2 py-0.5 text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                             {alert.code}
                           </span>
                           {alert.statutoryRef && (
-                            <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-[#0F2942]">
+                            <span className="rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--md-sys-color-primary)]">
                               {alert.statutoryRef}
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] font-medium text-[#64748B]">
+                        <span className="text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                           {alert.office}
                         </span>
                       </div>
 
-                      <h3 className="mt-2.5 text-sm font-bold text-[#0F172A]">
+                      <h3 className="mt-2.5 text-sm font-bold text-[var(--md-sys-color-on-surface)]">
                         {alert.title}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                         {alert.description}
                       </p>
 
-                      <div className="mt-3 flex flex-col justify-between gap-3 rounded-lg bg-[#F8FAFC] px-3 py-2.5 sm:flex-row sm:items-center">
-                        <p className="text-xs text-[#0F172A]">
-                          <span className="font-semibold text-[#0F766E]">
+                      <div className="mt-3 flex flex-col justify-between gap-3 rounded-lg bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 sm:flex-row sm:items-center">
+                        <p className="text-xs text-[var(--md-sys-color-on-surface)]">
+                          <span className="font-semibold text-[var(--md-sys-color-primary)]">
                             Advisory action:
                           </span>{" "}
                           {alert.recommendation}
@@ -592,14 +592,14 @@ export default function RadarOverviewPage() {
                         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                           <Link
                             href={`/assistant?tab=draft&alert=${encodeURIComponent(alert.id)}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-2.5 py-1.5 text-[11px] font-semibold text-[#0F766E] transition-colors hover:bg-emerald-100"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-emerald-100"
                           >
                             <FileText className="h-3 w-3" />
                             Draft Docs Memo
                           </Link>
                           <Link
                             href={targetHref}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F2942] transition-colors hover:border-[#0F2942] hover:bg-[#0F2942] hover:text-white"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-1.5 text-xs font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-white"
                           >
                             <span>Inspect</span>
                             <ArrowRight className="h-3 w-3" />
@@ -617,14 +617,14 @@ export default function RadarOverviewPage() {
         {/* Right column: Statutory Fund Health, BDRRMF Reversion Watch, Turnover Timeline */}
         <aside className="space-y-6 xl:col-span-4">
           {/* Statutory Fund Health */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-[#0F172A]">
+              <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                 Statutory Fund Health
               </h2>
               <Link
                 href="/vouchers"
-                className="text-xs font-semibold text-[#0F766E] hover:underline"
+                className="text-xs font-semibold text-[var(--md-sys-color-primary)] hover:underline"
               >
                 View all
               </Link>
@@ -633,26 +633,26 @@ export default function RadarOverviewPage() {
               {data.statutoryGauges.map((gauge) => {
                 const barColor =
                   gauge.status === "PASS"
-                    ? "bg-[#0F766E]"
+                    ? "bg-[var(--md-sys-color-primary)]"
                     : gauge.status === "WARN"
-                    ? "bg-[#B45309]"
-                    : "bg-[#B91C1C]";
+                    ? "bg-[var(--md-sys-color-tertiary)]"
+                    : "bg-[var(--md-sys-color-error)]";
                 const pctWidth = Math.max(2, Math.min(100, gauge.actualPct));
                 return (
                   <div key={gauge.id} className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-semibold text-[#0F172A]">
+                      <span className="truncate text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                         {gauge.label}
                       </span>
                       <GaugeStatusPill status={gauge.status} />
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#64748B]">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                       <span>Rule: {gauge.targetRule}</span>
-                      <span className="font-mono tabular-nums font-semibold text-[#0F172A]">
+                      <span className="font-mono tabular-nums font-semibold text-[var(--md-sys-color-on-surface)]">
                         {gauge.actualPct.toFixed(1)}%
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-high)]">
                       <div
                         className={`h-full rounded-full ${barColor}`}
                         style={{ width: `${pctWidth}%` }}
@@ -665,49 +665,49 @@ export default function RadarOverviewPage() {
           </div>
 
           {/* BDRRMF Reversion Watch */}
-          <div className="rounded-2xl border border-amber-200 bg-[#FFFBEB] p-5 shadow-xs">
+          <div className="rounded-2xl border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] p-5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[#B45309]">
+              <div className="flex items-center gap-2 text-[var(--md-sys-color-tertiary)]">
                 <Clock className="h-4 w-4 shrink-0" />
-                <h2 className="font-display text-sm font-bold text-[#78350F]">
+                <h2 className="text-sm font-bold text-[var(--md-sys-color-on-tertiary-container)]">
                   BDRRMF Reversion Watch
                 </h2>
               </div>
-              <span className="font-mono tabular-nums rounded-full border border-amber-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#B45309]">
+              <span className="font-mono tabular-nums rounded-full border border-[var(--md-sys-color-tertiary)]/40 bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--md-sys-color-tertiary)]">
                 {data.bdrrmfSummary.utilizationPct.toFixed(1)}% used
               </span>
             </div>
 
             <div className="mt-3 grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl border border-amber-200/80 bg-white p-3">
-                <p className="text-[10px] font-semibold tracking-wide text-[#64748B] uppercase">
+              <div className="rounded-xl border border-[var(--md-sys-color-tertiary)]/30/80 bg-[var(--md-sys-color-surface-container-lowest)] p-3">
+                <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                   STF Balance
                 </p>
-                <p className="font-mono tabular-nums mt-1 text-sm font-bold text-[#0F172A]">
+                <p className="font-mono tabular-nums mt-1 text-sm font-bold text-[var(--md-sys-color-on-surface)]">
                   {formatPHP(data.bdrrmfSummary.stfBalance)}
                 </p>
               </div>
-              <div className="rounded-xl border border-red-200 bg-[#FEF2F2] p-3">
-                <p className="text-[10px] font-semibold tracking-wide text-[#B91C1C] uppercase">
+              <div className="rounded-xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-3">
+                <p className="text-[10px] font-semibold tracking-wide text-[var(--md-sys-color-error)]">
                   Expiring ({data.bdrrmfSummary.year5Label})
                 </p>
-                <p className="font-mono tabular-nums mt-1 text-sm font-bold text-[#B91C1C]">
+                <p className="font-mono tabular-nums mt-1 text-sm font-bold text-[var(--md-sys-color-error)]">
                   {formatPHP(data.bdrrmfSummary.year5ExpiringAmount)}
                 </p>
               </div>
             </div>
 
             <div className="mt-3">
-              <p className="text-[11px] font-semibold text-[#78350F]">
+              <p className="text-[11px] font-semibold text-[var(--md-sys-color-on-tertiary-container)]">
                 Pending Deliverables ({data.bdrrmfSummary.pendingDeliverables.length})
               </p>
               <ul className="mt-1.5 space-y-1.5">
                 {data.bdrrmfSummary.pendingDeliverables.map((item, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2 rounded-lg bg-white/80 px-2.5 py-1.5 text-[11px] text-[#0F172A]"
+                    className="flex items-start gap-2 rounded-lg bg-[var(--md-sys-color-surface-container-lowest)]/80 px-2.5 py-1.5 text-[11px] text-[var(--md-sys-color-on-surface)]"
                   >
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B45309]" />
+                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--md-sys-color-tertiary)]" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -716,42 +716,42 @@ export default function RadarOverviewPage() {
           </div>
 
           {/* Treasurer Turnover Continuity Timeline */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
-            <h2 className="font-display text-base font-bold text-[#0F172A]">
+          <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
+            <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
               Treasurer Turnover Continuity
             </h2>
-            <p className="mt-0.5 text-xs text-[#64748B]">
+            <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
               Custody handoffs tracked without resetting institutional memory.
             </p>
-            <ol className="relative mt-4 space-y-4 border-l-2 border-[#E2E8F0] pl-5">
+            <ol className="relative mt-4 space-y-4 border-l-2 border-[var(--md-sys-color-outline-variant)]/60 pl-5">
               {data.turnoverTimeline.map((event) => (
                 <li key={event.id} className="relative">
                   <span
                     className={`absolute -left-[27px] top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-white ${
-                      event.highlight ? "bg-[#0F766E] ring-2 ring-emerald-200" : "bg-[#0F2942]"
+                      event.highlight ? "bg-[var(--md-sys-color-primary)] ring-2 ring-emerald-200" : "bg-[var(--md-sys-color-primary)]"
                     }`}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="font-mono text-[10px] font-semibold text-[#64748B]">
+                    <span className="font-mono text-[10px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
                       {event.date}
                     </span>
-                    <span className="font-mono rounded border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[10px] font-medium text-[#475569]">
+                    <span className="font-mono rounded border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                       {event.docCode}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs font-bold text-[#0F172A]">
+                  <p className="mt-1 text-xs font-bold text-[var(--md-sys-color-on-surface)]">
                     {event.role}
                   </p>
-                  <p className="text-xs font-medium text-[#0F766E]">
+                  <p className="text-xs font-medium text-[var(--md-sys-color-primary)]">
                     {event.milestone}
                   </p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569]">
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                     {event.note}
                   </p>
                 </li>
               ))}
             </ol>
-            <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-[#ECFDF5] px-3 py-2 text-[11px] font-medium text-[#0F766E]">
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-3 py-2 text-[11px] font-medium text-[var(--md-sys-color-primary)]">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               <span>All turnover records anchored to the SHA-256 ledger.</span>
             </div>

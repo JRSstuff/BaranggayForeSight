@@ -237,17 +237,17 @@ export default function LedgerPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
             Tamper-Evident SHA-256 Ledger
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
+          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
             Append-only cryptographic chain linking every ordinance, amendment, annex report, and intake record.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void fetchLedger()}
-          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#475569] hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 py-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -256,10 +256,10 @@ export default function LedgerPage() {
 
       {/* Chain Integrity Hero Banner */}
       <section
-        className={`rounded-2xl border p-5 shadow-xs sm:p-6 ${
+        className={`rounded-2xl border p-5  sm:p-6 ${
           verification.chainValid
-            ? "border-emerald-200 bg-[#ECFDF5]"
-            : "border-red-300 bg-[#FEF2F2]"
+            ? "border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)]"
+            : "border-[var(--md-sys-color-error)]/35 bg-[var(--md-sys-color-error-container)]"
         }`}
       >
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -267,8 +267,8 @@ export default function LedgerPage() {
             <div
               className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
                 verification.chainValid
-                  ? "bg-[#0F766E] text-white"
-                  : "bg-[#B91C1C] text-white"
+                  ? "bg-[var(--md-sys-color-primary)] text-white"
+                  : "bg-[var(--md-sys-color-error)] text-white"
               }`}
             >
               {verification.chainValid ? (
@@ -280,17 +280,17 @@ export default function LedgerPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2
-                  className={`font-display text-xl font-extrabold tracking-tight ${
-                    verification.chainValid ? "text-[#065F46]" : "text-[#991B1B]"
+                  className={`text-xl font-extrabold tracking-tight ${
+                    verification.chainValid ? "text-[var(--md-sys-color-on-primary-container)]" : "text-[var(--md-sys-color-on-error-container)]"
                   }`}
                 >
                   {verification.chainValid ? "CHAIN VERIFIED" : "TAMPER DETECTED"}
                 </h2>
                 <span
-                  className={`font-mono tabular-nums rounded-full border bg-white px-2.5 py-0.5 text-xs font-bold ${
+                  className={`font-mono tabular-nums rounded-full border bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-0.5 text-xs font-bold ${
                     verification.chainValid
-                      ? "border-emerald-300 text-[#0F766E]"
-                      : "border-red-300 text-[#B91C1C]"
+                      ? "border-[var(--md-sys-color-primary)]/35 text-[var(--md-sys-color-primary)]"
+                      : "border-[var(--md-sys-color-error)]/35 text-[var(--md-sys-color-error)]"
                   }`}
                 >
                   {verification.verifiedCount}/{verification.totalCount} Valid
@@ -298,7 +298,7 @@ export default function LedgerPage() {
               </div>
               <p
                 className={`mt-1 text-xs leading-relaxed ${
-                  verification.chainValid ? "text-[#047857]" : "text-[#991B1B]"
+                  verification.chainValid ? "text-[var(--md-sys-color-on-primary-container)]" : "text-[var(--md-sys-color-on-error-container)]"
                 }`}
               >
                 {verification.chainValid
@@ -320,7 +320,7 @@ export default function LedgerPage() {
               type="button"
               disabled={verifying}
               onClick={() => void handleVerifyChain()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1B3B5C] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
             >
               <SearchCheck className="h-3.5 w-3.5" />
               {verifying ? "Verifying…" : "Verify Full Chain"}
@@ -331,7 +331,7 @@ export default function LedgerPage() {
                 type="button"
                 disabled={tampering}
                 onClick={() => void handleTamperDemo("tamper")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#B91C1C] hover:bg-red-50 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-surface-container-lowest)] px-4 py-2.5 text-xs font-semibold text-[var(--md-sys-color-error)] hover:bg-red-50 disabled:opacity-60"
               >
                 <AlertTriangle className="h-3.5 w-3.5" />
                 {tampering ? "Simulating…" : "Simulate Unlogged Tamper"}
@@ -341,7 +341,7 @@ export default function LedgerPage() {
                 type="button"
                 disabled={tampering}
                 onClick={() => void handleTamperDemo("restore", tamperedDoc?.id)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0D655E] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {tampering ? "Restoring…" : "Restore Original Record"}
@@ -354,15 +354,15 @@ export default function LedgerPage() {
       {error && <ErrorBanner message={error} onRetry={() => void fetchLedger()} />}
 
       {/* Versioned Document Table */}
-      <section className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-5 py-4">
+      <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-4">
           <div className="flex items-center gap-2">
-            <LockKeyhole className="h-4 w-4 text-[#0F2942]" />
+            <LockKeyhole className="h-4 w-4 text-[var(--md-sys-color-primary)]" />
             <div>
-              <h2 className="font-display text-base font-bold text-[#0F172A]">
+              <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                 Versioned Document Chain ({data.documents.length})
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 Each document stores the SHA-256 hash of its canonical JSON payload plus the preceding document&apos;s hash.
               </p>
             </div>
@@ -372,7 +372,7 @@ export default function LedgerPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[10px] font-semibold tracking-wide text-[#64748B] uppercase">
+              <tr className="border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                 <th className="px-3 py-2.5">Doc Code / Type</th>
                 <th className="px-3 py-2.5">Title &amp; Period</th>
                 <th className="px-3 py-2.5">Office / Roles</th>
@@ -382,7 +382,7 @@ export default function LedgerPage() {
                 <th className="px-3 py-2.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-[var(--md-sys-color-outline-variant)]/50">
               {data.documents.map((doc) => {
                 const res = verificationMap.get(doc.id);
                 const valid = res ? res.valid : doc.chainValid ?? true;
@@ -391,40 +391,40 @@ export default function LedgerPage() {
                     key={doc.id}
                     className={`transition-colors ${
                       valid
-                        ? "hover:bg-slate-50"
-                        : "bg-[#FEF2F2]/60 hover:bg-[#FEF2F2]"
+                        ? "hover:bg-[var(--md-sys-color-surface-container-low)]"
+                        : "bg-[var(--md-sys-color-error-container)]/50 hover:bg-[var(--md-sys-color-error-container)]"
                     }`}
                   >
                     <td className="px-3 py-2.5 whitespace-nowrap">
-                      <p className="font-mono text-[11px] font-semibold text-[#0F2942]">
+                      <p className="font-mono text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
                         {doc.docCode}
                       </p>
-                      <span className="font-mono mt-0.5 inline-block rounded border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[9px] font-medium text-[#475569]">
+                      <span className="font-mono mt-0.5 inline-block rounded border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-1.5 py-0.5 text-[9px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                         {doc.docType}
                       </span>
                     </td>
                     <td className="max-w-[230px] px-3 py-2.5">
-                      <p className="font-semibold leading-snug text-[#0F172A]">{doc.title}</p>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[#64748B]">
+                      <p className="font-semibold leading-snug text-[var(--md-sys-color-on-surface)]">{doc.title}</p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
                         <span>
                           {doc.period}
                           {doc.piiRedacted ? " · RA 10173 Redacted" : ""}
                         </span>
                         {doc.evidenceUrl && (
-                          <span className="rounded-full border border-sky-200 bg-[#EFF6FF] px-1.5 py-0 font-semibold text-[#1D4ED8]">
+                          <span className="rounded-full border border-[var(--md-sys-color-info)]/25 bg-[var(--md-sys-color-info-container)] px-1.5 py-0 font-semibold text-[var(--md-sys-color-info)]">
                             Scan Attached
                           </span>
                         )}
                         {doc.evidenceStorage === "BLOCKED_RA10173" && (
-                          <span className="rounded-full border border-amber-200 bg-[#FFFBEB] px-1.5 py-0 font-semibold text-[#B45309]">
+                          <span className="rounded-full border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-1.5 py-0 font-semibold text-[var(--md-sys-color-tertiary)]">
                             Raw Photo Blocked
                           </span>
                         )}
                       </div>
                     </td>
                     <td className="max-w-[175px] px-3 py-2.5">
-                      <p className="font-medium text-[#0F172A]">{doc.office}</p>
-                      <p className="text-[10px] leading-tight text-[#64748B]">
+                      <p className="font-medium text-[var(--md-sys-color-on-surface)]">{doc.office}</p>
+                      <p className="text-[10px] leading-tight text-[var(--md-sys-color-on-surface-variant)]">
                         {doc.preparedByRole} → {doc.approvedByRole}
                       </p>
                     </td>
@@ -432,14 +432,14 @@ export default function LedgerPage() {
                       <span
                         className={`font-mono rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                           doc.version > 1
-                            ? "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
-                            : "border-slate-200 bg-slate-100 text-[#475569]"
+                            ? "border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
+                            : "border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
                         }`}
                       >
                         v{doc.version}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-[11px] whitespace-nowrap text-[#475569]">
+                    <td className="px-4 py-3.5 font-mono text-[11px] whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
                       {truncateHash(doc.contentHash, 8, 6)}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
@@ -450,7 +450,7 @@ export default function LedgerPage() {
                         <button
                           type="button"
                           onClick={() => void handleVerifyChain(doc.id)}
-                          className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F2942] hover:bg-slate-50"
+                          className="rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-1 text-[11px] font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)]"
                         >
                           Verify Hash
                         </button>
@@ -462,7 +462,7 @@ export default function LedgerPage() {
                             }
                             setInspectedDocId(doc.id);
                           }}
-                          className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#475569] hover:text-[#0F172A]"
+                          className="rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
                         >
                           Inspect / Diff
                         </button>
@@ -478,21 +478,21 @@ export default function LedgerPage() {
 
       {/* Version Diff Panel */}
       {activeDiffPair && (
-        <section className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
+        <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-4">
             <div className="flex items-center gap-2">
-              <GitCompare className="h-4 w-4 text-[#0F766E]" />
+              <GitCompare className="h-4 w-4 text-[var(--md-sys-color-primary)]" />
               <div>
-                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                   Ordinance Version Diff (v1 vs v{activeDiffPair.child.version})
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   Side-by-side lineage comparing parent record{" "}
-                  <span className="font-mono font-semibold text-[#0F2942]">
+                  <span className="font-mono font-semibold text-[var(--md-sys-color-primary)]">
                     {activeDiffPair.parent?.docCode ?? "Baseline"}
                   </span>{" "}
                   against amendment{" "}
-                  <span className="font-mono font-semibold text-[#B45309]">
+                  <span className="font-mono font-semibold text-[var(--md-sys-color-tertiary)]">
                     {activeDiffPair.child.docCode}
                   </span>
                   .
@@ -504,7 +504,7 @@ export default function LedgerPage() {
               <select
                 value={activeDiffPair.child.id}
                 onChange={(e) => setDiffDocId(e.target.value)}
-                className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-[#0F172A]"
+                className="rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)]"
               >
                 {versionedAmendments.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -518,7 +518,7 @@ export default function LedgerPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold tracking-wide text-[#64748B] uppercase">
+                <tr className="border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                   <th className="px-4 py-2.5">Field</th>
                   <th className="px-4 py-2.5">
                     Parent ({activeDiffPair.parent?.docCode ?? "v1"})
@@ -528,23 +528,23 @@ export default function LedgerPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] font-mono text-[11px]">
+              <tbody className="divide-y divide-[var(--md-sys-color-outline-variant)]/50 font-mono text-[11px]">
                 {diffKeys.map((row) => (
                   <tr
                     key={row.key}
-                    className={row.changed ? "bg-[#FFFBEB]/60" : ""}
+                    className={row.changed ? "bg-[var(--md-sys-color-tertiary-container)]/45" : ""}
                   >
-                    <td className="px-4 py-2.5 font-semibold text-[#0F2942]">
+                    <td className="px-4 py-2.5 font-semibold text-[var(--md-sys-color-primary)]">
                       {row.key}
                     </td>
-                    <td className="max-w-xs break-all px-4 py-2.5 text-[#475569]">
+                    <td className="max-w-xs break-all px-4 py-2.5 text-[var(--md-sys-color-on-surface-variant)]">
                       {row.pStr}
                     </td>
                     <td
                       className={`max-w-xs break-all px-4 py-2.5 ${
                         row.changed
-                          ? "font-semibold text-[#B45309]"
-                          : "text-[#0F172A]"
+                          ? "font-semibold text-[var(--md-sys-color-tertiary)]"
+                          : "text-[var(--md-sys-color-on-surface)]"
                       }`}
                     >
                       {row.cStr}
@@ -570,52 +570,52 @@ export default function LedgerPage() {
             <div
               className={`flex items-start gap-3 rounded-xl border p-3.5 ${
                 inspectedResult?.valid ?? true
-                  ? "border-emerald-200 bg-[#ECFDF5]"
-                  : "border-red-200 bg-[#FEF2F2]"
+                  ? "border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)]"
+                  : "border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)]"
               }`}
             >
               {inspectedResult?.valid ?? true ? (
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0F766E]" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--md-sys-color-primary)]" />
               ) : (
-                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C]" />
+                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--md-sys-color-error)]" />
               )}
               <div className="text-xs">
                 <p
                   className={`font-bold ${
                     inspectedResult?.valid ?? true
-                      ? "text-[#065F46]"
-                      : "text-[#991B1B]"
+                      ? "text-[var(--md-sys-color-on-primary-container)]"
+                      : "text-[var(--md-sys-color-on-error-container)]"
                   }`}
                 >
                   {inspectedResult?.valid ?? true
                     ? "Cryptographic Integrity Verified"
                     : "Tamper Mismatch Detected"}
                 </p>
-                <p className="mt-0.5 text-[#334155]">
+                <p className="mt-0.5 text-[var(--md-sys-color-on-surface-variant)]">
                   {inspectedResult?.tamperReason ??
                     "Stored SHA-256 digest matches recomputed canonical payload and chain linkage is intact."}
                 </p>
               </div>
             </div>
 
-            <div className="space-y-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 font-mono text-[11px]">
+            <div className="space-y-2.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-4 font-mono text-[11px]">
               <div>
-                <p className="font-sans text-[10px] font-semibold tracking-wide text-[#64748B] uppercase">
+                <p className="font-sans text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                   Stored SHA-256 Hash
                 </p>
-                <p className="mt-0.5 break-all text-[#0F172A]">
+                <p className="mt-0.5 break-all text-[var(--md-sys-color-on-surface)]">
                   {inspectedResult?.storedHash ?? inspectedDoc.contentHash}
                 </p>
               </div>
               <div>
-                <p className="font-sans text-[10px] font-semibold tracking-wide text-[#64748B] uppercase">
+                <p className="font-sans text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                   Recomputed SHA-256 Hash
                 </p>
                 <p
                   className={`mt-0.5 break-all font-semibold ${
                     inspectedResult && !inspectedResult.contentValid
-                      ? "text-[#B91C1C]"
-                      : "text-[#0F766E]"
+                      ? "text-[var(--md-sys-color-error)]"
+                      : "text-[var(--md-sys-color-primary)]"
                   }`}
                 >
                   {inspectedResult?.recomputedHash ??
@@ -624,14 +624,14 @@ export default function LedgerPage() {
                 </p>
               </div>
               <div>
-                <p className="font-sans text-[10px] font-semibold tracking-wide text-[#64748B] uppercase">
+                <p className="font-sans text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                   Previous Hash Link (Expected vs Stored)
                 </p>
                 <p
                   className={`mt-0.5 break-all ${
                     inspectedResult && !inspectedResult.linkValid
-                      ? "font-semibold text-[#B91C1C]"
-                      : "text-[#475569]"
+                      ? "font-semibold text-[var(--md-sys-color-error)]"
+                      : "text-[var(--md-sys-color-on-surface-variant)]"
                   }`}
                 >
                   {inspectedDoc.previousHash}
@@ -640,21 +640,21 @@ export default function LedgerPage() {
             </div>
 
             {(inspectedDoc.evidenceUrl || inspectedDoc.evidenceStorage) && (
-              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs">
+              <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-bold text-[#0F2942]">Evidence Scan Vault</p>
-                  <span className="font-mono rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-[#475569]">
+                  <p className="font-bold text-[var(--md-sys-color-primary)]">Evidence Scan Vault</p>
+                  <span className="font-mono rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-2 py-0.5 text-[10px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
                     {inspectedDoc.evidenceStorage ?? "ATTACHED"}
                   </span>
                 </div>
                 {inspectedDoc.evidenceSha256 && (
-                  <p className="mt-1 font-mono text-[10px] break-all text-[#64748B]">
+                  <p className="mt-1 font-mono text-[10px] break-all text-[var(--md-sys-color-on-surface-variant)]">
                     Binary File SHA-256: {inspectedDoc.evidenceSha256}
                   </p>
                 )}
                 {inspectedDoc.evidenceUrl &&
                   inspectedDoc.evidenceMimeType?.startsWith("image/") && (
-                    <div className="mt-2.5 overflow-hidden rounded-lg border border-[#E2E8F0] bg-white p-2">
+                    <div className="mt-2.5 overflow-hidden rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-2">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={inspectedDoc.evidenceUrl}
@@ -668,13 +668,13 @@ export default function LedgerPage() {
                     href={inspectedDoc.evidenceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 font-semibold text-[#1D4ED8] hover:underline"
+                    className="mt-2 inline-flex items-center gap-1 font-semibold text-[var(--md-sys-color-info)] hover:underline"
                   >
                     Open Original Scan Evidence →
                   </a>
                 )}
                 {inspectedDoc.evidenceStorage === "BLOCKED_RA10173" && (
-                  <p className="mt-1.5 text-[11px] text-[#B45309]">
+                  <p className="mt-1.5 text-[11px] text-[var(--md-sys-color-tertiary)]">
                     Raw image upload was blocked by RA 10173 Privacy Guard because citizen PII was detected.
                   </p>
                 )}
@@ -682,10 +682,10 @@ export default function LedgerPage() {
             )}
 
             <div>
-              <p className="mb-1.5 text-[11px] font-bold tracking-wide text-[#0F172A] uppercase">
+              <p className="mb-1.5 text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                 Canonical Payload JSON
               </p>
-              <pre className="max-h-64 overflow-auto rounded-xl border border-[#E2E8F0] bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-emerald-100">
+              <pre className="max-h-64 overflow-auto rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-emerald-100">
                 {prettyJson(inspectedDoc.payloadJson)}
               </pre>
             </div>

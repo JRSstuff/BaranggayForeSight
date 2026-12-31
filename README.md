@@ -1,17 +1,17 @@
-# BarangayForesight (`v0.3.0-beta`)
+# BarangayForesight (`v0.4.0-beta`)
 
-**A lightweight, tamper-evident early-warning radar for Philippine barangay governance — powered by Next.js 15, Node 24 SQLite, SHA-256 hash chaining, RA 10173 privacy guardrails, Google AI Studio (`gemini-3.5-flash-lite` + `gemini-embedding-001`), Hybrid Firebase (Firestore AI Cache, Storage Evidence Vault & Analytics), and Google Workspace workflows.**
+**A lightweight, tamper-evident early-warning radar for Philippine barangay governance — redesigned with Material Design 3 (Philippine Civic Teal & High-Contrast Mode), powered by Next.js 15, Node 24 SQLite, SHA-256 hash chaining, RA 10173 privacy guardrails, Google AI Studio (`gemini-3.5-flash-lite` + `gemini-embedding-001`), Hybrid Firebase (Firestore AI Cache, Storage Evidence Vault & Analytics), and Google Workspace workflows.**
 
 > **Team Pew Pew · INNOVATEHACK+ 2.0** · Category: **Sustainability (UN SDG 16 — Strong Institutions & Transparent Resource Allocation)**
 
-![Version](https://img.shields.io/badge/version-v0.3.0--beta-D97706?style=flat-square)
-![Stage](https://img.shields.io/badge/stage-Beta%20Prototype-0F2942?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.0--beta-0D5C54?style=flat-square)
+![Design](https://img.shields.io/badge/design-Material%20Design%203-0D5C54?style=flat-square&logo=materialdesign)
+![Stage](https://img.shields.io/badge/stage-Beta%20Prototype-48645F?style=flat-square)
 ![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square&logo=nextdotjs)
-![SQLite](https://img.shields.io/badge/SQLite-Node%2024%20Offline--First-0F766E?style=flat-square&logo=sqlite)
-![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%7C%20Storage%20%7C%20Analytics-FFCA28?style=flat-square&logo=firebase&logoColor=0F2942)
+![SQLite](https://img.shields.io/badge/SQLite-Node%2024%20Offline--First-0D5C54?style=flat-square&logo=sqlite)
+![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%7C%20Storage%20%7C%20Analytics-FFCA28?style=flat-square&logo=firebase&logoColor=171D1B)
 ![Gemini](https://img.shields.io/badge/Google%20AI-gemini--3.5--flash--lite-4285F4?style=flat-square&logo=google)
-![Privacy](https://img.shields.io/badge/RA%2010173-Privacy%20Guard-0F766E?style=flat-square)
-![SDG 16](https://img.shields.io/badge/UN%20SDG-16%20Governance-1D4ED8?style=flat-square)
+![Privacy](https://img.shields.io/badge/RA%2010173-Privacy%20Guard-0D5C54?style=flat-square)
 
 ---
 
@@ -24,12 +24,23 @@ Heavy ERP accounting software fails in barangay halls because it is too expensiv
 **BarangayForesight takes the opposite approach:**
 > **It is an early-warning radar, never a gatekeeper.** It runs in parallel alongside existing paper workflows, warns officials *before* a check gets signed or a COA audit flag hits, and **never blocks desk signing** — even with zero internet connection.
 
-### Status: Beta Prototype (`v0.3.0-beta`)
+### Status: Beta Prototype (`v0.4.0-beta` — Material Design 3 Redesign)
 This repository is an **active hackathon beta prototype**. It uses **100% anonymized sample data** (`Barangay Poblacion Uno (Sample CDO)`) faithfully modeled on real CY 2026 barangay budget structures (`₱5,118,897.00` total appropriation) and real administrative discrepancies observed in Cagayan de Oro public disclosures. See [`CHANGELOG.md`](./CHANGELOG.md) for version history and planned pilot releases.
 
 ---
 
-## 2. Live Screenshot Tour (`v0.2.0-beta`)
+## 2. Live Screenshot Tour (`v0.4.0-beta` — Material Design 3 Civic Teal)
+
+Designed following **Material Design 3 (`hamen/material-3-skill`)**, **Anthropic `frontend-design`**, **`Leonxlnx/taste-skill`**, **`mengto/skills` (`operational-enterprise-ai`)**, and **Cursor `deslop`** — featuring a Philippine Civic Teal palette (`#0D5C54`) on warm stone tonal surfaces (`#F6F7F4`), **Roboto + JetBrains Mono**, an **Expanded Navigation Rail**, **Extended FAB**, **Inverse Snackbars**, and a top-bar **High-Contrast Mode** toggle for easy reading.
+
+| MD3 Token | Hex | Role |
+| :--- | :--- | :--- |
+| `--md-sys-color-primary` | `#0D5C54` | Civic Teal — primary CTAs, active icons, verified trust |
+| `--md-sys-color-primary-container` | `#B9EFE6` | Soft Seafoam — Extended FAB, Pass/Verified pills |
+| `--md-sys-color-secondary-container` | `#CBEAE4` | Active navigation pill indicator |
+| `--md-sys-color-tertiary` / `container` | `#8B5B00` / `#FFDFB0` | Warm Ochre — stale warnings, offline mode, pending review |
+| `--md-sys-color-error` / `container` | `#BA1A1A` / `#FFDAD6` | Error Crimson — overdrafts, tampered SHA-256 hashes |
+| `--md-sys-color-surface` / `container` | `#F6F7F4` / `#E9ECE6` | Calm warm stone canvas & tonal navigation rail |
 
 All screenshots below were captured directly from the running app at `1280×800`:
 
@@ -247,9 +258,10 @@ npm run build  # Production Next.js 15 build
 | :--- | :--- | :--- |
 | `v0.1.0-alpha` | Done | Core 4-pillar MVP: SQLite ledger, SHA-256 chain, 8-rule engine, RA 10173 scrubber, PDF brief |
 | `v0.2.0-beta` | Done | Live `gemini-3.5-flash-lite` cascade, Function Calling Copilot, `gemini-embedding-001` search, Bisaya/Tagalog briefs, Google Docs/Sheets/Calendar/Drive hub, Role Switcher, dev RSC fix |
-| **`v0.3.0-beta`** | **Current** | **Hybrid Firebase SDK (`Firestore` hash-keyed AI cache & mirror, RA 10173-gated `Storage` Evidence Vault + local fallback, non-PII `Analytics`), ready-to-paste `firebase/*.rules`, live `Cache HIT/MISS` badges** |
-| `v0.4.0-beta` | Planned (Months 1–2) | Single-barangay shadow pilot in CDO + Google Apps Script Friday auto-sync |
-| `v0.5.0-beta` | Planned (Months 3–6) | USTP CDObites TBI incubation, OAuth Drive backup, Gmail/Chat digests |
+| `v0.3.0-beta` | Done | Hybrid Firebase SDK (`Firestore` hash-keyed AI cache & mirror, RA 10173-gated `Storage` Evidence Vault + local fallback, non-PII `Analytics`), ready-to-paste `firebase/*.rules`, live `Cache HIT/MISS` badges |
+| **`v0.4.0-beta`** | **Current** | **Material Design 3 Civic Teal redesign (`--md-sys-color-*`), Expanded Navigation Rail & Extended FAB, High-Contrast Mode toggle, `Roboto` + `JetBrains Mono`, Taste / Operational AI / Deslop cleanup** |
+| `v0.5.0-beta` | Planned (Months 1–2) | Single-barangay shadow pilot in CDO + Google Apps Script Friday auto-sync |
+| `v0.6.0-beta` | Planned (Months 3–6) | USTP CDObites TBI incubation, OAuth Drive backup, Gmail/Chat digests |
 | `v1.0.0` | Planned (Months 7–12) | Clustered rollout across all 80 Cagayan de Oro barangays via LNB & DILG Region X |
 
 Full details: [`CHANGELOG.md`](./CHANGELOG.md)

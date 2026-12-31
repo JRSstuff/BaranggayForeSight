@@ -2,7 +2,17 @@
 
 All notable changes to this **Beta Prototype** are documented here. BarangayForesight uses semantic pre-release versioning (`v0.x.y-alpha` / `v0.x.y-beta`) while preparing for pilot testing with Cagayan de Oro barangays.
 
-## [v0.3.0-beta] — 2026-12-31 *(Current Testing Prototype)*
+## [v0.4.0-beta] — 2026-12-31 *(Current Testing Prototype)*
+**Focus:** Material Design 3 (Civic Teal), High-Contrast Mode, Taste / Operational AI Typography & Deslop Cleanup
+
+### Changed
+- **Material Design 3 Design System (`src/app/globals.css`)**: Implemented full MD3 `--md-sys-color-*`, `--md-sys-shape-corner-*`, and `--md-sys-motion-*` custom properties seeded from **Philippine Civic Teal (`#0D5C54`)** on warm stone tonal surfaces (`#F6F7F4` canvas, `#E9ECE6` navigation rail, `#FFFFFF` container-lowest).
+- **MD3 Expanded Navigation Rail & Top App Bar (`src/components/AppShell.tsx`)**: Replaced dark SaaS sidebar with a tonal navigation rail, pill active indicator (`secondary-container`), 48px touch targets, **Extended FAB (`Scan document`)**, connected Online/Offline button group, and clickable `v0.4.0-beta` pill.
+- **High-Contrast Mode (`[data-contrast="high"]`)**: Added a persistent top-bar **Contrast** toggle boosting WCAG contrast for older barangay officials and bright conference projectors.
+- **Typography & Craft (`Roboto` + `JetBrains Mono`)**: Applied MD3 type hierarchy, tabular numerals, sentence-case table/section labels, inverse snackbars, `28px` MD3 dialogs, visible `:focus-visible` rings, and `@media (prefers-reduced-motion: reduce)`.
+- **Deslop Pass**: Removed redundant micro-eyebrows, `animate-ping` dot, shadow clutter, and hardcoded legacy `#0F2942`/`#F8FAFC` hex values across all 6 pages and shared components (`0` `any` casts, `0` `console.log`). Zero backend/API/AI behavior regressions (`24/24` tests passing).
+
+## [v0.3.0-beta] — 2026-12-31
 **Focus:** Hybrid Firebase Integration — Hash-Keyed AI Cache, RA 10173-Gated Evidence Scan Vault, Firestore Mirror & Analytics
 
 ### Added
