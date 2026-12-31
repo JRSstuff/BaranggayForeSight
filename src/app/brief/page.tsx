@@ -15,6 +15,7 @@ import {
 import { useOffline } from "@/components/OfflineContext";
 import {
   AiModeBadge,
+  CacheBadge,
   EmptyState,
   ErrorBanner,
   LoadingPanel,
@@ -244,6 +245,10 @@ export default function BriefPage() {
           <AiModeBadge
             mode={brief.aiMode}
             modelLabel={brief.modelUsed}
+          />
+          <CacheBadge
+            status={brief.cacheStatus}
+            latencyMs={brief.latencyMs}
           />
         </div>
 

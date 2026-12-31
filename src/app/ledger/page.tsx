@@ -405,10 +405,22 @@ export default function LedgerPage() {
                     </td>
                     <td className="max-w-[230px] px-3 py-2.5">
                       <p className="font-semibold leading-snug text-[#0F172A]">{doc.title}</p>
-                      <p className="text-[10px] text-[#64748B]">
-                        {doc.period}
-                        {doc.piiRedacted ? " · RA 10173 Redacted" : ""}
-                      </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[#64748B]">
+                        <span>
+                          {doc.period}
+                          {doc.piiRedacted ? " · RA 10173 Redacted" : ""}
+                        </span>
+                        {doc.evidenceUrl && (
+                          <span className="rounded-full border border-sky-200 bg-[#EFF6FF] px-1.5 py-0 font-semibold text-[#1D4ED8]">
+                            Scan Attached
+                          </span>
+                        )}
+                        {doc.evidenceStorage === "BLOCKED_RA10173" && (
+                          <span className="rounded-full border border-amber-200 bg-[#FFFBEB] px-1.5 py-0 font-semibold text-[#B45309]">
+                            Raw Photo Blocked
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="max-w-[175px] px-3 py-2.5">
                       <p className="font-medium text-[#0F172A]">{doc.office}</p>
@@ -626,6 +638,48 @@ export default function LedgerPage() {
                 </p>
               </div>
             </div>
+
+            {(inspectedDoc.evidenceUrl || inspectedDoc.evidenceStorage) && (
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold text-[#0F2942]">Evidence Scan Vault</p>
+                  <span className="font-mono rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-[#475569]">
+                    {inspectedDoc.evidenceStorage ?? "ATTACHED"}
+                  </span>
+                </div>
+                {inspectedDoc.evidenceSha256 && (
+                  <p className="mt-1 font-mono text-[10px] break-all text-[#64748B]">
+                    Binary File SHA-256: {inspectedDoc.evidenceSha256}
+                  </p>
+                )}
+                {inspectedDoc.evidenceUrl &&
+                  inspectedDoc.evidenceMimeType?.startsWith("image/") && (
+                    <div className="mt-2.5 overflow-hidden rounded-lg border border-[#E2E8F0] bg-white p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={inspectedDoc.evidenceUrl}
+                        alt={`Scan evidence for ${inspectedDoc.docCode}`}
+                        className="mx-auto max-h-48 object-contain"
+                      />
+                    </div>
+                  )}
+                {inspectedDoc.evidenceUrl && (
+                  <a
+                    href={inspectedDoc.evidenceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1 font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    Open Original Scan Evidence →
+                  </a>
+                )}
+                {inspectedDoc.evidenceStorage === "BLOCKED_RA10173" && (
+                  <p className="mt-1.5 text-[11px] text-[#B45309]">
+                    Raw image upload was blocked by RA 10173 Privacy Guard because citizen PII was detected.
+                  </p>
+                )}
+              </div>
+            )}
 
             <div>
               <p className="mb-1.5 text-[11px] font-bold tracking-wide text-[#0F172A] uppercase">

@@ -250,6 +250,14 @@ export default function IntakePage() {
           piiRedacted: result.wasRedacted,
           aiStatus:
             result.aiMode === "GEMINI_FLASH" ? "GEMINI_FLASH" : "OFFLINE_FALLBACK",
+          ...(base64Data && mimeType
+            ? {
+                fileName: fileName ?? `${editRefNo.trim() || "scan"}.jpg`,
+                mimeType,
+                base64Data,
+                offlineMode,
+              }
+            : {}),
         }),
       });
       const json = (await res.json()) as ApiResponse<LedgerDocument>;
@@ -668,6 +676,31 @@ export default function IntakePage() {
                   <p className="font-mono text-[11px] break-all text-[#0F172A]">
                     {registeredDoc.docCode} · SHA-256: {registeredDoc.contentHash}
                   </p>
+                  {registeredDoc.evidenceStorage && (
+                    <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                      {registeredDoc.evidenceStorage === "BLOCKED_RA10173" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-[#FFFBEB] px-2.5 py-0.5 font-semibold text-[#B45309]">
+                          <ShieldAlert className="h-3 w-3" />
+                          Raw Photo Blocked from Cloud (RA 10173 PII Detected)
+                        </span>
+                      ) : registeredDoc.evidenceStorage === "FIREBASE_STORAGE" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-sky-300 bg-[#EFF6FF] px-2.5 py-0.5 font-semibold text-[#1D4ED8]">
+                          <ShieldCheck className="h-3 w-3" />
+                          Scan Archived in Firebase Storage
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white px-2.5 py-0.5 font-semibold text-[#0F766E]">
+                          <ShieldCheck className="h-3 w-3" />
+                          Scan Stored in Local Evidence Vault
+                        </span>
+                      )}
+                      {registeredDoc.evidenceSha256 && (
+                        <span className="font-mono text-[10px] text-[#475569]">
+                          File SHA-256: {registeredDoc.evidenceSha256.slice(0, 12)}…
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <Link
                   href="/ledger"

@@ -25,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BarangayForesight v0.2.0-beta — CDO Civic Radar · SDG 16",
+  title: "BarangayForesight v0.3.0-beta — CDO Civic Radar · SDG 16",
   description:
     "Parallel, advisory-only financial early-warning radar, budget cross-checker, RA 10173 privacy guard, Gemini AI copilot, and SHA-256 tamper-evident ledger for Philippine barangays.",
 };

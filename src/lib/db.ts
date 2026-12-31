@@ -18,6 +18,7 @@ import type {
   BfdpItem,
   BudgetLine,
   DocType,
+  EvidenceStorageMode,
   LedgerDocument,
   Voucher,
   VoucherStatus,
@@ -116,7 +117,48 @@ function initSchema(db: DatabaseSync): void {
       original_payload_json TEXT NOT NULL,
       tampered_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS ai_cache (
+      cache_key TEXT PRIMARY KEY,
+      kind TEXT NOT NULL,
+      ledger_hash TEXT NOT NULL,
+      model_used TEXT NOT NULL,
+      payload_json TEXT NOT NULL,
+      hit_count INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      last_hit_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS evidence_files (
+      id TEXT PRIMARY KEY,
+      doc_id TEXT,
+      file_name TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      sha256 TEXT NOT NULL,
+      storage_mode TEXT NOT NULL,
+      cloud_url TEXT,
+      local_path TEXT,
+      size_bytes INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
   `);
+
+  // Safe migration for pre-existing local SQLite databases
+  const cols = db
+    .prepare("PRAGMA table_info(ledger_documents)")
+    .all() as unknown as { name: string }[];
+  const existingCols = new Set(cols.map((c) => c.name));
+  const migrations: [string, string][] = [
+    ["evidence_url", "TEXT"],
+    ["evidence_sha256", "TEXT"],
+    ["evidence_storage", "TEXT"],
+    ["evidence_mime_type", "TEXT"],
+  ];
+  for (const [colName, colType] of migrations) {
+    if (!existingCols.has(colName)) {
+      db.exec(`ALTER TABLE ledger_documents ADD COLUMN ${colName} ${colType};`);
+    }
+  }
 }
 
 function seedDatabase(db: DatabaseSync): void {
@@ -128,6 +170,8 @@ function seedDatabase(db: DatabaseSync): void {
   db.exec("BEGIN");
   try {
     db.exec("DELETE FROM tamper_backups");
+    db.exec("DELETE FROM ai_cache");
+    db.exec("DELETE FROM evidence_files");
     db.exec("DELETE FROM bfdp_items");
     db.exec("DELETE FROM vouchers");
     db.exec("DELETE FROM ledger_documents");
@@ -331,6 +375,10 @@ interface LedgerDocRow {
   pii_redacted: number;
   ai_status: LedgerDocument["aiStatus"];
   created_at: string;
+  evidence_url?: string | null;
+  evidence_sha256?: string | null;
+  evidence_storage?: EvidenceStorageMode | null;
+  evidence_mime_type?: string | null;
 }
 
 function mapDocRow(row: LedgerDocRow): LedgerDocument {
@@ -351,6 +399,10 @@ function mapDocRow(row: LedgerDocRow): LedgerDocument {
     piiRedacted: row.pii_redacted === 1,
     aiStatus: row.ai_status,
     createdAt: row.created_at,
+    evidenceUrl: row.evidence_url ?? null,
+    evidenceSha256: row.evidence_sha256 ?? null,
+    evidenceStorage: row.evidence_storage ?? null,
+    evidenceMimeType: row.evidence_mime_type ?? null,
   };
 }
 
@@ -475,6 +527,10 @@ export interface AddLedgerDocumentInput {
   piiRedacted?: boolean;
   aiStatus?: LedgerDocument["aiStatus"];
   createdAt?: string;
+  evidenceUrl?: string | null;
+  evidenceSha256?: string | null;
+  evidenceStorage?: EvidenceStorageMode | null;
+  evidenceMimeType?: string | null;
 }
 
 function insertLedgerDocTx(
@@ -504,8 +560,9 @@ function insertLedgerDocTx(
     INSERT INTO ledger_documents (
       id, doc_code, title, doc_type, office, prepared_by_role,
       approved_by_role, period, version, parent_id, previous_hash,
-      payload_json, content_hash, pii_redacted, ai_status, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      payload_json, content_hash, pii_redacted, ai_status, created_at,
+      evidence_url, evidence_sha256, evidence_storage, evidence_mime_type
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     input.docCode,
@@ -522,7 +579,11 @@ function insertLedgerDocTx(
     contentHash,
     piiRedacted ? 1 : 0,
     aiStatus,
-    createdAt
+    createdAt,
+    input.evidenceUrl ?? null,
+    input.evidenceSha256 ?? null,
+    input.evidenceStorage ?? null,
+    input.evidenceMimeType ?? null
   );
 
   return {
@@ -542,6 +603,10 @@ function insertLedgerDocTx(
     piiRedacted,
     aiStatus,
     createdAt,
+    evidenceUrl: input.evidenceUrl ?? null,
+    evidenceSha256: input.evidenceSha256 ?? null,
+    evidenceStorage: input.evidenceStorage ?? null,
+    evidenceMimeType: input.evidenceMimeType ?? null,
   };
 }
 
@@ -812,4 +877,186 @@ export function restoreTamperedDocument(docId?: string): number {
     db.exec("ROLLBACK");
     throw err;
   }
+}
+
+/* ---------------- Hash-Keyed AI Cache Helpers ---------------- */
+
+export interface AiCacheRecord {
+  cacheKey: string;
+  kind: string;
+  ledgerHash: string;
+  modelUsed: string;
+  payloadJson: string;
+  hitCount: number;
+  createdAt: string;
+  lastHitAt: string | null;
+}
+
+interface AiCacheRow {
+  cache_key: string;
+  kind: string;
+  ledger_hash: string;
+  model_used: string;
+  payload_json: string;
+  hit_count: number;
+  created_at: string;
+  last_hit_at: string | null;
+}
+
+export function getLocalAiCache(cacheKey: string): AiCacheRecord | null {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT * FROM ai_cache WHERE cache_key = ?")
+    .get(cacheKey) as unknown as AiCacheRow | undefined;
+  if (!row) return null;
+
+  const now = new Date().toISOString();
+  db.prepare(
+    "UPDATE ai_cache SET hit_count = hit_count + 1, last_hit_at = ? WHERE cache_key = ?"
+  ).run(now, cacheKey);
+
+  return {
+    cacheKey: row.cache_key,
+    kind: row.kind,
+    ledgerHash: row.ledger_hash,
+    modelUsed: row.model_used,
+    payloadJson: row.payload_json,
+    hitCount: Number(row.hit_count) + 1,
+    createdAt: row.created_at,
+    lastHitAt: now,
+  };
+}
+
+export function setLocalAiCache(input: {
+  cacheKey: string;
+  kind: string;
+  ledgerHash: string;
+  modelUsed: string;
+  payloadJson: string;
+  createdAt?: string;
+}): void {
+  const db = getDb();
+  const createdAt = input.createdAt ?? new Date().toISOString();
+  db.prepare(`
+    INSERT INTO ai_cache (
+      cache_key, kind, ledger_hash, model_used, payload_json, hit_count, created_at, last_hit_at
+    ) VALUES (?, ?, ?, ?, ?, 0, ?, NULL)
+    ON CONFLICT(cache_key) DO UPDATE SET
+      model_used = excluded.model_used,
+      payload_json = excluded.payload_json,
+      ledger_hash = excluded.ledger_hash,
+      created_at = excluded.created_at
+  `).run(
+    input.cacheKey,
+    input.kind,
+    input.ledgerHash,
+    input.modelUsed,
+    input.payloadJson,
+    createdAt
+  );
+}
+
+export function getAiCacheStats(): {
+  entries: number;
+  totalHits: number;
+  estimatedTokensSaved: number;
+} {
+  const db = getDb();
+  const row = db
+    .prepare(
+      "SELECT COUNT(*) as entries, COALESCE(SUM(hit_count), 0) as total_hits FROM ai_cache"
+    )
+    .get() as unknown as { entries: number; total_hits: number };
+  const entries = Number(row?.entries ?? 0);
+  const totalHits = Number(row?.total_hits ?? 0);
+  return {
+    entries,
+    totalHits,
+    estimatedTokensSaved: totalHits * 850,
+  };
+}
+
+export function clearLocalAiCache(): number {
+  const db = getDb();
+  const before = db
+    .prepare("SELECT COUNT(*) as cnt FROM ai_cache")
+    .get() as unknown as { cnt: number };
+  db.exec("DELETE FROM ai_cache");
+  return Number(before?.cnt ?? 0);
+}
+
+/* ---------------- Evidence File Vault Helpers ---------------- */
+
+export interface EvidenceRecord {
+  id: string;
+  docId: string | null;
+  fileName: string;
+  mimeType: string;
+  sha256: string;
+  storageMode: EvidenceStorageMode;
+  cloudUrl: string | null;
+  localPath: string | null;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+interface EvidenceRow {
+  id: string;
+  doc_id: string | null;
+  file_name: string;
+  mime_type: string;
+  sha256: string;
+  storage_mode: EvidenceStorageMode;
+  cloud_url: string | null;
+  local_path: string | null;
+  size_bytes: number;
+  created_at: string;
+}
+
+export function saveEvidenceRecord(record: EvidenceRecord): void {
+  const db = getDb();
+  db.prepare(`
+    INSERT INTO evidence_files (
+      id, doc_id, file_name, mime_type, sha256, storage_mode, cloud_url, local_path, size_bytes, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    record.id,
+    record.docId,
+    record.fileName,
+    record.mimeType,
+    record.sha256,
+    record.storageMode,
+    record.cloudUrl,
+    record.localPath,
+    record.sizeBytes,
+    record.createdAt
+  );
+}
+
+export function getEvidenceRecord(id: string): EvidenceRecord | null {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT * FROM evidence_files WHERE id = ?")
+    .get(id) as unknown as EvidenceRow | undefined;
+  if (!row) return null;
+  return {
+    id: row.id,
+    docId: row.doc_id,
+    fileName: row.file_name,
+    mimeType: row.mime_type,
+    sha256: row.sha256,
+    storageMode: row.storage_mode,
+    cloudUrl: row.cloud_url,
+    localPath: row.local_path,
+    sizeBytes: Number(row.size_bytes),
+    createdAt: row.created_at,
+  };
+}
+
+export function getEvidenceCount(): number {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT COUNT(*) as cnt FROM evidence_files")
+    .get() as unknown as { cnt: number };
+  return Number(row?.cnt ?? 0);
 }

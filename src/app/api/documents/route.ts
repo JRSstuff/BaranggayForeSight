@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addLedgerDocument } from "@/lib/db";
+import { uploadEvidenceScan } from "@/lib/firebase-server";
 import { redactPii } from "@/lib/privacy";
-import type { ApiResponse, LedgerDocument } from "@/lib/types";
+import type {
+  ApiResponse,
+  EvidenceStorageMode,
+  LedgerDocument,
+} from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +38,10 @@ const CreateDocumentSchema = z.object({
   amount: z.number().finite().min(0).max(1_000_000_000).optional(),
   piiRedacted: z.boolean().optional(),
   aiStatus: z.enum(["NONE", "GEMINI_FLASH", "OFFLINE_FALLBACK"]).optional(),
+  fileName: z.string().max(180).optional(),
+  mimeType: z.string().max(120).optional(),
+  base64Data: z.string().max(12_000_000).optional(),
+  offlineMode: z.boolean().optional(),
 });
 
 function sanitizeRecordStrings(obj: Record<string, unknown>): {
@@ -87,6 +96,32 @@ export async function POST(request: Request) {
     const { sanitized, wasRedacted: payloadRedacted } =
       sanitizeRecordStrings(basePayload);
 
+    const wasRedacted =
+      Boolean(parsed.data.piiRedacted) ||
+      titleCheck.wasRedacted ||
+      notesCheck.wasRedacted ||
+      payloadRedacted;
+
+    let evidenceUrl: string | null = null;
+    let evidenceSha256: string | null = null;
+    let evidenceStorage: EvidenceStorageMode | null = null;
+    let evidenceMimeType: string | null = null;
+
+    if (parsed.data.base64Data && parsed.data.mimeType) {
+      const uploadRes = await uploadEvidenceScan({
+        docCode: parsed.data.docCode,
+        fileName: parsed.data.fileName ?? `${parsed.data.docCode}.jpg`,
+        mimeType: parsed.data.mimeType,
+        base64Data: parsed.data.base64Data,
+        wasRedacted,
+        offlineMode: Boolean(parsed.data.offlineMode),
+      });
+      evidenceUrl = uploadRes.url;
+      evidenceSha256 = uploadRes.sha256;
+      evidenceStorage = uploadRes.storageMode;
+      evidenceMimeType = uploadRes.mimeType;
+    }
+
     const doc = addLedgerDocument({
       docCode: parsed.data.docCode,
       title: titleCheck.redactedText,
@@ -98,12 +133,12 @@ export async function POST(request: Request) {
       version: parsed.data.version ?? 1,
       parentId: parsed.data.parentId ?? null,
       payload: sanitized,
-      piiRedacted:
-        Boolean(parsed.data.piiRedacted) ||
-        titleCheck.wasRedacted ||
-        notesCheck.wasRedacted ||
-        payloadRedacted,
+      piiRedacted: wasRedacted,
       aiStatus: parsed.data.aiStatus ?? "NONE",
+      evidenceUrl,
+      evidenceSha256,
+      evidenceStorage,
+      evidenceMimeType,
     });
 
     const body: ApiResponse<LedgerDocument> = {

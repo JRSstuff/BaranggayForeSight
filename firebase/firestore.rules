@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// BarangayForesight v0.3.0-beta — Cloud Firestore Security Rules (RA 10173 Prototype)
+// Paste into Firebase Console -> Firestore Database -> Rules
+// NOTE: Only anonymized barangay metadata & hash-keyed AI cache belong in Firestore.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /barangays/{barangayId} {
+      match /ai_cache/{cacheKey} {
+        allow read, write: if request.resource.data.keys().hasAll(['kind', 'ledgerHash', 'payloadJson', 'createdAt']);
+      }
+      match /snapshots/{snapshotId} {
+        allow read, write: if true;
+      }
+      match /budget_lines/{lineId} {
+        allow read, write: if true;
+      }
+      match /vouchers/{voucherId} {
+        allow read, write: if true;
+      }
+      match /ledger_documents/{docId} {
+        allow read, write: if true;
+      }
+      match /_health/{docId} {
+        allow read, write: if true;
+      }
+    }
+  }
+}

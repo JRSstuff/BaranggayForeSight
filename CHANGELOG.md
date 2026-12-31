@@ -2,7 +2,20 @@
 
 All notable changes to this **Beta Prototype** are documented here. BarangayForesight uses semantic pre-release versioning (`v0.x.y-alpha` / `v0.x.y-beta`) while preparing for pilot testing with Cagayan de Oro barangays.
 
-## [v0.2.0-beta] — 2026-12-31 *(Current Testing Prototype)*
+## [v0.3.0-beta] — 2026-12-31 *(Current Testing Prototype)*
+**Focus:** Hybrid Firebase Integration — Hash-Keyed AI Cache, RA 10173-Gated Evidence Scan Vault, Firestore Mirror & Analytics
+
+### Added
+- **Official Firebase SDK (`firebase`) with Zero-Failure Hybrid Fallback**:
+  - **Cryptographic Hash-Keyed AI Cache** (`src/lib/ai-cache.ts` + `ai_cache` SQLite table + Cloud Firestore mirror): Repeat Brief, Copilot, and Official Draft queries return in milliseconds with **0 Gemini tokens burned** (`Cache HIT · Xms · 0 tokens`). Any budget amendment changes `latestLedgerHash` and **auto-invalidates stale cached AI answers**.
+  - **RA 10173-Gated Evidence Scan Vault** (`src/lib/firebase-server.ts` + `evidence_files` table + `/api/evidence/[id]`): Clean administrative scans hash to binary SHA-256 and archive to **Firebase Storage** (or local Evidence Vault when offline/uninitialized) with preview inside `/ledger`. Scans flagged with citizen PII (`wasRedacted === true`) are **blocked from cloud upload (`BLOCKED_RA10173`)**.
+  - **Multi-Office Firestore Sync Mirror** (`POST /api/firebase/sync`, `GET /api/firebase/status`, `DELETE /api/firebase/cache`): Pushes anonymized budget lines, vouchers, ledger docs, and cache telemetry to `barangays/poblacion-uno/snapshots/latest`.
+  - **Non-PII Firebase Analytics** (`src/lib/firebase-client.ts`): Browser-only `isSupported()`-guarded workflow events (`role_switched`, `demo_reset`, `firebase_sync_attempted`).
+  - **Ready-to-Paste Security Rules**: Added `firebase/firestore.rules` and `firebase/storage.rules` for 30-second Firebase Console setup.
+- **UI Additions**: Added live `CacheBadge` on `/brief` and `/assistant` (Tabs 1 & 2), Firebase Cloud Mirror & AI Cache Telemetry card on `/assistant` Tab 3, Evidence Vault status banners on `/intake`, and `Scan Attached` preview inside `/ledger` Verification Proof modal.
+- **Test Coverage**: Added `tests/firebase-cache.test.ts` (bringing total automated Vitest coverage to **24/24 passing tests**).
+
+## [v0.2.0-beta] — 2026-12-31
 **Focus:** Google AI Studio Harness, Google Workspace Sync, Official Role Perspectives & Dev Stability
 
 ### Added

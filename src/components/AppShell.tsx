@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useOffline } from "@/components/OfflineContext";
 import { Modal } from "@/components/StatusPrimitives";
+import { trackCivicEvent } from "@/lib/firebase-client";
 import {
   APP_CODENAME,
   APP_STAGE,
@@ -117,6 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         throw new Error(json.error ?? "Failed to reset demo data");
       }
       triggerRefresh();
+      trackCivicEvent("demo_reset");
       notify("Demo data restored to baseline CY 2026 records.", "success");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Could not reset demo database.";
@@ -285,6 +287,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onChange={(e) => {
                     const nextRole = e.target.value as OfficialRole;
                     setActiveRole(nextRole);
+                    trackCivicEvent("role_switched", { role: nextRole });
                     notify(`Viewing civic radar as ${nextRole}.`, "info");
                   }}
                   className="bg-transparent text-xs font-semibold text-[#0F2942] focus:outline-none"

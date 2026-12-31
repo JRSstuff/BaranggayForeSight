@@ -34,10 +34,11 @@ yarn-error.log*
 .env*
 !.env.example
 
-# local SQLite database files
+# local SQLite database files & evidence vault
 /data/*.db
 /data/*.db-shm
 /data/*.db-wal
+/data/evidence/
 
 # vercel
 .vercel

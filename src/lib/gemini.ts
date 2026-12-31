@@ -12,6 +12,11 @@ import {
   getTamperedDocIds,
   getVouchers,
 } from "./db";
+import {
+  buildAiCacheKey,
+  readHybridAiCache,
+  writeHybridAiCache,
+} from "./ai-cache";
 import { redactPii } from "./privacy";
 import {
   buildDashboardResponse,
@@ -714,10 +719,47 @@ export async function generateBriefWithGemini(
   language: BriefLanguage = "en",
   role: OfficialRole = "Punong Barangay"
 ): Promise<ExecutiveBrief> {
+  const startedAt = Date.now();
+  const cacheKey = buildAiCacheKey({
+    kind: "brief",
+    ledgerHash: dashboard.latestLedgerHash,
+    role,
+    language,
+    query: offlineMode ? "brief:offline" : "brief:live",
+  });
+
+  const cached = await readHybridAiCache<ExecutiveBrief>({
+    cacheKey,
+    ledgerHash: dashboard.latestLedgerHash,
+    offlineMode,
+  });
+  if (cached) {
+    return {
+      ...cached.data,
+      cacheStatus: cached.status,
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
+    };
+  }
+
   const deterministic = buildDeterministicBrief(dashboard, language, role);
   const apiKey = process.env.GEMINI_API_KEY;
   if (offlineMode || !apiKey) {
-    return deterministic;
+    const out: ExecutiveBrief = {
+      ...deterministic,
+      cacheStatus: "MISS",
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
+    };
+    writeHybridAiCache({
+      cacheKey,
+      kind: "brief",
+      ledgerHash: dashboard.latestLedgerHash,
+      modelUsed: out.modelUsed ?? "offline-deterministic",
+      data: out,
+      offlineMode: true,
+    });
+    return out;
   }
 
   try {
@@ -796,17 +838,34 @@ export async function generateBriefWithGemini(
       return deterministic;
     }
 
-    return {
+    const result: ExecutiveBrief = {
       ...deterministic,
       aiMode: "GEMINI_FLASH",
       language,
       modelUsed,
+      cacheStatus: "MISS",
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
       whatIsHappening: parsed.whatIsHappening.slice(0, 4),
       whatMightHappenNext: parsed.whatMightHappenNext.slice(0, 4),
       whatShouldWeDoNow: parsed.whatShouldWeDoNow.slice(0, 6),
     };
+    writeHybridAiCache({
+      cacheKey,
+      kind: "brief",
+      ledgerHash: dashboard.latestLedgerHash,
+      modelUsed,
+      data: result,
+      offlineMode,
+    });
+    return result;
   } catch {
-    return deterministic;
+    return {
+      ...deterministic,
+      cacheStatus: "MISS",
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
+    };
   }
 }
 
@@ -1184,18 +1243,59 @@ export async function runBarangayCopilot(params: {
   language?: BriefLanguage;
   offlineMode?: boolean;
 }): Promise<CopilotResponse> {
+  const startedAt = Date.now();
   const role: OfficialRole = params.role ?? "Punong Barangay";
   const language: BriefLanguage = params.language ?? "en";
   const { redactedText } = redactPii(params.message.trim());
   const safeQuestion = redactedText || "Summarize current barangay fiscal risks.";
+  const docs = getLedgerDocuments();
+  const ledgerHash =
+    docs.length > 0 ? docs[docs.length - 1].contentHash : "0".repeat(64);
+  const offlineMode = Boolean(params.offlineMode);
+
+  const cacheKey = buildAiCacheKey({
+    kind: "copilot",
+    ledgerHash,
+    role,
+    language,
+    query: `${offlineMode ? "offline" : "live"}:${safeQuestion}`,
+  });
+
+  const cached = await readHybridAiCache<CopilotResponse>({
+    cacheKey,
+    ledgerHash,
+    offlineMode,
+  });
+  if (cached) {
+    return {
+      ...cached.data,
+      cacheStatus: cached.status,
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
+    };
+  }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (params.offlineMode || !apiKey) {
-    return buildOfflineCopilotResponse({
-      message: safeQuestion,
-      role,
-      language,
+  if (offlineMode || !apiKey) {
+    const out: CopilotResponse = {
+      ...buildOfflineCopilotResponse({
+        message: safeQuestion,
+        role,
+        language,
+      }),
+      cacheStatus: "MISS",
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
+    };
+    writeHybridAiCache({
+      cacheKey,
+      kind: "copilot",
+      ledgerHash,
+      modelUsed: out.modelUsed,
+      data: out,
+      offlineMode: true,
     });
+    return out;
   }
 
   try {
@@ -1289,12 +1389,15 @@ export async function runBarangayCopilot(params: {
       if (t.name === "verify_ledger_integrity") citations.add("SHA-256 Ledger Chain");
     }
 
-    return {
+    const copilotResult: CopilotResponse = {
       answer: finalResult,
       role,
       language,
       aiMode: "GEMINI_FLASH",
       modelUsed,
+      cacheStatus: "MISS",
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
       toolsUsed,
       citations: Array.from(citations),
       suggestedFollowUps:
@@ -1310,12 +1413,26 @@ export async function runBarangayCopilot(params: {
               "Verify if any ledger document was tampered with.",
             ],
     };
-  } catch {
-    return buildOfflineCopilotResponse({
-      message: safeQuestion,
-      role,
-      language,
+    writeHybridAiCache({
+      cacheKey,
+      kind: "copilot",
+      ledgerHash,
+      modelUsed,
+      data: copilotResult,
+      offlineMode,
     });
+    return copilotResult;
+  } catch {
+    return {
+      ...buildOfflineCopilotResponse({
+        message: safeQuestion,
+        role,
+        language,
+      }),
+      cacheStatus: "MISS",
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
+    };
   }
 }
 
@@ -1568,8 +1685,10 @@ export async function draftOfficialDocument(params: {
   language?: BriefLanguage;
   offlineMode?: boolean;
 }): Promise<OfficialDraftResponse> {
+  const startedAt = Date.now();
   const role: OfficialRole = params.role ?? "Punong Barangay";
   const language: BriefLanguage = params.language ?? "en";
+  const offlineMode = Boolean(params.offlineMode);
   const fallback = buildDeterministicDraft({
     templateType: params.templateType,
     alertId: params.alertId,
@@ -1577,10 +1696,45 @@ export async function draftOfficialDocument(params: {
     role,
     language,
   });
+  const cacheKey = buildAiCacheKey({
+    kind: "draft",
+    ledgerHash: fallback.ledgerHashSnapshot,
+    role,
+    language,
+    query: `${offlineMode ? "offline" : "live"}:${params.templateType}:${params.alertId ?? ""}:${params.customNotes ?? ""}`,
+  });
+
+  const cached = await readHybridAiCache<OfficialDraftResponse>({
+    cacheKey,
+    ledgerHash: fallback.ledgerHashSnapshot,
+    offlineMode,
+  });
+  if (cached) {
+    return {
+      ...cached.data,
+      cacheStatus: cached.status,
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
+    };
+  }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (params.offlineMode || !apiKey) {
-    return fallback;
+  if (offlineMode || !apiKey) {
+    const out: OfficialDraftResponse = {
+      ...fallback,
+      cacheStatus: "MISS",
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
+    };
+    writeHybridAiCache({
+      cacheKey,
+      kind: "draft",
+      ledgerHash: fallback.ledgerHashSnapshot,
+      modelUsed: out.modelUsed,
+      data: out,
+      offlineMode: true,
+    });
+    return out;
   }
 
   try {
@@ -1683,16 +1837,33 @@ export async function draftOfficialDocument(params: {
       dateStr,
     });
 
-    return {
+    const draftResult: OfficialDraftResponse = {
       ...fallback,
       title,
       aiMode: "GEMINI_FLASH",
       modelUsed,
+      cacheStatus: "MISS",
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
       markdownBody,
       htmlBody,
     };
+    writeHybridAiCache({
+      cacheKey,
+      kind: "draft",
+      ledgerHash: fallback.ledgerHashSnapshot,
+      modelUsed,
+      data: draftResult,
+      offlineMode,
+    });
+    return draftResult;
   } catch {
-    return fallback;
+    return {
+      ...fallback,
+      cacheStatus: "MISS",
+      latencyMs: Date.now() - startedAt,
+      cacheKey,
+    };
   }
 }
 

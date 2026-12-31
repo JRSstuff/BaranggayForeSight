@@ -1,13 +1,14 @@
-# BarangayForesight (`v0.2.0-beta`)
+# BarangayForesight (`v0.3.0-beta`)
 
-**A lightweight, tamper-evident early-warning radar for Philippine barangay governance — powered by Next.js 15, Node 24 SQLite, SHA-256 hash chaining, RA 10173 privacy guardrails, Google AI Studio (`gemini-3.5-flash-lite` + `gemini-embedding-001`), and Google Workspace workflows.**
+**A lightweight, tamper-evident early-warning radar for Philippine barangay governance — powered by Next.js 15, Node 24 SQLite, SHA-256 hash chaining, RA 10173 privacy guardrails, Google AI Studio (`gemini-3.5-flash-lite` + `gemini-embedding-001`), Hybrid Firebase (Firestore AI Cache, Storage Evidence Vault & Analytics), and Google Workspace workflows.**
 
 > **Team Pew Pew · INNOVATEHACK+ 2.0** · Category: **Sustainability (UN SDG 16 — Strong Institutions & Transparent Resource Allocation)**
 
-![Version](https://img.shields.io/badge/version-v0.2.0--beta-D97706?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.3.0--beta-D97706?style=flat-square)
 ![Stage](https://img.shields.io/badge/stage-Beta%20Prototype-0F2942?style=flat-square)
 ![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square&logo=nextdotjs)
 ![SQLite](https://img.shields.io/badge/SQLite-Node%2024%20Offline--First-0F766E?style=flat-square&logo=sqlite)
+![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%7C%20Storage%20%7C%20Analytics-FFCA28?style=flat-square&logo=firebase&logoColor=0F2942)
 ![Gemini](https://img.shields.io/badge/Google%20AI-gemini--3.5--flash--lite-4285F4?style=flat-square&logo=google)
 ![Privacy](https://img.shields.io/badge/RA%2010173-Privacy%20Guard-0F766E?style=flat-square)
 ![SDG 16](https://img.shields.io/badge/UN%20SDG-16%20Governance-1D4ED8?style=flat-square)
@@ -23,7 +24,7 @@ Heavy ERP accounting software fails in barangay halls because it is too expensiv
 **BarangayForesight takes the opposite approach:**
 > **It is an early-warning radar, never a gatekeeper.** It runs in parallel alongside existing paper workflows, warns officials *before* a check gets signed or a COA audit flag hits, and **never blocks desk signing** — even with zero internet connection.
 
-### Status: Beta Prototype (`v0.2.0-beta`)
+### Status: Beta Prototype (`v0.3.0-beta`)
 This repository is an **active hackathon beta prototype**. It uses **100% anonymized sample data** (`Barangay Poblacion Uno (Sample CDO)`) faithfully modeled on real CY 2026 barangay budget structures (`₱5,118,897.00` total appropriation) and real administrative discrepancies observed in Cagayan de Oro public disclosures. See [`CHANGELOG.md`](./CHANGELOG.md) for version history and planned pilot releases.
 
 ---
@@ -64,6 +65,27 @@ Three tabs built for daily barangay work:
 A crisp A4 council-ready memo answering **1. What is happening? · 2. What might happen next? · 3. What should we do now?** — toggleable live between **English**, **Bisaya (CDO)**, and **Tagalog**, with **`Copy for Google Docs`**, **`Print`**, and **`1-Page PDF`** export.
 
 ![1-Page Session Brief in Bisaya](docs/screenshots/06-session-brief-bisaya.png)
+
+### 7. Hybrid Firebase Cloud Mirror, Hash-Keyed AI Cache & Evidence Vault (`/assistant` Tab 3)
+Shows live status for **Cloud Firestore**, **Firebase Storage**, and **Firebase Analytics**, plus real-time **AI Cache Telemetry** (`Cached Entries`, `Cache Hits Served`, `Est. Tokens Saved`, `Evidence Scans`), 1-click **`Sync Ledger to Firestore`**, and **`Clear AI Cache`** to demo `Cache MISS` (~2s) → `Cache HIT` (<10ms, 0 tokens)!
+
+![Firebase Cloud Mirror and AI Cache](docs/screenshots/07-firebase-cloud-cache.png)
+
+---
+
+## 2B. Why Firebase + Google AI Studio + SQLite Together? (The Micro-Feature Story)
+
+Instead of saying *"we use Firebase and AI just because"*, every single Google service solves **one concrete barangay hall problem**:
+
+| Layer | Exact Micro-Job | Why It Matters to a Barangay Hall |
+| :--- | :--- | :--- |
+| **Node 24 SQLite** *(Local Desk)* | Primary offline-first ledger & SHA-256 chain | Keeps signing & verification working **100% offline** when barangay hall Wi-Fi drops. |
+| **Google AI Studio** (`gemini-3.5-flash-lite` + `gemini-embedding-001`) | Reads photos/TSV, calls 5 live SQLite tools, translates briefs to **Bisaya/Tagalog**, drafts Google Docs memos | Eliminates hours of manual typing and turns messy spreadsheets into plain-language counsel for the Captain. |
+| **Firebase Firestore** *(Hash-Keyed AI Cache & Multi-Office Mirror)* | Caches every AI Brief/Copilot/Draft under the active **SHA-256 ledger hash** & mirrors anonymized snapshots | Repeat reads return in **<10ms** with **0 Gemini tokens burned** — and **auto-invalidate the instant any budget line changes**. |
+| **Firebase Storage** *(RA 10173-Gated Scan Vault)* | Stores clean administrative photos/PDFs with binary SHA-256 checksums (**falls back to Local Vault**) | Gives a new Treasurer instant visual proof of old vouchers; **automatically blocks raw images containing citizen PII (`BLOCKED_RA10173`)**. |
+| **Firebase Analytics** *(Non-PII)* | Tracks anonymous workflow events (`role_switched`, `firebase_sync_attempted`, `demo_reset`) | Measures pilot adoption across barangay offices without collecting any citizen personal data. |
+
+> **Ready-to-paste Security Rules:** [`firebase/firestore.rules`](./firebase/firestore.rules) & [`firebase/storage.rules`](./firebase/storage.rules). If Firestore or Storage aren't enabled yet in Firebase Console, the app never crashes — it seamlessly runs via the local SQLite AI cache and local Evidence Vault.
 
 ---
 
@@ -175,6 +197,10 @@ barangay-foresight/
 | `GET /api/export/sheets?type=...` | Formula-ready CSV (`budget`, `vouchers`, `reconciliation`) |
 | `GET /api/export/calendar?format=json\|ics` | Compliance deadlines w/ Google Calendar URLs or `.ics` bundle |
 | `GET /api/export/drive-manifest` | SHA-256 verified JSON archive manifest for Google Drive |
+| `GET /api/firebase/status` | Live Firestore/Storage/Analytics status + AI cache telemetry |
+| `POST /api/firebase/sync` | Push anonymized ledger snapshot to Cloud Firestore |
+| `DELETE /api/firebase/cache` | Clear local AI cache (for live `MISS` → `HIT` demo) |
+| `GET /api/evidence/[id]` | Stream verified local Evidence Vault scan with `X-Evidence-SHA256` header |
 | `POST /api/demo/reset` | Restore database to clean baseline CY 2026 demo state |
 
 ---
@@ -220,9 +246,10 @@ npm run build  # Production Next.js 15 build
 | Version | Status | Highlights |
 | :--- | :--- | :--- |
 | `v0.1.0-alpha` | Done | Core 4-pillar MVP: SQLite ledger, SHA-256 chain, 8-rule engine, RA 10173 scrubber, PDF brief |
-| **`v0.2.0-beta`** | **Current** | **Live `gemini-3.5-flash-lite` cascade, Function Calling Copilot, `gemini-embedding-001` search, Bisaya/Tagalog briefs, Google Docs/Sheets/Calendar/Drive hub, Role Switcher, dev RSC fix** |
-| `v0.3.0-beta` | Planned (Months 1–2) | Single-barangay shadow pilot in CDO + Google Apps Script Friday auto-sync |
-| `v0.4.0-beta` | Planned (Months 3–6) | USTP CDObites TBI incubation, OAuth Drive backup, Gmail/Chat digests, PostgreSQL sync |
+| `v0.2.0-beta` | Done | Live `gemini-3.5-flash-lite` cascade, Function Calling Copilot, `gemini-embedding-001` search, Bisaya/Tagalog briefs, Google Docs/Sheets/Calendar/Drive hub, Role Switcher, dev RSC fix |
+| **`v0.3.0-beta`** | **Current** | **Hybrid Firebase SDK (`Firestore` hash-keyed AI cache & mirror, RA 10173-gated `Storage` Evidence Vault + local fallback, non-PII `Analytics`), ready-to-paste `firebase/*.rules`, live `Cache HIT/MISS` badges** |
+| `v0.4.0-beta` | Planned (Months 1–2) | Single-barangay shadow pilot in CDO + Google Apps Script Friday auto-sync |
+| `v0.5.0-beta` | Planned (Months 3–6) | USTP CDObites TBI incubation, OAuth Drive backup, Gmail/Chat digests |
 | `v1.0.0` | Planned (Months 7–12) | Clustered rollout across all 80 Cagayan de Oro barangays via LNB & DILG Region X |
 
 Full details: [`CHANGELOG.md`](./CHANGELOG.md)

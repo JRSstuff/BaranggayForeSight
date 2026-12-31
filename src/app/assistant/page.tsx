@@ -8,6 +8,7 @@ import {
   CalendarPlus,
   CheckCircle2,
   ClipboardCopy,
+  Cloud,
   Cpu,
   Database,
   Download,
@@ -15,17 +16,21 @@ import {
   FileSpreadsheet,
   FileText,
   FolderArchive,
+  RefreshCw,
   Search,
   Send,
   Sparkles,
+  Trash2,
   Wrench,
 } from "lucide-react";
 import { useOffline } from "@/components/OfflineContext";
 import {
   AiModeBadge,
+  CacheBadge,
   ErrorBanner,
   LoadingPanel,
 } from "@/components/StatusPrimitives";
+import { trackCivicEvent } from "@/lib/firebase-client";
 import type {
   ApiResponse,
   BriefLanguage,
@@ -33,6 +38,8 @@ import type {
   CopilotResponse,
   DashboardResponse,
   DraftTemplateType,
+  FirebaseServiceStatus,
+  FirebaseSyncSummary,
   OfficialDraftResponse,
   OfficialRole,
   SemanticSearchResponse,
@@ -209,10 +216,83 @@ function AssistantHubContent() {
   const [draftError, setDraftError] = useState<string | null>(null);
   const [draftResult, setDraftResult] = useState<OfficialDraftResponse | null>(null);
 
-  // Tab 3: Calendar Deadlines state
+  // Tab 3: Calendar Deadlines & Firebase Cloud state
   const [deadlines, setDeadlines] = useState<CalendarDeadline[]>([]);
   const [deadlinesLoading, setDeadlinesLoading] = useState(false);
   const [copyingTsv, setCopyingTsv] = useState(false);
+  const [fbStatus, setFbStatus] = useState<FirebaseServiceStatus | null>(null);
+  const [fbLoading, setFbLoading] = useState(false);
+  const [fbSyncing, setFbSyncing] = useState(false);
+  const [fbSyncResult, setFbSyncResult] = useState<FirebaseSyncSummary | null>(null);
+  const [clearingCache, setClearingCache] = useState(false);
+
+  const loadFirebaseStatus = useCallback(async () => {
+    setFbLoading(true);
+    try {
+      const res = await fetch(
+        `/api/firebase/status?offline=${offlineMode ? "true" : "false"}`,
+        { cache: "no-store" }
+      );
+      const json = (await res.json()) as ApiResponse<FirebaseServiceStatus>;
+      if (res.ok && json.success && json.data) {
+        setFbStatus(json.data);
+      }
+    } catch {
+      // Non-fatal
+    } finally {
+      setFbLoading(false);
+    }
+  }, [offlineMode]);
+
+  useEffect(() => {
+    if (tab === "workspace") {
+      void loadFirebaseStatus();
+    }
+  }, [tab, loadFirebaseStatus, refreshEpoch]);
+
+  const handleSyncFirestore = async () => {
+    setFbSyncing(true);
+    setFbSyncResult(null);
+    trackCivicEvent("firebase_sync_attempted", { offlineMode });
+    try {
+      const res = await fetch("/api/firebase/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ offlineMode }),
+      });
+      const json = (await res.json()) as ApiResponse<FirebaseSyncSummary>;
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json.error ?? "Sync failed.");
+      }
+      setFbSyncResult(json.data);
+      notify(json.data.message, json.data.destination === "FIRESTORE" ? "success" : "info");
+      void loadFirebaseStatus();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Could not sync to Firestore.", "error");
+    } finally {
+      setFbSyncing(false);
+    }
+  };
+
+  const handleClearAiCache = async () => {
+    setClearingCache(true);
+    try {
+      const res = await fetch("/api/firebase/cache", { method: "DELETE" });
+      const json = (await res.json()) as ApiResponse<{ cleared: number }>;
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json.error ?? "Failed to clear cache.");
+      }
+      notify(
+        `Cleared ${json.data.cleared} cached AI response(s) — next query will run fresh (Cache MISS).`,
+        "info"
+      );
+      void loadFirebaseStatus();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Could not clear cache.", "error");
+    } finally {
+      setClearingCache(false);
+    }
+  };
 
   useEffect(() => {
     const t = searchParams.get("tab");
@@ -576,10 +656,14 @@ function AssistantHubContent() {
             {copilotResult && (
               <article className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <AiModeBadge
                       mode={copilotResult.aiMode}
                       modelLabel={copilotResult.modelUsed}
+                    />
+                    <CacheBadge
+                      status={copilotResult.cacheStatus}
+                      latencyMs={copilotResult.latencyMs}
                     />
                     <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#475569]">
                       {copilotResult.language}
@@ -885,6 +969,10 @@ function AssistantHubContent() {
                       mode={draftResult.aiMode}
                       modelLabel={draftResult.modelUsed}
                     />
+                    <CacheBadge
+                      status={draftResult.cacheStatus}
+                      latencyMs={draftResult.latencyMs}
+                    />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
@@ -938,9 +1026,205 @@ function AssistantHubContent() {
         </div>
       )}
 
-      {/* TAB 3: Google Workspace Sync */}
+      {/* TAB 3: Google Workspace Sync & Firebase Cloud */}
       {tab === "workspace" && (
         <div className="space-y-6">
+          {/* Firebase Cloud Sync, Hash-Keyed AI Cache & Evidence Vault */}
+          <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+            <div className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] pb-4 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFFBEB] text-[#B45309] ring-1 ring-amber-200">
+                  <Cloud className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-base font-bold text-[#0F172A]">
+                      Firebase Cloud Mirror, Hash-Keyed AI Cache &amp; Scan Vault
+                    </h2>
+                    {fbStatus?.projectId && (
+                      <span className="font-mono rounded-full border border-amber-200 bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
+                        {fbStatus.projectId}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-xs text-[#64748B]">
+                    AI responses are cached under the active SHA-256 ledger hash (0 Gemini tokens on repeat reads) and auto-invalidate whenever a budget line changes.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={fbLoading}
+                  onClick={() => void loadFirebaseStatus()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-slate-50"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${fbLoading ? "animate-spin" : ""}`} />
+                  Probe Status
+                </button>
+                <button
+                  type="button"
+                  disabled={clearingCache}
+                  onClick={() => void handleClearAiCache()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-slate-50 disabled:opacity-60"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Clear AI Cache
+                </button>
+                <button
+                  type="button"
+                  disabled={fbSyncing}
+                  onClick={() => void handleSyncFirestore()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B3B5C] disabled:opacity-60"
+                >
+                  <Cloud className="h-3.5 w-3.5" />
+                  {fbSyncing ? "Syncing…" : "Sync Ledger to Firestore"}
+                </button>
+              </div>
+            </div>
+
+            {/* 4 Telemetry Tiles */}
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <p className="text-[10px] font-bold tracking-wide text-[#64748B] uppercase">
+                  Cached AI Entries
+                </p>
+                <p className="font-mono tabular-nums mt-1 text-xl font-bold text-[#0F172A]">
+                  {fbStatus?.cacheStats.entries ?? 0}
+                </p>
+                <p className="text-[10px] text-[#64748B]">Keyed by ledger SHA-256</p>
+              </div>
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <p className="text-[10px] font-bold tracking-wide text-[#64748B] uppercase">
+                  Cache Hits Served
+                </p>
+                <p className="font-mono tabular-nums mt-1 text-xl font-bold text-[#1D4ED8]">
+                  {fbStatus?.cacheStats.totalHits ?? 0}
+                </p>
+                <p className="text-[10px] text-[#64748B]">Instant (&lt;10ms local)</p>
+              </div>
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <p className="text-[10px] font-bold tracking-wide text-[#64748B] uppercase">
+                  Est. Tokens Saved
+                </p>
+                <p className="font-mono tabular-nums mt-1 text-xl font-bold text-[#0F766E]">
+                  {(fbStatus?.cacheStats.estimatedTokensSaved ?? 0).toLocaleString()}
+                </p>
+                <p className="text-[10px] text-[#64748B]">Zero-cost repeat briefs</p>
+              </div>
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <p className="text-[10px] font-bold tracking-wide text-[#64748B] uppercase">
+                  Evidence Scans
+                </p>
+                <p className="font-mono tabular-nums mt-1 text-xl font-bold text-[#0F172A]">
+                  {fbStatus?.evidenceCount ?? 0}
+                </p>
+                <p className="text-[10px] text-[#64748B]">RA 10173 gated</p>
+              </div>
+            </div>
+
+            {/* Service Status Pills */}
+            {fbStatus && (
+              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div className="rounded-xl border border-[#E2E8F0] p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#0F172A]">Cloud Firestore Mirror</span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                        fbStatus.firestore === "CONNECTED"
+                          ? "border-emerald-200 bg-[#ECFDF5] text-[#0F766E]"
+                          : "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
+                      }`}
+                    >
+                      {fbStatus.firestore === "CONNECTED"
+                        ? "CONNECTED"
+                        : fbStatus.firestore === "OFFLINE"
+                        ? "OFFLINE"
+                        : "LOCAL FALLBACK"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-[#64748B]">
+                    {fbStatus.firestoreNote}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#E2E8F0] p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#0F172A]">Firebase Storage Vault</span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                        fbStatus.storage === "CONNECTED"
+                          ? "border-emerald-200 bg-[#ECFDF5] text-[#0F766E]"
+                          : "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
+                      }`}
+                    >
+                      {fbStatus.storage === "CONNECTED"
+                        ? "CONNECTED"
+                        : fbStatus.storage === "OFFLINE"
+                        ? "OFFLINE"
+                        : "LOCAL VAULT"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-[#64748B]">
+                    {fbStatus.storageNote}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#E2E8F0] p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#0F172A]">Firebase Analytics</span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                        fbStatus.analyticsConfigured
+                          ? "border-emerald-200 bg-[#ECFDF5] text-[#0F766E]"
+                          : "border-slate-200 bg-slate-100 text-[#475569]"
+                      }`}
+                    >
+                      {fbStatus.analyticsConfigured ? "READY" : "UNSET"}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-mono text-[10px] text-[#64748B]">
+                    {fbStatus.measurementId
+                      ? `ID: ${fbStatus.measurementId} (non-PII events only)`
+                      : "Set NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID"}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {fbSyncResult && (
+              <div
+                className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs ${
+                  fbSyncResult.destination === "FIRESTORE"
+                    ? "border-emerald-200 bg-[#ECFDF5] text-[#065F46]"
+                    : "border-sky-200 bg-[#EFF6FF] text-[#1E3A8A]"
+                }`}
+              >
+                <strong>{fbSyncResult.destination}:</strong> {fbSyncResult.message}
+              </div>
+            )}
+
+            {fbStatus &&
+              (fbStatus.firestore === "RULES_OR_SETUP_NEEDED" ||
+                fbStatus.storage === "RULES_OR_SETUP_NEEDED") && (
+                <details className="mt-3 rounded-xl border border-amber-200 bg-[#FFFBEB] px-3.5 py-2.5 text-xs text-[#92400E]">
+                  <summary className="cursor-pointer font-semibold">
+                    Enable Live Cloud Firestore &amp; Storage (30-second Console Setup)
+                  </summary>
+                  <p className="mt-1.5 leading-relaxed">
+                    In Firebase Console for <strong>{fbStatus.projectId}</strong>: (1) click{" "}
+                    <strong>Firestore Database → Create database</strong> and paste{" "}
+                    <code className="font-mono">firebase/firestore.rules</code>; (2) click{" "}
+                    <strong>Storage → Get started</strong> and paste{" "}
+                    <code className="font-mono">firebase/storage.rules</code>. Until then,
+                    everything keeps running seamlessly via your local SQLite AI cache and local
+                    Evidence Vault.
+                  </p>
+                </details>
+              )}
+          </section>
+
           {/* Google Sheets & Google Drive row */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Google Sheets Card */}

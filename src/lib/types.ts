@@ -39,6 +39,11 @@ export type LedgerOffice =
   | "Punong Barangay"
   | "BDRRMC";
 
+export type EvidenceStorageMode =
+  | "FIREBASE_STORAGE"
+  | "LOCAL_VAULT"
+  | "BLOCKED_RA10173";
+
 export interface LedgerDocument {
   id: string;
   docCode: string;
@@ -59,6 +64,10 @@ export interface LedgerDocument {
   verified?: boolean;
   recomputedHash?: string;
   chainValid?: boolean;
+  evidenceUrl?: string | null;
+  evidenceSha256?: string | null;
+  evidenceStorage?: EvidenceStorageMode | null;
+  evidenceMimeType?: string | null;
 }
 
 export type VoucherStatus = "PENDING" | "FOR_REVIEW" | "PASSED" | "CLEARED";
@@ -202,6 +211,9 @@ export interface CopilotResponse {
   language: BriefLanguage;
   aiMode: "GEMINI_FLASH" | "OFFLINE_DETERMINISTIC";
   modelUsed: string;
+  cacheStatus?: CacheStatus;
+  latencyMs?: number;
+  cacheKey?: string;
   toolsUsed: CopilotToolTrace[];
   citations: string[];
   suggestedFollowUps: string[];
@@ -222,6 +234,9 @@ export interface OfficialDraftResponse {
   language: BriefLanguage;
   aiMode: "GEMINI_FLASH" | "OFFLINE_DETERMINISTIC";
   modelUsed: string;
+  cacheStatus?: CacheStatus;
+  latencyMs?: number;
+  cacheKey?: string;
   markdownBody: string;
   htmlBody: string;
   generatedAt: string;
@@ -257,17 +272,60 @@ export interface CalendarDeadline {
   googleCalendarUrl: string;
 }
 
+export type FirebaseConnectionState =
+  | "CONNECTED"
+  | "RULES_OR_SETUP_NEEDED"
+  | "OFFLINE"
+  | "NOT_CONFIGURED";
+
+export interface FirebaseServiceStatus {
+  projectId: string | null;
+  measurementId: string | null;
+  firestore: FirebaseConnectionState;
+  firestoreNote: string;
+  storage: FirebaseConnectionState;
+  storageNote: string;
+  analyticsConfigured: boolean;
+  cacheStats: {
+    entries: number;
+    totalHits: number;
+    estimatedTokensSaved: number;
+    latestLedgerHash: string;
+  };
+  evidenceCount: number;
+  checkedAt: string;
+}
+
+export interface FirebaseSyncSummary {
+  syncedAt: string;
+  destination: "FIRESTORE" | "LOCAL_ONLY";
+  status: FirebaseConnectionState;
+  message: string;
+  counts: {
+    budgetLines: number;
+    vouchers: number;
+    ledgerDocuments: number;
+    aiCacheEntries: number;
+  };
+  ledgerHashSnapshot: string;
+}
+
 export interface ExecutiveBriefAction {
   office: string;
   action: string;
   priority: "URGENT" | "SOON" | "ROUTINE";
 }
 
+export type CacheStatus = "HIT_LOCAL" | "HIT_FIRESTORE" | "MISS";
+
 export interface ExecutiveBrief {
   generatedAt: string;
   aiMode: "GEMINI_FLASH" | "OFFLINE_DETERMINISTIC";
   language?: BriefLanguage;
   modelUsed?: string;
+  cacheStatus?: CacheStatus;
+  latencyMs?: number;
+  cacheKey?: string;
   barangayName: string;
   fiscalYear: number;
   whatIsHappening: string[];

@@ -1,4 +1,4 @@
-export const APP_VERSION = "v0.2.0-beta";
+export const APP_VERSION = "v0.3.0-beta";
 export const APP_STAGE = "Beta Prototype";
 export const APP_CODENAME = "CDO Civic Radar";
 export const APP_RELEASE_DATE = "2026-12-31";
@@ -19,6 +19,18 @@ export interface RoadmapEntry {
 }
 
 export const RELEASE_HISTORY: ReleaseEntry[] = [
+  {
+    version: "v0.3.0-beta",
+    stage: "Beta",
+    date: "2026-12-31",
+    title: "Hybrid Firebase — Hash-Keyed AI Cache, Storage Evidence Vault & Analytics",
+    highlights: [
+      "Added official Firebase SDK wired to Firestore sync mirror, Storage scan vault, and non-PII Analytics with zero-failure local fallback.",
+      "Added cryptographic SHA-256 hash-keyed AI Cache (ai_cache in SQLite + Firestore mirror) — repeat Brief/Copilot/Draft queries return in milliseconds with 0 Gemini tokens and auto-invalidate on any budget amendment.",
+      "Added RA 10173-gated Evidence Scan Vault: clean scans upload to Firebase Storage (or local vault) with binary SHA-256 proof; scans containing detected citizen PII are blocked from cloud upload.",
+      "Shipped ready-to-paste firebase/firestore.rules and firebase/storage.rules plus live Cloud Sync status & cache telemetry inside /assistant.",
+    ],
+  },
   {
     version: "v0.2.0-beta",
     stage: "Beta",

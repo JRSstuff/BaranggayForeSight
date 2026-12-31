@@ -16,6 +16,7 @@ import {
 import type {
   AlertSeverity,
   BudgetCategory,
+  CacheStatus,
   VoucherCheckStatus,
 } from "@/lib/types";
 
@@ -186,6 +187,38 @@ export function AiModeBadge({
     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-200 bg-[#FFFBEB] px-2.5 py-1 text-xs font-medium whitespace-nowrap text-[#B45309]">
       <Cpu className="h-3.5 w-3.5" />
       {modelLabel ?? "Offline Deterministic Engine"}
+    </span>
+  );
+}
+
+export function CacheBadge({
+  status,
+  latencyMs,
+}: {
+  status?: CacheStatus;
+  latencyMs?: number;
+}) {
+  if (!status) return null;
+  const isHit = status === "HIT_LOCAL" || status === "HIT_FIRESTORE";
+  if (isHit) {
+    return (
+      <span
+        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-sky-200 bg-[#EFF6FF] px-2.5 py-1 font-mono text-[11px] font-semibold whitespace-nowrap text-[#1D4ED8]"
+        title="Served from SHA-256 hash-keyed AI cache — zero Gemini tokens burned"
+      >
+        {status === "HIT_FIRESTORE" ? "Firestore HIT" : "Cache HIT"}
+        {latencyMs !== undefined ? ` · ${latencyMs}ms` : ""}
+        {" · 0 tokens"}
+      </span>
+    );
+  }
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-medium whitespace-nowrap text-[#475569]"
+      title="Fresh generation stored under current ledger SHA-256 hash"
+    >
+      Cache MISS
+      {latencyMs !== undefined ? ` · ${latencyMs}ms` : ""}
     </span>
   );
 }

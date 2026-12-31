@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// BarangayForesight v0.3.0-beta — Firebase Storage Security Rules (RA 10173 Prototype)
+// Paste into Firebase Console -> Storage -> Rules
+// Only non-PII administrative scans (images/PDFs under 10 MB) are accepted.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /barangays/{barangayId}/scans/{fileName} {
+      allow read: if true;
+      allow write: if request.resource.size < 10 * 1024 * 1024
+                   && (request.resource.contentType.matches('image/.*')
+                       || request.resource.contentType == 'application/pdf');
+    }
+  }
+}
