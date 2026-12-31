@@ -69,6 +69,37 @@ export default function BriefPage() {
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requestIdRef = useRef<number>(0);
+  const sheetRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const SAFE_A4_PRINT_HEIGHT_PX = 960;
+
+    const fitSheetToA4 = () => {
+      const sheet = sheetRef.current;
+      if (!sheet) return;
+      sheet.style.setProperty("--print-scale", "1");
+      const naturalHeight = sheet.scrollHeight;
+      if (naturalHeight > SAFE_A4_PRINT_HEIGHT_PX) {
+        const computed = Math.max(
+          0.7,
+          Math.floor((SAFE_A4_PRINT_HEIGHT_PX / naturalHeight) * 100) / 100
+        );
+        sheet.style.setProperty("--print-scale", String(computed));
+      }
+    };
+
+    const resetSheetScale = () => {
+      sheetRef.current?.style.removeProperty("--print-scale");
+    };
+
+    window.addEventListener("beforeprint", fitSheetToA4);
+    window.addEventListener("afterprint", resetSheetScale);
+    return () => {
+      window.removeEventListener("beforeprint", fitSheetToA4);
+      window.removeEventListener("afterprint", resetSheetScale);
+      resetSheetScale();
+    };
+  }, []);
 
   const generateBrief = useCallback(
     async (showToast = false) => {
@@ -223,7 +254,7 @@ export default function BriefPage() {
     brief.kpiSummary.verifiedDocs === brief.kpiSummary.totalDocs;
 
   return (
-    <div className="space-y-5">
+    <div className="print-page-wrapper space-y-5">
       {/* Header + 1-row action bar */}
       <div className="no-print space-y-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -310,7 +341,10 @@ export default function BriefPage() {
 
       {/* A4 Summary Sheet */}
       {!loading && (
-        <article className="print-sheet mx-auto max-w-[820px] rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-7 sm:p-10">
+        <article
+          ref={sheetRef}
+          className="print-sheet mx-auto max-w-[820px] rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-7 sm:p-10"
+        >
           <header className="border-b-2 border-[var(--md-sys-color-primary)] pb-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
@@ -337,7 +371,7 @@ export default function BriefPage() {
           </header>
 
           {/* 4 Summary Tiles */}
-          <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <section className="print-kpis mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3">
               <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Budget</p>
               <p className="font-mono tabular-nums mt-1 text-sm font-bold text-[var(--md-sys-color-on-surface)]">
@@ -387,7 +421,7 @@ export default function BriefPage() {
           </section>
 
           {/* 3 Questions */}
-          <div className="mt-6 space-y-6">
+          <div className="print-sections mt-6 space-y-6">
             <section>
               <div className="flex items-center gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 pb-1.5">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] text-[11px] font-bold text-white">
@@ -423,7 +457,7 @@ export default function BriefPage() {
                 {brief.whatMightHappenNext.map((item, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2.5 rounded-xl bg-[var(--md-sys-color-tertiary-container)]/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--md-sys-color-on-surface)]"
+                    className="print-callout-item flex items-start gap-2.5 rounded-xl bg-[var(--md-sys-color-tertiary-container)]/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--md-sys-color-on-surface)]"
                   >
                     <Compass className="mt-0.5 h-4 w-4 shrink-0 text-[var(--md-sys-color-tertiary)]" />
                     <span>{item}</span>
