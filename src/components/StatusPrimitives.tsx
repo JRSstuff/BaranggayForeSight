@@ -13,6 +13,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import type {
   AlertSeverity,
   BudgetCategory,
@@ -275,11 +276,11 @@ export function InlineLoadingCard({ message = "Working..." }: { message?: string
       aria-live="polite"
     >
       <div className="h-1 w-full overflow-hidden bg-[var(--md-sys-color-primary-container)]">
-        <div className="h-full w-2/5 animate-pulse rounded-full bg-[var(--md-sys-color-primary)]" />
+        <div className="bf-indeterminate-bar h-full w-2/5 rounded-full bg-[var(--md-sys-color-primary)]" />
       </div>
       <div className="space-y-3 p-5">
-        <div className="flex items-center gap-2.5 text-sm font-medium text-[var(--md-sys-color-primary)]">
-          <RefreshCw className="h-4 w-4 animate-spin shrink-0" />
+        <div className="flex items-center gap-3 text-sm font-medium text-[var(--md-sys-color-primary)]">
+          <BrandLogo size={28} pulse />
           <span>{message}</span>
         </div>
         <div className="space-y-2">
@@ -296,12 +297,17 @@ export function LoadingPanel({ label = "Loading records..." }: { label?: string 
   return (
     <div className="space-y-4">
       <div className="overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-lowest)]">
-        <div className="h-1 w-full bg-[var(--md-sys-color-primary-container)]">
-          <div className="h-full w-1/3 animate-pulse rounded-full bg-[var(--md-sys-color-primary)]" />
+        <div className="h-1 w-full overflow-hidden bg-[var(--md-sys-color-primary-container)]">
+          <div className="bf-indeterminate-bar h-full w-2/5 rounded-full bg-[var(--md-sys-color-primary)]" />
         </div>
-        <div className="h-20 animate-pulse p-5">
-          <div className="h-4 w-48 rounded-full bg-[var(--md-sys-color-surface-container-high)]" />
-          <div className="mt-3 h-3 w-72 rounded-full bg-[var(--md-sys-color-surface-container-low)]" />
+        <div className="flex items-center gap-4 p-5">
+          <BrandLogo size={46} animateBuild pulse />
+          <div className="flex-1 space-y-2.5">
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+              {label}
+            </p>
+            <div className="h-2.5 w-60 animate-pulse rounded-full bg-[var(--md-sys-color-surface-container-high)]" />
+          </div>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -312,9 +318,6 @@ export function LoadingPanel({ label = "Loading records..." }: { label?: string 
           />
         ))}
       </div>
-      <p className="text-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-        {label}
-      </p>
     </div>
   );
 }

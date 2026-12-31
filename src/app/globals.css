@@ -164,6 +164,77 @@ body {
   background: var(--md-sys-color-outline);
 }
 
+/* BarangayForesight Brand Logo & Motion Animations */
+@keyframes bfPopIn {
+  from { opacity: 0; transform: scale(0.84); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bfSlideLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bfSlideRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bfDropIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bfRiseUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bfRadarPulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes bfIndeterminate {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(240%); }
+}
+
+@keyframes bfPageEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bf-logo-build .bf-layer-backdrop { animation: bfPopIn 360ms cubic-bezier(0.2, 0.9, 0.2, 1) both; transform-origin: 256px 256px; }
+.bf-logo-build .bf-layer-base { animation: bfRiseUp 300ms 120ms ease-out both; }
+.bf-logo-build .bf-layer-left-wing { animation: bfSlideLeft 340ms 160ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.bf-logo-build .bf-layer-right-wing { animation: bfSlideRight 340ms 160ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.bf-logo-build .bf-layer-lower-eaves { animation: bfDropIn 300ms 280ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.bf-logo-build .bf-layer-center { animation: bfRiseUp 360ms 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.bf-logo-build .bf-layer-upper-roof { animation: bfDropIn 320ms 440ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.bf-logo-build .bf-layer-door { animation: bfPopIn 280ms 520ms ease-out both; transform-origin: 256px 348px; }
+.bf-logo-build .bf-radar-dot { animation: bfPopIn 240ms 600ms ease-out both; transform-origin: 256px 146px; }
+
+.bf-logo-pulse .bf-radar-inner,
+.bf-logo:hover .bf-radar-inner {
+  animation: bfRadarPulse 2.2s ease-in-out infinite;
+  transform-origin: 256px 146px;
+}
+
+.bf-logo-pulse .bf-radar-outer,
+.bf-logo:hover .bf-radar-outer {
+  animation: bfRadarPulse 2.2s 280ms ease-in-out infinite;
+  transform-origin: 256px 146px;
+}
+
+.bf-indeterminate-bar {
+  animation: bfIndeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.bf-page-enter {
+  animation: bfPageEnter 220ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

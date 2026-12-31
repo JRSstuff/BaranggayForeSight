@@ -9,8 +9,8 @@ import {
   Download,
   Printer,
   RefreshCw,
-  ShieldCheck,
 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useOffline } from "@/components/OfflineContext";
 import {
   CacheBadge,
@@ -394,9 +394,7 @@ export default function BriefPage() {
             <header className="border-b border-[var(--md-sys-color-outline-variant)] pb-3.5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] text-white">
-                    <ShieldCheck className="h-5 w-5" />
-                  </div>
+                  <BrandLogo size={44} />
                   <div>
                     <p className="text-[11px] font-semibold tracking-wide text-[var(--md-sys-color-primary)]">
                       City of Cagayan de Oro

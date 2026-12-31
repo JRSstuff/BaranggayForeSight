@@ -14,7 +14,6 @@ import {
   KubaiPlus,
   KubaiRadar,
   KubaiScan,
-  KubaiShieldCheck,
   KubaiSparkles,
   KubaiTag,
   KubaiUserCheck,
@@ -22,7 +21,9 @@ import {
   KubaiWifi,
   KubaiWifiOff,
 } from "@/components/CivicIcons";
+import { BrandLogo } from "@/components/BrandLogo";
 import { NavigationProgress } from "@/components/NavigationProgress";
+import { SplashLoader } from "@/components/SplashLoader";
 import { useOffline } from "@/components/OfflineContext";
 import { Modal } from "@/components/StatusPrimitives";
 import { trackCivicEvent } from "@/lib/firebase-client";
@@ -139,19 +140,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const renderRailContent = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col border-r border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)]">
       <div className="px-5 pt-5 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--md-sys-shape-corner-medium)] bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]">
-            <KubaiShieldCheck size={20} />
-          </div>
+        <Link
+          href="/"
+          onClick={onNavigate}
+          className="group flex items-center gap-3 rounded-[var(--md-sys-shape-corner-medium)] transition-opacity hover:opacity-95"
+        >
+          <BrandLogo size={42} className="transition-transform duration-200 group-hover:scale-105" />
           <div className="min-w-0">
             <p className="truncate text-[16px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
-              BarangayForesight
+              Barangay<span className="text-[var(--md-sys-color-primary)]">Foresight</span>
             </p>
             <p className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
               Barangay 1
             </p>
           </div>
-        </div>
+        </Link>
 
         <Link
           href="/intake"
@@ -226,6 +229,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
+      <SplashLoader />
       <NavigationProgress />
 
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
@@ -367,7 +371,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="print-only-expand mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          {children}
+          <div key={pathname} className="bf-page-enter">
+            {children}
+          </div>
         </main>
       </div>
 
