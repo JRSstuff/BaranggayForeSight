@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="BarangayForesight transparent mark">
+  <!-- Standalone animation-ready transparent vector mark (for light backgrounds & video overlays) -->
+  <g id="layer-radar-arcs" fill="none" stroke-linecap="round">
+    <path id="radar-arc-inner" d="M 206 108 A 62 62 0 0 1 306 108" stroke="#0D5C54" stroke-width="12" />
+    <path id="radar-arc-outer" d="M 174 78 A 104 104 0 0 1 338 78" stroke="#48645F" stroke-opacity="0.55" stroke-width="9" />
+    <circle id="radar-dot" cx="256" cy="124" r="9" fill="#8B5B00" />
+  </g>
+
+  <g id="layer-base">
+    <rect x="64" y="424" width="384" height="18" rx="9" fill="#0D5C54" fill-opacity="0.18" />
+  </g>
+
+  <g id="layer-left-wing">
+    <rect x="88" y="252" width="102" height="172" rx="8" fill="#E9ECE6" stroke="#0D5C54" stroke-width="8" />
+    <rect x="108" y="278" width="54" height="42" rx="5" fill="#B9EFE6" stroke="#0D5C54" stroke-width="5" />
+    <rect x="108" y="340" width="54" height="56" rx="5" fill="#B9EFE6" stroke="#0D5C54" stroke-width="5" />
+  </g>
+
+  <g id="layer-right-wing">
+    <rect x="322" y="252" width="102" height="172" rx="8" fill="#E9ECE6" stroke="#0D5C54" stroke-width="8" />
+    <rect x="350" y="278" width="54" height="42" rx="5" fill="#B9EFE6" stroke="#0D5C54" stroke-width="5" />
+    <rect x="350" y="340" width="54" height="42" rx="5" fill="#B9EFE6" stroke="#0D5C54" stroke-width="5" />
+  </g>
+
+  <g id="layer-lower-eaves">
+    <rect x="66" y="226" width="134" height="26" rx="7" fill="#FFFFFF" stroke="#0D5C54" stroke-width="7" />
+    <rect x="312" y="226" width="134" height="26" rx="7" fill="#FFFFFF" stroke="#0D5C54" stroke-width="7" />
+  </g>
+
+  <g id="layer-center-columns">
+    <rect x="184" y="196" width="144" height="228" rx="6" fill="#F6F7F4" />
+    <rect x="178" y="192" width="32" height="232" rx="7" fill="#0D5C54" />
+    <rect x="302" y="192" width="32" height="232" rx="7" fill="#0D5C54" />
+    <rect x="210" y="256" width="92" height="50" rx="6" fill="#FFFFFF" stroke="#0D5C54" stroke-width="5" />
+    <rect x="224" y="272" width="64" height="9" rx="4.5" fill="#0D5C54" />
+    <rect x="236" y="288" width="40" height="6" rx="3" fill="#8B5B00" />
+  </g>
+
+  <g id="layer-upper-roof">
+    <rect x="150" y="170" width="212" height="28" rx="8" fill="#FFFFFF" stroke="#0D5C54" stroke-width="7" />
+    <rect x="136" y="152" width="240" height="18" rx="7" fill="#0D5C54" />
+  </g>
+
+  <g id="layer-door">
+    <rect x="228" y="328" width="56" height="96" rx="7" fill="#8B5B00" />
+    <rect x="235" y="335" width="42" height="82" rx="4" fill="#A66E08" />
+    <circle cx="270" cy="378" r="4" fill="#FFDFB0" />
+  </g>
+</svg>

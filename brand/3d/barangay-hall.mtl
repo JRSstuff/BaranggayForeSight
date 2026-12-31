@@ -1,0 +1,64 @@
+# BarangayForesight Civic Teal Material Library
+
+newmtl CivicTeal
+Kd 0.0510 0.3608 0.3294
+Ka 0.12 0.12 0.12
+Ks 0.18 0.18 0.18
+Ns 32.0
+d 1.0
+
+newmtl WarmStone
+Kd 0.9569 0.9608 0.9412
+Ka 0.12 0.12 0.12
+Ks 0.18 0.18 0.18
+Ns 32.0
+d 1.0
+
+newmtl GroundConcrete
+Kd 0.8863 0.9020 0.8706
+Ka 0.12 0.12 0.12
+Ks 0.18 0.18 0.18
+Ns 32.0
+d 1.0
+
+newmtl CrispWhite
+Kd 1.0000 1.0000 1.0000
+Ka 0.12 0.12 0.12
+Ks 0.18 0.18 0.18
+Ns 32.0
+d 1.0
+
+newmtl SoffitShade
+Kd 0.8471 0.8588 0.8314
+Ka 0.12 0.12 0.12
+Ks 0.18 0.18 0.18
+Ns 32.0
+d 1.0
+
+newmtl MintGlass
+Kd 0.7255 0.9373 0.9020
+Ka 0.12 0.12 0.12
+Ks 0.18 0.18 0.18
+Ns 32.0
+d 1.0
+
+newmtl TeakWood
+Kd 0.5451 0.3569 0.0000
+Ka 0.12 0.12 0.12
+Ks 0.18 0.18 0.18
+Ns 32.0
+d 1.0
+
+newmtl SlateFrame
+Kd 0.1725 0.1961 0.1882
+Ka 0.12 0.12 0.12
+Ks 0.18 0.18 0.18
+Ns 32.0
+d 1.0
+
+newmtl OchreAccent
+Kd 0.7686 0.5412 0.0941
+Ka 0.12 0.12 0.12
+Ks 0.18 0.18 0.18
+Ns 32.0
+d 1.0

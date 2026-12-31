@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="BarangayForesight stacked logo">
+  <defs>
+    <linearGradient id="bf-s-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F6B62" />
+      <stop offset="100%" stop-color="#09453F" />
+    </linearGradient>
+    <linearGradient id="bf-s-mint" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#B9EFE6" />
+      <stop offset="100%" stop-color="#7FD5C7" />
+    </linearGradient>
+  </defs>
+
+  <g id="layer-icon" transform="translate(208,90) scale(0.75)">
+    <g id="layer-backdrop">
+      <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bf-s-bg)" />
+      <rect x="34" y="34" width="444" height="444" rx="98" fill="none" stroke="#B9EFE6" stroke-opacity="0.22" stroke-width="3" />
+    </g>
+    <g id="layer-radar-arcs" fill="none" stroke-linecap="round">
+      <path d="M 212 132 A 54 54 0 0 1 300 132" stroke="#B9EFE6" stroke-width="10" />
+      <path d="M 184 106 A 90 90 0 0 1 328 106" stroke="#B9EFE6" stroke-opacity="0.55" stroke-width="8" />
+      <circle cx="256" cy="146" r="8" fill="#FFDFB0" />
+    </g>
+    <g id="layer-base">
+      <rect x="92" y="388" width="328" height="16" rx="8" fill="#B9EFE6" fill-opacity="0.35" />
+    </g>
+    <g id="layer-left-wing">
+      <rect x="116" y="244" width="84" height="144" rx="6" fill="#F6F7F4" />
+      <rect x="132" y="264" width="44" height="36" rx="4" fill="#0D5C54" fill-opacity="0.28" />
+      <rect x="132" y="316" width="44" height="46" rx="4" fill="#0D5C54" fill-opacity="0.22" />
+    </g>
+    <g id="layer-right-wing">
+      <rect x="312" y="244" width="84" height="144" rx="6" fill="#F6F7F4" />
+      <rect x="336" y="264" width="44" height="36" rx="4" fill="#0D5C54" fill-opacity="0.28" />
+      <rect x="336" y="316" width="44" height="34" rx="4" fill="#0D5C54" fill-opacity="0.22" />
+    </g>
+    <g id="layer-lower-eaves">
+      <rect x="96" y="224" width="114" height="22" rx="6" fill="#FFFFFF" />
+      <rect x="302" y="224" width="114" height="22" rx="6" fill="#FFFFFF" />
+    </g>
+    <g id="layer-center-columns">
+      <rect x="194" y="198" width="124" height="190" rx="6" fill="#E9ECE6" />
+      <rect x="190" y="194" width="26" height="194" rx="6" fill="url(#bf-s-mint)" />
+      <rect x="296" y="194" width="26" height="194" rx="6" fill="url(#bf-s-mint)" />
+      <rect x="216" y="248" width="80" height="42" rx="5" fill="#FFFFFF" />
+      <rect x="228" y="262" width="56" height="8" rx="4" fill="#0D5C54" />
+      <rect x="238" y="276" width="36" height="5" rx="2.5" fill="#8B5B00" />
+    </g>
+    <g id="layer-upper-roof">
+      <rect x="166" y="176" width="180" height="24" rx="7" fill="#FFFFFF" />
+      <rect x="154" y="164" width="204" height="15" rx="6" fill="#B9EFE6" />
+    </g>
+    <g id="layer-door">
+      <rect x="232" y="308" width="48" height="80" rx="6" fill="#8B5B00" />
+      <rect x="238" y="314" width="36" height="68" rx="3" fill="#A66E08" />
+      <circle cx="268" cy="350" r="3.5" fill="#FFDFB0" />
+    </g>
+  </g>
+
+  <g id="layer-wordmark" text-anchor="middle">
+    <text x="400" y="576" font-family="Roboto, 'Segoe UI', Arial, sans-serif" font-size="72" font-weight="700" letter-spacing="-1.5" fill="#171D1B">
+      Barangay<tspan fill="#0D5C54">Foresight</tspan>
+    </text>
+    <rect x="348" y="608" width="104" height="5" rx="2.5" fill="#8B5B00" />
+    <text x="400" y="654" font-family="Roboto, 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="2.2" fill="#48645F">
+      CIVIC FINANCIAL RADAR
+    </text>
+  </g>
+</svg>

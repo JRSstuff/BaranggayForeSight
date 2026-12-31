@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BarangayForesight Brand, 3D Model, and SaaS Animation Kit</title>
+<style>
+  :root {
+    --primary: #0D5C54;
+    --primary-container: #B9EFE6;
+    --secondary: #48645F;
+    --secondary-container: #CBEAE4;
+    --tertiary: #8B5B00;
+    --tertiary-container: #FFDFB0;
+    --surface: #F6F7F4;
+    --surface-container: #E9ECE6;
+    --surface-lowest: #FFFFFF;
+    --on-surface: #171D1B;
+    --on-surface-variant: #3F4946;
+    --outline-variant: #BFC9C5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Roboto, "Segoe UI", system-ui, sans-serif;
+    background: var(--surface);
+    color: var(--on-surface);
+    line-height: 1.5;
+    padding: 32px 24px 64px;
+  }
+  .container { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    border-bottom: 1px solid var(--outline-variant); padding-bottom: 20px;
+  }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  p.sub { font-size: 13px; color: var(--on-surface-variant); }
+
+  .card {
+    background: var(--surface-lowest);
+    border: 1px solid var(--outline-variant);
+    border-radius: 20px;
+    padding: 24px;
+  }
+  .row-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 18px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button.btn {
+    height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--outline-variant);
+    background: var(--surface-lowest); color: var(--on-surface); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: opacity 150ms ease, background 150ms ease;
+  }
+  button.btn.primary {
+    background: var(--primary); border-color: var(--primary); color: #FFFFFF;
+  }
+  button.btn:hover { opacity: 0.9; }
+
+  label.chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 32px; padding: 0 12px; border-radius: 999px;
+    background: var(--surface-container); font-size: 12px; font-weight: 500; cursor: pointer;
+    user-select: none;
+  }
+
+  /* 1. Animated Layered SVG Logo Stage */
+  .logo-stage {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    min-height: 360px; border-radius: 16px; padding: 32px;
+    background: var(--surface); border: 1px solid var(--outline-variant);
+    transition: background 250ms ease, color 250ms ease;
+  }
+  .logo-stage.dark {
+    background: #171D1B; color: #F6F7F4; border-color: #2C3230;
+  }
+  .logo-lockup {
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap; justify-content: center;
+  }
+  .animated-svg { width: 170px; height: 170px; overflow: visible; }
+  .wordmark-block { text-align: left; }
+  .wordmark-title {
+    font-size: 42px; font-weight: 700; letter-spacing: -1px; line-height: 1.05;
+  }
+  .wordmark-title span { color: var(--primary); }
+  .logo-stage.dark .wordmark-title span { color: var(--primary-container); }
+  .wordmark-sub {
+    margin-top: 8px; display: flex; align-items: center; gap: 12px;
+    font-size: 13px; font-weight: 600; letter-spacing: 2px; color: var(--secondary);
+  }
+  .logo-stage.dark .wordmark-sub { color: #B9EFE6; }
+  .wordmark-bar { width: 38px; height: 4px; border-radius: 2px; background: var(--tertiary); }
+
+  /* Staggered SVG Layer Animations */
+  .play #layer-backdrop { animation: popIn 480ms cubic-bezier(0.2, 0.9, 0.2, 1) both; transform-origin: 256px 256px; }
+  .play #layer-base { animation: fadeSlideUp 400ms 180ms ease-out both; }
+  .play #layer-left-wing { animation: slideFromLeft 460ms 260ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+  .play #layer-right-wing { animation: slideFromRight 460ms 260ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+  .play #layer-lower-eaves { animation: dropIn 420ms 420ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+  .play #layer-center-columns { animation: riseUp 480ms 480ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+  .play #layer-upper-roof { animation: dropIn 440ms 640ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+  .play #layer-door { animation: popIn 380ms 760ms ease-out both; transform-origin: 256px 348px; }
+  .play #radar-dot { animation: popIn 320ms 880ms ease-out both; transform-origin: 256px 146px; }
+  .play #radar-arc-inner { animation: radarPulse 2.4s 960ms ease-in-out infinite; transform-origin: 256px 146px; }
+  .play #radar-arc-outer { animation: radarPulse 2.4s 1180ms ease-in-out infinite; transform-origin: 256px 146px; }
+  .play .wordmark-block { animation: fadeSlideRight 520ms 720ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+
+  @keyframes popIn { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: scale(1); } }
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideFromLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes slideFromRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes dropIn { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes riseUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeSlideRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes radarPulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.06); }
+  }
+
+  /* 2. Layered Nano Banana SaaS Video Stage (16:9) */
+  .video-stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+    border-radius: 16px; border: 1px solid var(--outline-variant);
+    background: #E9ECE6;
+  }
+  .stage-layer {
+    position: absolute; pointer-events: none; transition: opacity 240ms ease;
+  }
+  .stage-layer.hidden { opacity: 0 !important; }
+  .layer-bg { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .layer-hall {
+    width: 48%; left: 26%; bottom: 6%;
+    filter: drop-shadow(0 24px 32px rgba(13, 45, 42, 0.16));
+  }
+  .layer-shield {
+    width: 17%; left: 9%; top: 18%;
+    filter: drop-shadow(0 18px 24px rgba(13, 45, 42, 0.18));
+  }
+  .layer-card {
+    width: 18%; right: 8%; top: 16%;
+    filter: drop-shadow(0 18px 24px rgba(13, 45, 42, 0.16));
+  }
+  .layer-logo3d {
+    width: 11%; right: 3.5%; bottom: 6%;
+    filter: drop-shadow(0 10px 18px rgba(13, 45, 42, 0.22));
+  }
+
+  .video-play .layer-hall { animation: hallEnter 900ms 150ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+  .video-play .layer-shield { animation: propEnter 750ms 520ms cubic-bezier(0.2, 0.9, 0.2, 1) both, floatSlow 4.2s 1.3s ease-in-out infinite; }
+  .video-play .layer-card { animation: propEnter 750ms 700ms cubic-bezier(0.2, 0.9, 0.2, 1) both, floatSlow 4.6s 1.6s ease-in-out infinite; }
+  .video-play .layer-logo3d { animation: popIn 600ms 960ms cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+
+  @keyframes hallEnter { from { opacity: 0; transform: translateY(36px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes propEnter { from { opacity: 0; transform: translateY(24px) scale(0.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* 3. Logo Sizes & Palette Grid */
+  .sizes-grid {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px; padding: 12px 0;
+  }
+  .size-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .size-item span { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--on-surface-variant); }
+  .palette-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px;
+  }
+  .swatch {
+    border-radius: 12px; border: 1px solid var(--outline-variant); overflow: hidden;
+  }
+  .swatch-color { height: 54px; }
+  .swatch-meta { padding: 8px 10px; font-size: 11px; }
+  .swatch-meta strong { display: block; font-size: 12px; }
+  .swatch-meta code { font-family: "JetBrains Mono", monospace; color: var(--on-surface-variant); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>BarangayForesight Brand, 3D Model, and SaaS Animation Kit</h1>
+      <p class="sub">Modeled from the Barangay Hall photo in Material Design 3 Civic Teal. Ready for After Effects, CapCut, Blender, Remotion, and HyperFrames.</p>
+    </div>
+  </header>
+
+  <!-- 1. Layered SVG Logo Animation -->
+  <section class="card">
+    <div class="row-head">
+      <div>
+        <h2>1. Layered SVG logo animation</h2>
+        <p class="sub">Every building part sits in its own named SVG group (#layer-left-wing, #layer-center-columns, #layer-upper-roof, #layer-radar-arcs).</p>
+      </div>
+      <div class="controls">
+        <button class="btn" id="toggleTheme">Toggle dark</button>
+        <button class="btn primary" id="replayLogo">Replay logo</button>
+      </div>
+    </div>
+
+    <div class="logo-stage play" id="logoStage">
+      <div class="logo-lockup">
+        <svg class="animated-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="p-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0F6B62" />
+              <stop offset="100%" stop-color="#09453F" />
+            </linearGradient>
+            <linearGradient id="p-mint" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#B9EFE6" />
+              <stop offset="100%" stop-color="#7FD5C7" />
+            </linearGradient>
+          </defs>
+          <g id="layer-backdrop">
+            <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#p-bg)" />
+            <rect x="34" y="34" width="444" height="444" rx="98" fill="none" stroke="#B9EFE6" stroke-opacity="0.22" stroke-width="3" />
+          </g>
+          <g id="layer-radar-arcs" fill="none" stroke-linecap="round">
+            <path id="radar-arc-inner" d="M 212 132 A 54 54 0 0 1 300 132" stroke="#B9EFE6" stroke-width="10" />
+            <path id="radar-arc-outer" d="M 184 106 A 90 90 0 0 1 328 106" stroke="#B9EFE6" stroke-opacity="0.55" stroke-width="8" />
+            <circle id="radar-dot" cx="256" cy="146" r="8" fill="#FFDFB0" />
+          </g>
+          <g id="layer-base">
+            <rect x="92" y="388" width="328" height="16" rx="8" fill="#B9EFE6" fill-opacity="0.35" />
+          </g>
+          <g id="layer-left-wing">
+            <rect x="116" y="244" width="84" height="144" rx="6" fill="#F6F7F4" />
+            <rect x="132" y="264" width="44" height="36" rx="4" fill="#0D5C54" fill-opacity="0.28" />
+            <rect x="132" y="316" width="44" height="46" rx="4" fill="#0D5C54" fill-opacity="0.22" />
+          </g>
+          <g id="layer-right-wing">
+            <rect x="312" y="244" width="84" height="144" rx="6" fill="#F6F7F4" />
+            <rect x="336" y="264" width="44" height="36" rx="4" fill="#0D5C54" fill-opacity="0.28" />
+            <rect x="336" y="316" width="44" height="34" rx="4" fill="#0D5C54" fill-opacity="0.22" />
+          </g>
+          <g id="layer-lower-eaves">
+            <rect x="96" y="224" width="114" height="22" rx="6" fill="#FFFFFF" />
+            <rect x="302" y="224" width="114" height="22" rx="6" fill="#FFFFFF" />
+          </g>
+          <g id="layer-center-columns">
+            <rect x="194" y="198" width="124" height="190" rx="6" fill="#E9ECE6" />
+            <rect x="190" y="194" width="26" height="194" rx="6" fill="url(#p-mint)" />
+            <rect x="296" y="194" width="26" height="194" rx="6" fill="url(#p-mint)" />
+            <rect x="216" y="248" width="80" height="42" rx="5" fill="#FFFFFF" />
+            <rect x="228" y="262" width="56" height="8" rx="4" fill="#0D5C54" />
+            <rect x="238" y="276" width="36" height="5" rx="2.5" fill="#8B5B00" />
+          </g>
+          <g id="layer-upper-roof">
+            <rect x="166" y="176" width="180" height="24" rx="7" fill="#FFFFFF" />
+            <rect x="154" y="164" width="204" height="15" rx="6" fill="#B9EFE6" />
+          </g>
+          <g id="layer-door">
+            <rect x="232" y="308" width="48" height="80" rx="6" fill="#8B5B00" />
+            <rect x="238" y="314" width="36" height="68" rx="3" fill="#A66E08" />
+            <circle cx="268" cy="350" r="3.5" fill="#FFDFB0" />
+          </g>
+        </svg>
+
+        <div class="wordmark-block">
+          <div class="wordmark-title">Barangay<span>Foresight</span></div>
+          <div class="wordmark-sub">
+            <span class="wordmark-bar"></span>
+            <span>CIVIC FINANCIAL RADAR</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Layered Nano Banana SaaS Video Compositing Stage -->
+  <section class="card">
+    <div class="row-head">
+      <div>
+        <h2>2. Layered SaaS video stage (Nano Banana transparent cutouts)</h2>
+        <p class="sub">Toggle any layer on or off to see how the isolated PNG cutouts composite over the 16:9 studio backdrop.</p>
+      </div>
+      <div class="controls">
+        <label class="chip"><input type="checkbox" checked data-layer="l-bg" /> Layer 1: Backdrop</label>
+        <label class="chip"><input type="checkbox" checked data-layer="l-hall" /> Layer 2: 3D Hall</label>
+        <label class="chip"><input type="checkbox" checked data-layer="l-shield" /> Layer 3A: Shield</label>
+        <label class="chip"><input type="checkbox" checked data-layer="l-card" /> Layer 3B: Card</label>
+        <label class="chip"><input type="checkbox" checked data-layer="l-logo" /> Layer 4: 3D Emblem</label>
+        <button class="btn primary" id="replayVideo">Replay scene</button>
+      </div>
+    </div>
+
+    <div class="video-stage video-play" id="videoStage">
+      <img id="l-bg" class="stage-layer layer-bg" src="../nano-banana/layer-01-backdrop.jpg" alt="Studio backdrop" />
+      <img id="l-hall" class="stage-layer layer-hall" src="../nano-banana/layer-02-barangay-hall-cutout.png" alt="3D Barangay Hall" />
+      <img id="l-shield" class="stage-layer layer-shield" src="../nano-banana/layer-03a-shield-radar-cutout.png" alt="3D Shield and radar rings" />
+      <img id="l-card" class="stage-layer layer-card" src="../nano-banana/layer-03b-civic-card-cutout.png" alt="3D Civic card" />
+      <img id="l-logo" class="stage-layer layer-logo3d" src="../nano-banana/layer-04-logo-3d-cutout.png" alt="3D Logo badge" />
+    </div>
+  </section>
+
+  <!-- 3. Multi-size PNG Contact Sheet & Palette -->
+  <section class="card">
+    <h2>3. Logo sizes and Material Design 3 color tokens</h2>
+    <p class="sub">Exported at 16px through 1024px (square), 2400x640 (4K horizontal lockup), 1600x1600 (stacked), and 1920x1080 (HD video plate).</p>
+
+    <div class="sizes-grid">
+      <div class="size-item"><img src="../logo/png/logo-mark-16.png" width="16" height="16" alt="16px" /><span>16px</span></div>
+      <div class="size-item"><img src="../logo/png/logo-mark-32.png" width="32" height="32" alt="32px" /><span>32px</span></div>
+      <div class="size-item"><img src="../logo/png/logo-mark-48.png" width="48" height="48" alt="48px" /><span>48px</span></div>
+      <div class="size-item"><img src="../logo/png/logo-mark-64.png" width="64" height="64" alt="64px" /><span>64px</span></div>
+      <div class="size-item"><img src="../logo/png/logo-mark-128.png" width="96" height="96" alt="128px" /><span>128px</span></div>
+      <div class="size-item"><img src="../logo/png/logo-transparent-256.png" width="112" height="112" alt="Transparent" /><span>Transparent</span></div>
+      <div class="size-item"><img src="../logo/png/logo-dark-512.png" width="112" height="112" alt="Dark" /><span>Dark mode</span></div>
+    </div>
+
+    <div class="palette-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#0D5C54"></div><div class="swatch-meta"><strong>Civic Teal</strong><code>#0D5C54</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#B9EFE6"></div><div class="swatch-meta"><strong>Mint Glow</strong><code>#B9EFE6</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#48645F"></div><div class="swatch-meta"><strong>Slate Teal</strong><code>#48645F</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#8B5B00"></div><div class="swatch-meta"><strong>Warm Ochre</strong><code>#8B5B00</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#F6F7F4"></div><div class="swatch-meta"><strong>Warm Stone</strong><code>#F6F7F4</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#171D1B"></div><div class="swatch-meta"><strong>Deep Slate</strong><code>#171D1B</code></div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const logoStage = document.getElementById("logoStage");
+  const videoStage = document.getElementById("videoStage");
+
+  document.getElementById("replayLogo").addEventListener("click", () => {
+    logoStage.classList.remove("play");
+    void logoStage.offsetWidth;
+    logoStage.classList.add("play");
+  });
+
+  document.getElementById("toggleTheme").addEventListener("click", () => {
+    logoStage.classList.toggle("dark");
+  });
+
+  document.getElementById("replayVideo").addEventListener("click", () => {
+    videoStage.classList.remove("video-play");
+    void videoStage.offsetWidth;
+    videoStage.classList.add("video-play");
+  });
+
+  document.querySelectorAll("input[data-layer]").forEach((cb) => {
+    cb.addEventListener("change", (e) => {
+      const target = document.getElementById(e.target.dataset.layer);
+      if (target) target.classList.toggle("hidden", !e.target.checked);
+    });
+  });
+</script>
+</body>
+</html>
