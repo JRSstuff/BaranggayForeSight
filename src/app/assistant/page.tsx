@@ -1,0 +1,1140 @@
+"use client";
+
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  ArrowRight,
+  CalendarPlus,
+  CheckCircle2,
+  ClipboardCopy,
+  Cpu,
+  Database,
+  Download,
+  ExternalLink,
+  FileSpreadsheet,
+  FileText,
+  FolderArchive,
+  Search,
+  Send,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
+import { useOffline } from "@/components/OfflineContext";
+import {
+  AiModeBadge,
+  ErrorBanner,
+  LoadingPanel,
+} from "@/components/StatusPrimitives";
+import type {
+  ApiResponse,
+  BriefLanguage,
+  CalendarDeadline,
+  CopilotResponse,
+  DashboardResponse,
+  DraftTemplateType,
+  OfficialDraftResponse,
+  OfficialRole,
+  SemanticSearchResponse,
+} from "@/lib/types";
+
+type AssistantTab = "copilot" | "draft" | "workspace";
+
+const LANG_OPTIONS: { code: BriefLanguage; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "ceb", label: "Bisaya (CDO)" },
+  { code: "tl", label: "Tagalog" },
+];
+
+const DRAFT_TEMPLATES: {
+  id: DraftTemplateType;
+  label: string;
+  office: string;
+  desc: string;
+}[] = [
+  {
+    id: "SUPPLEMENTAL_ORDINANCE",
+    label: "Supplemental Ordinance",
+    office: "Sangguniang Barangay",
+    desc: "Formal realignment ordinance addressing updated budget allocations.",
+  },
+  {
+    id: "ANNEX7_CORRECTION",
+    label: "Annex 7 Correction Memo",
+    office: "Barangay Treasurer",
+    desc: "Explains & reconciles blank Sec. D or stale BFR annex rows.",
+  },
+  {
+    id: "BDRRMF_TRANSMITTAL",
+    label: "BDRRMF Transmittal",
+    office: "BDRRMC / CDRRMD",
+    desc: "Transmits utilization report & Year-5 STF reversion action plan.",
+  },
+  {
+    id: "DEV_FUND_CORRECTION",
+    label: "20% Dev Fund Correction",
+    office: "Barangay Secretary",
+    desc: "Reconciles project naming & PGCA coding discrepancies.",
+  },
+  {
+    id: "COA_PREAUDIT_MEMO",
+    label: "COA Pre-Audit Advisory",
+    office: "Punong Barangay",
+    desc: "Documents parallel pre-signing checks & hash verification status.",
+  },
+];
+
+function getStarterPrompts(role: OfficialRole, lang: BriefLanguage): string[] {
+  if (lang === "ceb") {
+    return [
+      "Unsa ang pinakakritikal nga alerto sa badyet ug voucher karon?",
+      "Check kon naa bay stale o overdraft nga disbursement voucher.",
+      "Pila na lang ang BDRRMF ug unsa ang hapit na ma-revert?",
+      "Verified ba ang SHA-256 ledger chain nato karon?",
+    ];
+  }
+  if (lang === "tl") {
+    return [
+      "Ano ang pinakakritikal na alerto sa budget at voucher ngayon?",
+      "Suriin kung may stale o overdraft na disbursement voucher.",
+      "Kumusta ang BDRRMF utilization at Year-5 reversion risk?",
+      "Buo ba at verified ang SHA-256 ledger chain natin?",
+    ];
+  }
+  const byRole: Record<OfficialRole, string[]> = {
+    "Punong Barangay": [
+      "Summarize our highest-priority risks before the council session.",
+      "Are any pending vouchers stale or causing overdrafts?",
+      "What is our BDRRMF reversion exposure and BFDP compliance status?",
+      "Verify the SHA-256 ledger chain integrity right now.",
+    ],
+    "Barangay Treasurer": [
+      "List every pending voucher that fails budget version or balance checks.",
+      "Which budget lines are closest to their statutory cap or overdraft?",
+      "What is the exact BDRRMF Year-5 expiring balance?",
+      "Verify SHA-256 ledger integrity for audit turnover readiness.",
+    ],
+    "Barangay Secretary": [
+      "What BFDP postings and Annex 7 disclosures need immediate follow-up?",
+      "Summarize recent ordinance amendments and impacted vouchers.",
+      "Check BDRRMF pending deliverables for council minutes.",
+      "Are all ledger records verified and free of tampering?",
+    ],
+    "BAC Chair": [
+      "Which procurement vouchers or canvass lines are affected by budget drift?",
+      "Show me remaining balances on Capital Outlay and laptop lines.",
+      "Check if DV-2026-014 is aligned with the latest ordinance version.",
+      "What procurement-related compliance alerts are active?",
+    ],
+  };
+  return byRole[role];
+}
+
+async function copyRichHtmlToClipboard(html: string, plainText: string): Promise<boolean> {
+  try {
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      const htmlBlob = new Blob([html], { type: "text/html" });
+      const textBlob = new Blob([plainText], { type: "text/plain" });
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": htmlBlob,
+          "text/plain": textBlob,
+        }),
+      ]);
+      return true;
+    }
+  } catch {
+    // Fallback to plain text below
+  }
+  try {
+    await navigator.clipboard.writeText(plainText);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function downloadBlob(content: string, mimeType: string, filename: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function AssistantHubContent() {
+  const searchParams = useSearchParams();
+  const {
+    offlineMode,
+    activeRole,
+    briefLanguage,
+    setBriefLanguage,
+    refreshEpoch,
+    notify,
+  } = useOffline();
+
+  const initialTab = useMemo<AssistantTab>(() => {
+    const t = searchParams.get("tab");
+    if (t === "draft" || t === "workspace" || t === "copilot") return t;
+    return "copilot";
+  }, [searchParams]);
+
+  const initialAlertId = searchParams.get("alert") ?? "";
+
+  const [tab, setTab] = useState<AssistantTab>(initialTab);
+  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+
+  // Tab 1: Copilot state
+  const [question, setQuestion] = useState("");
+  const [copilotLoading, setCopilotLoading] = useState(false);
+  const [copilotError, setCopilotError] = useState<string | null>(null);
+  const [copilotResult, setCopilotResult] = useState<CopilotResponse | null>(null);
+
+  // Tab 1: Semantic Search state
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchResult, setSearchResult] = useState<SemanticSearchResponse | null>(null);
+
+  // Tab 2: Google Docs Drafter state
+  const [templateType, setTemplateType] = useState<DraftTemplateType>(
+    "SUPPLEMENTAL_ORDINANCE"
+  );
+  const [selectedAlertId, setSelectedAlertId] = useState<string>(initialAlertId);
+  const [customNotes, setCustomNotes] = useState("");
+  const [draftLoading, setDraftLoading] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
+  const [draftResult, setDraftResult] = useState<OfficialDraftResponse | null>(null);
+
+  // Tab 3: Calendar Deadlines state
+  const [deadlines, setDeadlines] = useState<CalendarDeadline[]>([]);
+  const [deadlinesLoading, setDeadlinesLoading] = useState(false);
+  const [copyingTsv, setCopyingTsv] = useState(false);
+
+  useEffect(() => {
+    const t = searchParams.get("tab");
+    if (t === "draft" || t === "workspace" || t === "copilot") {
+      setTab(t);
+    }
+    const a = searchParams.get("alert");
+    if (a) {
+      setSelectedAlertId(a);
+    }
+  }, [searchParams]);
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      const res = await fetch("/api/dashboard", { cache: "no-store" });
+      const json = (await res.json()) as ApiResponse<DashboardResponse>;
+      if (res.ok && json.success && json.data) {
+        setDashboard(json.data);
+      }
+    } catch {
+      // Non-fatal metadata load
+    }
+  }, []);
+
+  const loadCalendar = useCallback(async () => {
+    setDeadlinesLoading(true);
+    try {
+      const res = await fetch("/api/export/calendar?format=json", {
+        cache: "no-store",
+      });
+      const json = (await res.json()) as ApiResponse<CalendarDeadline[]>;
+      if (res.ok && json.success && json.data) {
+        setDeadlines(json.data);
+      }
+    } catch {
+      // Handled silently until user retries
+    } finally {
+      setDeadlinesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDashboard();
+    void loadCalendar();
+  }, [loadDashboard, loadCalendar, refreshEpoch]);
+
+  const starterPrompts = useMemo(
+    () => getStarterPrompts(activeRole, briefLanguage),
+    [activeRole, briefLanguage]
+  );
+
+  const handleAskCopilot = async (promptText?: string) => {
+    const finalMsg = (promptText ?? question).trim();
+    if (!finalMsg) {
+      notify("Enter a question or pick one of the starter prompts.", "warning");
+      return;
+    }
+    if (promptText) setQuestion(promptText);
+    setCopilotLoading(true);
+    setCopilotError(null);
+    try {
+      const res = await fetch("/api/copilot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: finalMsg,
+          role: activeRole,
+          language: briefLanguage,
+          offlineMode,
+        }),
+      });
+      const json = (await res.json()) as ApiResponse<CopilotResponse>;
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json.error ?? "Copilot query failed.");
+      }
+      setCopilotResult(json.data);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not reach copilot.";
+      setCopilotError(msg);
+      notify(msg, "error");
+    } finally {
+      setCopilotLoading(false);
+    }
+  };
+
+  const handleSemanticSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (!q) return;
+    setSearchLoading(true);
+    try {
+      const res = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q, offlineMode }),
+      });
+      const json = (await res.json()) as ApiResponse<SemanticSearchResponse>;
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json.error ?? "Semantic search failed.");
+      }
+      setSearchResult(json.data);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Search failed.", "error");
+    } finally {
+      setSearchLoading(false);
+    }
+  };
+
+  const handleGenerateDraft = async () => {
+    setDraftLoading(true);
+    setDraftError(null);
+    try {
+      const res = await fetch("/api/copilot/draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          templateType,
+          alertId: selectedAlertId || undefined,
+          customNotes: customNotes.trim() || undefined,
+          role: activeRole,
+          language: briefLanguage,
+          offlineMode,
+        }),
+      });
+      const json = (await res.json()) as ApiResponse<OfficialDraftResponse>;
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json.error ?? "Failed to draft document.");
+      }
+      setDraftResult(json.data);
+      notify(`Drafted ${json.data.docCode} grounded in live ledger records.`, "success");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Draft generation failed.";
+      setDraftError(msg);
+      notify(msg, "error");
+    } finally {
+      setDraftLoading(false);
+    }
+  };
+
+  const handleCopyDraftForDocs = async () => {
+    if (!draftResult) return;
+    const ok = await copyRichHtmlToClipboard(
+      draftResult.htmlBody,
+      draftResult.markdownBody
+    );
+    notify(
+      ok
+        ? "Formatted draft copied — paste directly into Google Docs (Ctrl+V)."
+        : "Clipboard access denied. Use Download .doc instead.",
+      ok ? "success" : "warning"
+    );
+  };
+
+  const handleDownloadDoc = () => {
+    if (!draftResult) return;
+    const wrappedHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${draftResult.title}</title></head><body style="font-family:Arial,sans-serif;color:#0F172A;line-height:1.5;max-width:720px;margin:0 auto;padding:24px;">${draftResult.htmlBody}</body></html>`;
+    downloadBlob(
+      wrappedHtml,
+      "application/msword;charset=utf-8",
+      `${draftResult.docCode.replace(/[^a-zA-Z0-9_-]/g, "_")}.doc`
+    );
+    notify("Downloaded Word / Google Docs compatible .doc file.", "success");
+  };
+
+  const handleCopySheetsTsv = async () => {
+    setCopyingTsv(true);
+    try {
+      const res = await fetch("/api/export/sheets?type=budget");
+      if (!res.ok) throw new Error("Could not fetch sheet data.");
+      const csvText = await res.text();
+      // Convert CSV rows (respecting quotes) to TSV for instant Ctrl+V into Google Sheets
+      const cleanCsv = csvText.replace(/^\uFEFF/, "");
+      const tsvLines = cleanCsv
+        .split(/\r?\n/)
+        .filter((l) => l.length > 0)
+        .map((line) => {
+          const cells: string[] = [];
+          let current = "";
+          let inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              if (inQuotes && line[i + 1] === '"') {
+                current += '"';
+                i++;
+              } else {
+                inQuotes = !inQuotes;
+              }
+            } else if (ch === "," && !inQuotes) {
+              cells.push(current);
+              current = "";
+            } else {
+              current += ch;
+            }
+          }
+          cells.push(current);
+          return cells.join("\t");
+        })
+        .join("\n");
+
+      await navigator.clipboard.writeText(tsvLines);
+      notify("Copied formula-ready TSV — open sheets.new and press Ctrl+V!", "success");
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to copy TSV.", "error");
+    } finally {
+      setCopyingTsv(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
+              AI Copilot &amp; Google Workspace Hub
+            </h1>
+            <AiModeBadge
+              mode={offlineMode ? "OFFLINE_DETERMINISTIC" : "GEMINI_FLASH"}
+              modelLabel={offlineMode ? "Offline Tool Engine" : "Gemini 3.5 Flash-Lite"}
+            />
+          </div>
+          <p className="mt-1 text-sm text-[#475569]">
+            Live SQLite Function Calling, <span className="font-mono text-xs">gemini-embedding-001</span> semantic search, and 1-click Google Docs, Sheets, Calendar &amp; Drive workflows tailored for <strong>{activeRole}</strong>.
+          </p>
+        </div>
+
+        {/* Language Toggle */}
+        <div
+          className="inline-flex shrink-0 items-center self-start rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-xs"
+          role="group"
+          aria-label="Response language"
+        >
+          {LANG_OPTIONS.map((opt) => (
+            <button
+              key={opt.code}
+              type="button"
+              onClick={() => setBriefLanguage(opt.code)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                briefLanguage === opt.code
+                  ? "bg-[#0F2942] text-white"
+                  : "text-[#475569] hover:text-[#0F172A]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0]">
+        <button
+          type="button"
+          onClick={() => setTab("copilot")}
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-colors ${
+            tab === "copilot"
+              ? "border-[#0F2942] text-[#0F2942]"
+              : "border-transparent text-[#64748B] hover:text-[#0F172A]"
+          }`}
+        >
+          <Sparkles className="h-4 w-4" />
+          Ask the Ledger (AI Copilot)
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("draft")}
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-colors ${
+            tab === "draft"
+              ? "border-[#0F2942] text-[#0F2942]"
+              : "border-transparent text-[#64748B] hover:text-[#0F172A]"
+          }`}
+        >
+          <FileText className="h-4 w-4" />
+          Google Docs Drafter
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("workspace")}
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-colors ${
+            tab === "workspace"
+              ? "border-[#0F2942] text-[#0F2942]"
+              : "border-transparent text-[#64748B] hover:text-[#0F172A]"
+          }`}
+        >
+          <FileSpreadsheet className="h-4 w-4" />
+          Google Workspace Sync
+        </button>
+      </div>
+
+      {/* TAB 1: Ask the Ledger (AI Copilot) + Semantic Search */}
+      {tab === "copilot" && (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          {/* Left: Function-Calling Copilot */}
+          <section className="space-y-4 xl:col-span-7">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-base font-bold text-[#0F172A]">
+                    Ask the Ledger — Grounded AI Copilot
+                  </h2>
+                  <p className="text-xs text-[#64748B]">
+                    Queries live SQLite records via Gemini Function Calling. Advisory only — zero hallucinated balances.
+                  </p>
+                </div>
+                <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#0F2942]">
+                  {activeRole}
+                </span>
+              </div>
+
+              {/* Starter chips */}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {starterPrompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    disabled={copilotLoading}
+                    onClick={() => void handleAskCopilot(prompt)}
+                    className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-left text-[11px] font-medium text-[#0F2942] transition-colors hover:border-[#0F2942] hover:bg-[#EFF6FF] disabled:opacity-60"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+
+              {/* Input form */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleAskCopilot();
+                }}
+                className="mt-4 flex flex-col gap-2.5 sm:flex-row"
+              >
+                <input
+                  type="text"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  placeholder={`Ask as ${activeRole} in ${
+                    briefLanguage === "ceb"
+                      ? "Bisaya (CDO)"
+                      : briefLanguage === "tl"
+                      ? "Tagalog"
+                      : "English"
+                  }…`}
+                  className="flex-1 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#0F172A] focus:border-[#0F2942] focus:bg-white focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={copilotLoading}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F2942] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1B3B5C] disabled:opacity-60"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  {copilotLoading ? "Querying Tools…" : "Ask Ledger"}
+                </button>
+              </form>
+            </div>
+
+            {copilotError && <ErrorBanner message={copilotError} />}
+
+            {copilotResult && (
+              <article className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                  <div className="flex items-center gap-2">
+                    <AiModeBadge
+                      mode={copilotResult.aiMode}
+                      modelLabel={copilotResult.modelUsed}
+                    />
+                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#475569]">
+                      {copilotResult.language}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-medium text-[#0F766E]">
+                    Advisory Only · Grounded in SQLite
+                  </span>
+                </div>
+
+                {/* Gemini Tool Calls Executed pills */}
+                {copilotResult.toolsUsed.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-wide text-[#64748B] uppercase">
+                      <Wrench className="h-3 w-3 text-[#0F766E]" />
+                      Gemini Tool Calls Executed ({copilotResult.toolsUsed.length})
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {copilotResult.toolsUsed.map((tool, idx) => (
+                        <span
+                          key={`${tool.name}-${idx}`}
+                          title={tool.summary}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0F766E]"
+                        >
+                          <Database className="h-3 w-3" />
+                          {tool.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Answer body (safe inline markdown rendering) */}
+                <div className="space-y-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-[13px] leading-relaxed text-[#0F172A]">
+                  {copilotResult.answer.split(/\r?\n/).map((line, lineIdx) => {
+                    const trimmed = line.trim();
+                    if (!trimmed) {
+                      return <div key={lineIdx} className="h-1.5" />;
+                    }
+                    const isBullet = /^[-*•]\s+/.test(trimmed);
+                    const content = isBullet
+                      ? trimmed.replace(/^[-*•]\s+/, "")
+                      : trimmed;
+                    const parts = content.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g);
+                    const rendered = parts.map((part, pIdx) => {
+                      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+                        return (
+                          <strong key={pIdx} className="font-semibold text-[#0F2942]">
+                            {part.slice(2, -2)}
+                          </strong>
+                        );
+                      }
+                      if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+                        return (
+                          <em key={pIdx} className="font-medium not-italic text-[#0F2942]">
+                            {part.slice(1, -1)}
+                          </em>
+                        );
+                      }
+                      return <React.Fragment key={pIdx}>{part}</React.Fragment>;
+                    });
+                    if (isBullet) {
+                      const indented = /^\s{2,}[-*•]\s+/.test(line);
+                      return (
+                        <div
+                          key={lineIdx}
+                          className={`flex items-start gap-2 ${indented ? "pl-4" : ""}`}
+                        >
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F766E]" />
+                          <p className="min-w-0 flex-1">{rendered}</p>
+                        </div>
+                      );
+                    }
+                    return <p key={lineIdx}>{rendered}</p>;
+                  })}
+                </div>
+
+                {/* Citations */}
+                {copilotResult.citations.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold tracking-wide text-[#64748B] uppercase">
+                      Citations:
+                    </span>
+                    {copilotResult.citations.map((cite, idx) => (
+                      <span
+                        key={idx}
+                        className="font-mono rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[10px] font-medium text-[#0F2942]"
+                      >
+                        {cite}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Suggested Follow-Ups */}
+                {copilotResult.suggestedFollowUps.length > 0 && (
+                  <div className="border-t border-[#E2E8F0] pt-3">
+                    <p className="mb-2 text-[10px] font-bold tracking-wide text-[#64748B] uppercase">
+                      Suggested Follow-Ups
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {copilotResult.suggestedFollowUps.map((f, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => void handleAskCopilot(f)}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-3 py-1 text-[11px] font-medium text-[#0F2942] hover:border-[#0F2942] hover:bg-slate-50"
+                        >
+                          <span>{f}</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </article>
+            )}
+          </section>
+
+          {/* Right: Semantic Ledger Search */}
+          <section className="space-y-4 xl:col-span-5">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+              <div className="flex items-center gap-2">
+                <Search className="h-4 w-4 text-[#0F766E]" />
+                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                  Semantic Ledger Search
+                </h2>
+              </div>
+              <p className="mt-1 text-xs text-[#64748B]">
+                Vector similarity powered by <span className="font-mono">gemini-embedding-001</span> (3072-dim) with instant offline lexical fallback.
+              </p>
+
+              <form onSubmit={handleSemanticSearch} className="mt-4 flex gap-2">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="e.g. expiring calamity fund, laptop voucher, blank annex…"
+                  className="flex-1 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:bg-white focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={searchLoading}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0D655E] disabled:opacity-60"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  {searchLoading ? "…" : "Search"}
+                </button>
+              </form>
+
+              {searchResult && (
+                <div className="mt-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0F2942]">
+                      <Cpu className="h-3 w-3" />
+                      {searchResult.mode === "GEMINI_EMBEDDING"
+                        ? "gemini-embedding-001"
+                        : "Offline Lexical"}
+                    </span>
+                    <span className="font-mono tabular-nums">
+                      {searchResult.hits.length} hits · {searchResult.latencyMs}ms
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    {searchResult.hits.map((hit) => (
+                      <Link
+                        key={`${hit.kind}-${hit.id}`}
+                        href={hit.href}
+                        className="block rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 transition-colors hover:border-[#0F2942] hover:bg-white"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#0F2942]">
+                            {hit.kind}
+                          </span>
+                          <span className="font-mono tabular-nums rounded-full border border-emerald-200 bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                            {Math.round(hit.score * 100)}% match
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs font-bold text-[#0F172A]">
+                          {hit.title}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#475569]">
+                          {hit.subtitle}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 2: Google Docs Drafter */}
+      {tab === "draft" && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Controls */}
+          <section className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs lg:col-span-5">
+            <div>
+              <h2 className="font-display text-base font-bold text-[#0F172A]">
+                Official Document Drafter
+              </h2>
+              <p className="mt-0.5 text-xs text-[#64748B]">
+                Generates formal Philippine Barangay memos grounded in verified ledger numbers for 1-click Google Docs editing.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-[11px] font-bold tracking-wide text-[#0F172A] uppercase">
+                1. Choose Template
+              </p>
+              {DRAFT_TEMPLATES.map((tpl) => {
+                const active = templateType === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => setTemplateType(tpl.id)}
+                    className={`w-full rounded-xl border p-3 text-left transition-colors ${
+                      active
+                        ? "border-[#0F2942] bg-[#EFF6FF]/60"
+                        : "border-[#E2E8F0] bg-white hover:bg-slate-50"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#0F172A]">
+                        {tpl.label}
+                      </span>
+                      <span className="text-[10px] font-medium text-[#64748B]">
+                        {tpl.office}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-[#475569]">{tpl.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div>
+              <label
+                htmlFor="draft-alert-select"
+                className="text-[11px] font-bold tracking-wide text-[#0F172A] uppercase"
+              >
+                2. Link Radar Alert Context (Optional)
+              </label>
+              <select
+                id="draft-alert-select"
+                value={selectedAlertId}
+                onChange={(e) => setSelectedAlertId(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+              >
+                <option value="">General Barangay Snapshot</option>
+                {(dashboard?.alerts ?? []).map((a) => (
+                  <option key={a.id} value={a.id}>
+                    [{a.severity}] {a.code} — {a.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="draft-custom-notes"
+                className="text-[11px] font-bold tracking-wide text-[#0F172A] uppercase"
+              >
+                3. Additional Notes (Optional)
+              </label>
+              <textarea
+                id="draft-custom-notes"
+                rows={3}
+                value={customNotes}
+                onChange={(e) => setCustomNotes(e.target.value)}
+                placeholder="e.g. Request action before Friday regular council session…"
+                className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A] focus:border-[#0F2942] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="button"
+              disabled={draftLoading}
+              onClick={() => void handleGenerateDraft()}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F2942] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1B3B5C] disabled:opacity-60"
+            >
+              <Sparkles className="h-4 w-4" />
+              {draftLoading ? "Drafting Official Document…" : "Generate Official Draft"}
+            </button>
+
+            {draftError && <ErrorBanner message={draftError} />}
+          </section>
+
+          {/* Preview Sheet */}
+          <section className="space-y-4 lg:col-span-7">
+            {draftResult ? (
+              <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-[#0F2942]">
+                      {draftResult.docCode}
+                    </span>
+                    <AiModeBadge
+                      mode={draftResult.aiMode}
+                      modelLabel={draftResult.modelUsed}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyDraftForDocs()}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0D655E]"
+                    >
+                      <ClipboardCopy className="h-3.5 w-3.5" />
+                      Copy for Google Docs
+                    </button>
+                    <a
+                      href="https://docs.new"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2942] hover:bg-slate-50"
+                    >
+                      Open docs.new
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleDownloadDoc}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A]"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download .doc
+                    </button>
+                  </div>
+                </div>
+
+                {/* Safe HTML Preview rendered as clean formatted paper */}
+                <div className="p-6 sm:p-8">
+                  <div
+                    className="prose prose-sm max-w-none text-[#0F172A]"
+                    dangerouslySetInnerHTML={{ __html: draftResult.htmlBody }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-full min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD5E1] bg-white p-8 text-center">
+                <FileText className="h-10 w-10 text-slate-300" />
+                <p className="mt-3 text-sm font-bold text-[#0F172A]">
+                  Ready to Draft Formal Barangay Documents
+                </p>
+                <p className="mt-1 max-w-md text-xs text-[#64748B]">
+                  Pick a template and click <strong>Generate Official Draft</strong> to produce a Google-Docs-ready HTML memo grounded in your live SHA-256 verified ledger.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {/* TAB 3: Google Workspace Sync */}
+      {tab === "workspace" && (
+        <div className="space-y-6">
+          {/* Google Sheets & Google Drive row */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Google Sheets Card */}
+            <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#0F766E]">
+                    <FileSpreadsheet className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-display text-base font-bold text-[#0F172A]">
+                      Google Sheets Export (with Live Formulas)
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#64748B]">
+                      UTF-8 BOM CSV exports with native <span className="font-mono">=C2-D2</span> &amp; <span className="font-mono">=SUM()</span> formulas ready for Treasurer reconciliation.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <a
+                  href="/api/export/sheets?type=budget"
+                  download
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs font-semibold text-[#0F2942] hover:border-[#0F2942] hover:bg-white"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Budget CSV
+                </a>
+                <a
+                  href="/api/export/sheets?type=vouchers"
+                  download
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs font-semibold text-[#0F2942] hover:border-[#0F2942] hover:bg-white"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Vouchers CSV
+                </a>
+                <a
+                  href="/api/export/sheets?type=reconciliation"
+                  download
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs font-semibold text-[#0F2942] hover:border-[#0F2942] hover:bg-white"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Reconciliation CSV
+                </a>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={copyingTsv}
+                  onClick={() => void handleCopySheetsTsv()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D655E] disabled:opacity-60"
+                >
+                  <ClipboardCopy className="h-3.5 w-3.5" />
+                  {copyingTsv ? "Copying…" : "Copy TSV for Sheets"}
+                </button>
+                <a
+                  href="https://sheets.new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F2942] hover:bg-slate-50"
+                >
+                  Open sheets.new
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </section>
+
+            {/* Google Drive Archive Card */}
+            <section className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#1D4ED8]">
+                  <FolderArchive className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-base font-bold text-[#0F172A]">
+                    Google Drive Verified Archive
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#64748B]">
+                    Download a SHA-256 verified manifest JSON of all ordinances, annex reports, and turnover hashes for your shared barangay Google Drive backup folder.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#475569]">
+                <div className="flex items-center gap-2 font-semibold text-[#0F766E]">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>
+                    {dashboard
+                      ? `${dashboard.kpis.verifiedDocs}/${dashboard.kpis.totalDocs} ledger records ready for archival`
+                      : "Verified archive manifest ready"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <a
+                  href="/api/export/drive-manifest"
+                  download
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F2942] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1B3B5C]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download Verified Archive Manifest (.json)
+                </a>
+              </div>
+            </section>
+          </div>
+
+          {/* Google Calendar Statutory Deadlines */}
+          <section className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <CalendarPlus className="h-5 w-5 text-[#0F2942]" />
+                <div>
+                  <h2 className="font-display text-base font-bold text-[#0F172A]">
+                    Google Calendar — Statutory Compliance Deadlines
+                  </h2>
+                  <p className="text-xs text-[#64748B]">
+                    Add individual reminders straight to Google Calendar or import all CY 2026 milestones via RFC 5545 <span className="font-mono">.ics</span>.
+                  </p>
+                </div>
+              </div>
+              <a
+                href="/api/export/calendar?format=ics"
+                download
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B3B5C]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download All (.ics)
+              </a>
+            </div>
+
+            {deadlinesLoading && deadlines.length === 0 ? (
+              <div className="p-5">
+                <LoadingPanel label="Loading statutory calendar deadlines…" />
+              </div>
+            ) : (
+              <div className="divide-y divide-[#E2E8F0]">
+                {deadlines.map((dl) => (
+                  <div
+                    key={dl.id}
+                    className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:px-5"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            dl.priority === "URGENT"
+                              ? "border-red-200 bg-[#FEF2F2] text-[#B91C1C]"
+                              : dl.priority === "SOON"
+                              ? "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
+                              : "border-slate-200 bg-slate-100 text-[#475569]"
+                          }`}
+                        >
+                          {dl.priority}
+                        </span>
+                        <span className="font-mono text-[11px] font-semibold text-[#0F2942]">
+                          Due {dl.dueDate}
+                        </span>
+                        <span className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[10px] font-medium text-[#475569]">
+                          {dl.statutoryRef}
+                        </span>
+                      </div>
+                      <p className="text-sm font-bold text-[#0F172A]">{dl.title}</p>
+                      <p className="text-xs text-[#475569]">
+                        <span className="font-semibold text-[#0F2942]">{dl.office}:</span>{" "}
+                        {dl.details}
+                      </p>
+                    </div>
+                    <a
+                      href={dl.googleCalendarUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#0F2942] transition-colors hover:border-[#0F2942] hover:bg-[#0F2942] hover:text-white"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5" />
+                      Add to Google Calendar
+                    </a>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function AssistantPage() {
+  return (
+    <Suspense fallback={<LoadingPanel label="Loading AI Copilot & Google Workspace Hub…" />}>
+      <AssistantHubContent />
+    </Suspense>
+  );
+}
