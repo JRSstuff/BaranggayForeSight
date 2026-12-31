@@ -140,7 +140,7 @@ export default function IntakePage() {
       applyExtraction(json.data);
       notify(
         json.data.wasRedacted
-          ? "Extraction complete — Citizen PII redacted under RA 10173."
+          ? "Extraction complete, Citizen PII redacted under RA 10173."
           : "Document extracted and structured cleanly.",
         json.data.wasRedacted ? "warning" : "success"
       );
@@ -501,10 +501,10 @@ export default function IntakePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 divide-y divide-[var(--md-sys-color-outline-variant)]/50 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <div className="grid grid-cols-1 divide-y divide-[var(--md-sys-color-outline-variant)]/50 md:grid-cols-2 md:divide-x md:divide-y-0">
               <div className="p-5">
                 <p className="mb-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                  Raw Preview (Unredacted — Local Only)
+                  Raw preview (local only)
                 </p>
                 <div className="max-h-72 overflow-y-auto rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-error-container)]/30 p-3.5">
                   <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[var(--md-sys-color-on-surface)]">
@@ -515,7 +515,7 @@ export default function IntakePage() {
 
               <div className="p-5">
                 <p className="mb-2 text-xs font-medium text-[var(--md-sys-color-primary)]">
-                  Redacted Preview (Safe for Ledger Hashing)
+                  Redacted preview (safe for ledger hashing)
                 </p>
                 <div className="max-h-72 overflow-y-auto rounded-xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)]/35 p-3.5">
                   <HighlightedRedactedText text={result.redactedTextPreview} />

@@ -18,9 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BarangayForesight v0.4.0-beta — Material 3 Civic Radar",
+  title: "BarangayForesight v0.5.0-beta, Civic Radar for Philippine Barangays",
   description:
-    "Parallel, advisory-only financial early-warning radar, budget cross-checker, RA 10173 privacy guard, Gemini AI copilot, and SHA-256 tamper-evident ledger for Philippine barangays.",
+    "Advisory financial radar, budget cross-checker, RA 10173 privacy guard, Gemini AI copilot, and SHA-256 ledger for Philippine barangays.",
 };
 
 export default function RootLayout({

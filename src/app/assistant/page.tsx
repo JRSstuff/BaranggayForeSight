@@ -8,21 +8,25 @@ import {
   CalendarPlus,
   CheckCircle2,
   ClipboardCopy,
-  Cloud,
   Cpu,
-  Database,
   Download,
   ExternalLink,
-  FileSpreadsheet,
   FileText,
-  FolderArchive,
   RefreshCw,
   Search,
-  Send,
-  Sparkles,
-  Trash2,
-  Wrench,
 } from "lucide-react";
+import {
+  KubaiCloud,
+  KubaiCopy,
+  KubaiDatabase,
+  KubaiDownload,
+  KubaiFolder,
+  KubaiSend,
+  KubaiSparkles,
+  KubaiTable,
+  KubaiTrash,
+  KubaiWrench,
+} from "@/components/CivicIcons";
 import { useOffline } from "@/components/OfflineContext";
 import {
   AiModeBadge,
@@ -283,7 +287,7 @@ function AssistantHubContent() {
         throw new Error(json.error ?? "Failed to clear cache.");
       }
       notify(
-        `Cleared ${json.data.cleared} cached AI response(s) — next query will run fresh (Cache MISS).`,
+        `Cleared ${json.data.cleared} cached AI response(s), next query will run fresh (Cache MISS).`,
         "info"
       );
       void loadFirebaseStatus();
@@ -440,7 +444,7 @@ function AssistantHubContent() {
     );
     notify(
       ok
-        ? "Formatted draft copied — paste directly into Google Docs (Ctrl+V)."
+        ? "Formatted draft copied, paste directly into Google Docs (Ctrl+V)."
         : "Clipboard access denied. Use Download .doc instead.",
       ok ? "success" : "warning"
     );
@@ -494,7 +498,7 @@ function AssistantHubContent() {
         .join("\n");
 
       await navigator.clipboard.writeText(tsvLines);
-      notify("Copied formula-ready TSV — open sheets.new and press Ctrl+V!", "success");
+      notify("Copied formula-ready TSV, open sheets.new and press Ctrl+V!", "success");
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to copy TSV.", "error");
     } finally {
@@ -555,8 +559,8 @@ function AssistantHubContent() {
               : "border-transparent text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
           }`}
         >
-          <Sparkles className="h-4 w-4" />
-          Ask the Ledger (AI Copilot)
+          <KubaiSparkles size={16} />
+          Ask the ledger
         </button>
         <button
           type="button"
@@ -568,7 +572,7 @@ function AssistantHubContent() {
           }`}
         >
           <FileText className="h-4 w-4" />
-          Google Docs Drafter
+          Google Docs drafter
         </button>
         <button
           type="button"
@@ -579,8 +583,8 @@ function AssistantHubContent() {
               : "border-transparent text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
           }`}
         >
-          <FileSpreadsheet className="h-4 w-4" />
-          Google Workspace Sync
+          <KubaiTable size={16} />
+          Workspace and Firebase
         </button>
       </div>
 
@@ -593,10 +597,10 @@ function AssistantHubContent() {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                    Ask the Ledger — Grounded AI Copilot
+                    Ask the Ledger, Grounded AI Copilot
                   </h2>
                   <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                    Queries live SQLite records via Gemini Function Calling. Advisory only — zero hallucinated balances.
+                    Queries live SQLite records via Gemini Function Calling. Advisory only, zero hallucinated balances.
                   </p>
                 </div>
                 <span className="rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-2.5 py-1 text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
@@ -645,8 +649,8 @@ function AssistantHubContent() {
                   disabled={copilotLoading}
                   className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
                 >
-                  <Send className="h-3.5 w-3.5" />
-                  {copilotLoading ? "Querying Tools…" : "Ask Ledger"}
+                  <KubaiSend size={15} />
+                  {copilotLoading ? "Querying" : "Ask ledger"}
                 </button>
               </form>
             </div>
@@ -678,8 +682,8 @@ function AssistantHubContent() {
                 {copilotResult.toolsUsed.length > 0 && (
                   <div className="space-y-1.5">
                     <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                      <Wrench className="h-3 w-3 text-[var(--md-sys-color-primary)]" />
-                      Gemini Tool Calls Executed ({copilotResult.toolsUsed.length})
+                      <KubaiWrench size={13} className="text-[var(--md-sys-color-primary)]" />
+                      Gemini tool calls run ({copilotResult.toolsUsed.length})
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {copilotResult.toolsUsed.map((tool, idx) => (
@@ -688,7 +692,7 @@ function AssistantHubContent() {
                           title={tool.summary}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--md-sys-color-primary)]"
                         >
-                          <Database className="h-3 w-3" />
+                          <KubaiDatabase size={13} />
                           {tool.name}
                         </span>
                       ))}
@@ -930,7 +934,7 @@ function AssistantHubContent() {
                 <option value="">General Barangay Snapshot</option>
                 {(dashboard?.alerts ?? []).map((a) => (
                   <option key={a.id} value={a.id}>
-                    [{a.severity}] {a.code} — {a.title}
+                    [{a.severity}] {a.code}, {a.title}
                   </option>
                 ))}
               </select>
@@ -959,8 +963,8 @@ function AssistantHubContent() {
               onClick={() => void handleGenerateDraft()}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
             >
-              <Sparkles className="h-4 w-4" />
-              {draftLoading ? "Drafting Official Document…" : "Generate Official Draft"}
+              <KubaiSparkles size={16} />
+              {draftLoading ? "Drafting document" : "Generate draft"}
             </button>
 
             {draftError && <ErrorBanner message={draftError} />}
@@ -990,7 +994,7 @@ function AssistantHubContent() {
                       onClick={() => void handleCopyDraftForDocs()}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--md-sys-color-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
                     >
-                      <ClipboardCopy className="h-3.5 w-3.5" />
+                      <KubaiCopy size={14} />
                       Copy for Google Docs
                     </button>
                     <a
@@ -1007,7 +1011,7 @@ function AssistantHubContent() {
                       onClick={handleDownloadDoc}
                       className="inline-flex items-center gap-1 rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1.5 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <KubaiDownload size={14} />
                       Download .doc
                     </button>
                   </div>
@@ -1041,55 +1045,55 @@ function AssistantHubContent() {
         <div className="space-y-6">
           {/* Firebase Cloud Sync, Hash-Keyed AI Cache & Evidence Vault */}
           <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-            <div className="flex flex-col justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)]/60 pb-4 sm:flex-row sm:items-center">
+            <div className="border-b border-[var(--md-sys-color-outline-variant)]/60 pb-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)] ring-1 ring-amber-200">
-                  <Cloud className="h-5 w-5" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]">
+                  <KubaiCloud size={20} />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                      Firebase Cloud Mirror, Hash-Keyed AI Cache &amp; Scan Vault
+                      Firebase mirror, AI cache, and scan vault
                     </h2>
                     {fbStatus?.projectId && (
-                      <span className="font-mono rounded-full border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[10px] font-semibold text-[var(--md-sys-color-tertiary)]">
+                      <span className="font-mono rounded-full border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[11px] font-medium text-[var(--md-sys-color-on-tertiary-container)]">
                         {fbStatus.projectId}
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                    AI responses are cached under the active SHA-256 ledger hash (0 Gemini tokens on repeat reads) and auto-invalidate whenever a budget line changes.
+                  <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+                    The app stores AI responses under the active SHA-256 ledger hash. Repeat reads return in milliseconds with zero Gemini tokens used. Any budget amendment invalidates stale entries.
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={fbLoading}
                   onClick={() => void loadFirebaseStatus()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-low)] disabled:opacity-60"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${fbLoading ? "animate-spin" : ""}`} />
-                  Probe Status
+                  Probe status
                 </button>
                 <button
                   type="button"
                   disabled={clearingCache}
                   onClick={() => void handleClearAiCache()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)] disabled:opacity-60"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)] hover:text-[var(--md-sys-color-on-surface)] disabled:opacity-60"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Clear AI Cache
+                  <KubaiTrash size={15} />
+                  Clear AI cache
                 </button>
                 <button
                   type="button"
                   disabled={fbSyncing}
                   onClick={() => void handleSyncFirestore()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium whitespace-nowrap text-white hover:opacity-90 disabled:opacity-60"
                 >
-                  <Cloud className="h-3.5 w-3.5" />
-                  {fbSyncing ? "Syncing…" : "Sync Ledger to Firestore"}
+                  <KubaiCloud size={15} />
+                  {fbSyncing ? "Syncing" : "Sync ledger to Firestore"}
                 </button>
               </div>
             </div>
@@ -1223,13 +1227,7 @@ function AssistantHubContent() {
                     Enable Live Cloud Firestore &amp; Storage (30-second Console Setup)
                   </summary>
                   <p className="mt-1.5 leading-relaxed">
-                    In Firebase Console for <strong>{fbStatus.projectId}</strong>: (1) click{" "}
-                    <strong>Firestore Database → Create database</strong> and paste{" "}
-                    <code className="font-mono">firebase/firestore.rules</code>; (2) click{" "}
-                    <strong>Storage → Get started</strong> and paste{" "}
-                    <code className="font-mono">firebase/storage.rules</code>. Until then,
-                    everything keeps running seamlessly via your local SQLite AI cache and local
-                    Evidence Vault.
+                    In Firebase Console for <strong>{fbStatus.projectId}</strong>, open Firestore Database, select Create database, and paste <code className="font-mono">firebase/firestore.rules</code>. Then open Storage, select Get started, and paste <code className="font-mono">firebase/storage.rules</code>. Until then, the app runs on the local SQLite AI cache and local scan vault.
                   </p>
                 </details>
               )}
@@ -1242,7 +1240,7 @@ function AssistantHubContent() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
-                    <FileSpreadsheet className="h-5 w-5" />
+                    <KubaiTable size={20} />
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
@@ -1308,7 +1306,7 @@ function AssistantHubContent() {
             <section className="flex flex-col justify-between rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-info-container)] text-[var(--md-sys-color-info)]">
-                  <FolderArchive className="h-5 w-5" />
+                  <KubaiFolder size={20} />
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
@@ -1351,7 +1349,7 @@ function AssistantHubContent() {
                 <CalendarPlus className="h-5 w-5 text-[var(--md-sys-color-primary)]" />
                 <div>
                   <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                    Google Calendar — Statutory Compliance Deadlines
+                    Google Calendar, Statutory Compliance Deadlines
                   </h2>
                   <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                     Add individual reminders straight to Google Calendar or import all CY 2026 milestones via RFC 5545 <span className="font-mono">.ics</span>.

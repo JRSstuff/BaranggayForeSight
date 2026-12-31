@@ -321,7 +321,7 @@ export default function VouchersPage() {
               <div className="flex items-center gap-2 text-sm font-bold text-[var(--md-sys-color-error)]">
                 <AlertTriangle className="h-4 w-4" />
                 <span>
-                  Supplemental Amendment Logged ({impactBanner.docCode}) — {impactBanner.lineCode} Updated
+                  Supplemental Amendment Logged ({impactBanner.docCode}), {impactBanner.lineCode} Updated
                 </span>
               </div>
               <p className="text-xs text-[var(--md-sys-color-on-error-container)]">
@@ -406,7 +406,7 @@ export default function VouchersPage() {
               Pending Vouchers Cross-Check
             </h2>
             <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              Click any row to inspect exact staleness or overdraft reasoning. Advisory only — never blocks signing.
+              Click any row to inspect exact staleness or overdraft reasoning. Advisory only, never blocks signing.
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs">
@@ -466,11 +466,11 @@ export default function VouchersPage() {
                         <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">{voucher.payeeLabel}</p>
                       </td>
                       <td className="max-w-[175px] px-3 py-2.5">
-                        <span className="font-mono rounded border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--md-sys-color-primary)]">
+                        <span className="font-mono inline-block rounded border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-[var(--md-sys-color-primary)]">
                           {voucher.budgetLineCode ?? voucher.budgetLineId}
                         </span>
                         <p className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-[var(--md-sys-color-on-surface-variant)]">
-                          {voucher.budgetLineName ?? "—"}
+                          {voucher.budgetLineName ?? "-"}
                         </p>
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[11px] font-semibold whitespace-nowrap text-[var(--md-sys-color-on-surface)]">
@@ -487,7 +487,7 @@ export default function VouchersPage() {
                           >
                             v{voucher.citedBudgetVersion}
                           </span>
-                          <span className="text-slate-400">→</span>
+                          <span className="text-slate-400">to</span>
                           <span className="rounded border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-1.5 py-0.5 font-semibold text-[var(--md-sys-color-primary)]">
                             v{voucher.currentBudgetVersion ?? voucher.citedBudgetVersion}
                           </span>
@@ -606,15 +606,14 @@ export default function VouchersPage() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                <th className="px-4 py-3">Account Code</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Budget Line Name</th>
-                <th className="px-4 py-3 text-right">Original</th>
-                <th className="px-4 py-3 text-right">Current Allocation</th>
-                <th className="px-4 py-3 text-right">Spent</th>
-                <th className="px-4 py-3">Version</th>
-                <th className="px-4 py-3">Active Hash</th>
-                <th className="px-4 py-3 text-right">Action</th>
+                <th className="px-3 py-2.5">Code</th>
+                <th className="px-3 py-2.5">Category</th>
+                <th className="px-3 py-2.5">Budget line</th>
+                <th className="px-3 py-2.5 text-right">Allocation</th>
+                <th className="px-3 py-2.5 text-right">Spent</th>
+                <th className="px-3 py-2.5">Ver.</th>
+                <th className="px-3 py-2.5">Hash</th>
+                <th className="px-3 py-2.5 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--md-sys-color-outline-variant)]/50">
@@ -629,31 +628,33 @@ export default function VouchersPage() {
                         : ""
                     }`}
                   >
-                    <td className="px-4 py-3.5 font-mono font-semibold whitespace-nowrap text-[var(--md-sys-color-primary)]">
+                    <td className="px-3 py-2.5 font-mono text-[11px] font-semibold whitespace-nowrap text-[var(--md-sys-color-primary)]">
                       <span>{line.code}</span>
                       <p className="text-[10px] font-medium text-[var(--md-sys-color-on-surface-variant)]">{line.id}</p>
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <CategoryTag category={line.category} />
                     </td>
-                    <td className="px-4 py-3.5">
-                      <p className="font-semibold text-[var(--md-sys-color-on-surface)]">{line.name}</p>
+                    <td className="max-w-[230px] px-3 py-2.5">
+                      <p className="font-medium leading-snug text-[var(--md-sys-color-on-surface)]">{line.name}</p>
                       <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">{line.ordinanceRef}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
-                      {formatPHP(line.originalAmount)}
-                    </td>
                     <td
-                      className={`px-4 py-3.5 text-right font-mono tabular-nums font-bold whitespace-nowrap ${
+                      className={`px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
                         changed ? "text-[var(--md-sys-color-tertiary)]" : "text-[var(--md-sys-color-on-surface)]"
                       }`}
                     >
-                      {formatPHP(line.allocatedAmount)}
+                      <span className="font-bold">{formatPHP(line.allocatedAmount)}</span>
+                      {changed && (
+                        <p className="text-[10px] font-normal text-[var(--md-sys-color-on-surface-variant)] line-through">
+                          {formatPHP(line.originalAmount)}
+                        </p>
+                      )}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
                       {formatPHP(line.spentAmount)}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <span
                         className={`font-mono rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                           line.version > 1
@@ -664,14 +665,14 @@ export default function VouchersPage() {
                         v{line.version}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-[11px] whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
-                      {truncateHash(line.activeHash, 8, 6)}
+                    <td className="px-3 py-2.5 font-mono text-[11px] whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)]">
+                      {truncateHash(line.activeHash, 6, 4)}
                     </td>
-                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => openAmendModal(line)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-1.5 text-xs font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-primary)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-white"
                       >
                         <Edit3 className="h-3 w-3" />
                         Amend
@@ -689,7 +690,7 @@ export default function VouchersPage() {
       <Modal
         open={Boolean(amendTarget)}
         onClose={() => setAmendTarget(null)}
-        title={`Amend Budget Line — ${amendTarget ? `${amendTarget.id} (${amendTarget.code})` : ""}`}
+        title={`Amend Budget Line, ${amendTarget ? `${amendTarget.id} (${amendTarget.code})` : ""}`}
         subtitle={amendTarget?.name}
       >
         {amendTarget && (
@@ -908,7 +909,7 @@ export default function VouchersPage() {
             >
               {data.budgetLines.map((line) => (
                 <option key={line.id} value={line.id}>
-                  {line.code} — {line.name} ({formatPHP(line.allocatedAmount - line.spentAmount)} avail, v{line.version})
+                  {line.code}, {line.name} ({formatPHP(line.allocatedAmount - line.spentAmount)} avail, v{line.version})
                 </option>
               ))}
             </select>

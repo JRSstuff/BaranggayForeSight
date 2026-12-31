@@ -496,7 +496,10 @@ export async function extractDocumentWithGemini(
       docType: (parsed.docType as DocType) || fallbackExtracted.docType,
       office: parsed.office || fallbackExtracted.office,
       period: parsed.period || fallbackExtracted.period,
-      refNo: parsed.refNo || fallbackExtracted.refNo,
+      refNo:
+        parsed.refNo && !parsed.refNo.includes("[REDACTED")
+          ? parsed.refNo
+          : fallbackExtracted.refNo,
       amount:
         typeof parsed.amount === "number" && Number.isFinite(parsed.amount)
           ? parsed.amount

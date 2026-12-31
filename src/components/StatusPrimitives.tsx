@@ -208,7 +208,7 @@ export function CacheBadge({
     return (
       <span
         className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--md-sys-color-info-container)] px-3 py-1 font-mono text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-info-container)]"
-        title="Served from SHA-256 hash-keyed AI cache — zero Gemini tokens used"
+        title="Served from SHA-256 hash-keyed AI cache, zero Gemini tokens used"
       >
         {status === "HIT_FIRESTORE" ? "Firestore hit" : "Cache hit"}
         {latencyMs !== undefined ? ` · ${latencyMs}ms` : ""}

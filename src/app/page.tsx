@@ -8,16 +8,18 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
-  FileScan,
-  FileText,
-  Landmark,
   RefreshCw,
-  Search,
   ShieldAlert,
   ShieldCheck,
-  UserCheck,
   Wallet,
 } from "lucide-react";
+import {
+  KubaiFileText,
+  KubaiScan,
+  KubaiSearch,
+  KubaiUserCheck,
+  KubaiWallet,
+} from "@/components/CivicIcons";
 import { useOffline } from "@/components/OfflineContext";
 import {
   EmptyState,
@@ -190,60 +192,48 @@ export default function RadarOverviewPage() {
       <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
         <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 lg:flex-row lg:items-center">
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
-                <Landmark className="h-3.5 w-3.5" />
-                {data.ordinanceRef}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
-                CY {data.fiscalYear} Active
-              </span>
-              {offlineMode ? (
-                <span className="inline-flex items-center rounded-full border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-tertiary)]">
-                  Offline-First Mode
-                </span>
-              ) : (
-                <span className="inline-flex items-center rounded-full border border-[var(--md-sys-color-info)]/25 bg-[var(--md-sys-color-info-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-info)]">
-                  {data.geminiConfigured
-                    ? `${data.geminiModel ?? "Gemini 3.5 Flash-Lite"} Ready`
-                    : "Local Rule Engine"}
-                </span>
-              )}
-            </div>
+            <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {data.ordinanceRef}, CY {data.fiscalYear},{" "}
+              {offlineMode
+                ? "offline local engine"
+                : data.geminiConfigured
+                ? `${data.geminiModel ?? "gemini-3.5-flash-lite"} ready`
+                : "local rule engine"}
+            </p>
             <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
-              {data.barangayName} — Early-Warning Radar
+              {data.barangayName} early-warning radar
             </h1>
             <p className="max-w-2xl text-sm text-[var(--md-sys-color-on-surface-variant)]">
-              Parallel financial health monitoring, stale-budget voucher detection, RA 10173 privacy guardrails, and cryptographic continuity across office handovers.
+              Checks vouchers against active budget hashes, flags reporting errors, redacts personal details under RA 10173, and records every version in a SHA-256 chain.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/vouchers"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-90"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium text-white transition-opacity hover:opacity-90"
             >
-              <Wallet className="h-3.5 w-3.5" />
-              Check Vouchers
+              <KubaiWallet size={15} />
+              Check vouchers
             </Link>
             <Link
               href="/intake"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-4 py-2.5 text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)]"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-4 text-xs font-medium text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)]"
             >
-              <FileScan className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" />
-              Scan Document
+              <KubaiScan size={15} className="text-[var(--md-sys-color-primary)]" />
+              Scan document
             </Link>
             <Link
               href="/brief"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-4 py-2.5 text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)]"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-4 text-xs font-medium text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)]"
             >
-              <FileText className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" />
-              1-Page Brief
+              <KubaiFileText size={15} className="text-[var(--md-sys-color-primary)]" />
+              Session brief
             </Link>
             <button
               type="button"
               onClick={() => void fetchDashboard()}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] hover:text-[var(--md-sys-color-on-surface)]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] hover:text-[var(--md-sys-color-on-surface)]"
               title="Refresh radar snapshot"
               aria-label="Refresh radar snapshot"
             >
@@ -258,16 +248,16 @@ export default function RadarOverviewPage() {
         <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 rounded-lg bg-[var(--md-sys-color-primary-container)] p-1.5 text-[var(--md-sys-color-primary)]">
-              <UserCheck className="h-4 w-4" />
+              <KubaiUserCheck size={16} />
             </span>
             <div>
               <p className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
-                {activeRole} View —{" "}
+                {activeRole} view,{" "}
                 <Link
                   href={ROLE_PERSPECTIVE[activeRole].ctaHref}
                   className="text-[var(--md-sys-color-primary)] hover:underline"
                 >
-                  {ROLE_PERSPECTIVE[activeRole].ctaLabel} →
+                  {ROLE_PERSPECTIVE[activeRole].ctaLabel}
                 </Link>
               </p>
               <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
@@ -281,13 +271,13 @@ export default function RadarOverviewPage() {
             className="flex w-full items-center gap-2 lg:w-auto lg:min-w-[340px]"
           >
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--md-sys-color-on-surface-variant)]" />
+              <KubaiSearch size={15} className="pointer-events-none absolute left-3 top-2.5 text-[var(--md-sys-color-on-surface-variant)]" />
               <input
                 type="text"
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
-                placeholder="Semantic ledger search…"
-                className="w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] py-2 pl-8 pr-3 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
+                placeholder="Search budget, vouchers, or alerts"
+                className="w-full rounded-full border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] py-2 pl-9 pr-3 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
               />
             </div>
             <button
@@ -340,7 +330,7 @@ export default function RadarOverviewPage() {
       {error && <ErrorBanner message={error} onRetry={() => void fetchDashboard()} />}
 
       {/* 4 KPI Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {/* Annual Budget */}
         <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
           <div className="flex items-center justify-between">
@@ -594,8 +584,8 @@ export default function RadarOverviewPage() {
                             href={`/assistant?tab=draft&alert=${encodeURIComponent(alert.id)}`}
                             className="inline-flex items-center gap-1 rounded-lg border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-emerald-100"
                           >
-                            <FileText className="h-3 w-3" />
-                            Draft Docs Memo
+                            <KubaiFileText size={13} />
+                            Draft memo
                           </Link>
                           <Link
                             href={targetHref}

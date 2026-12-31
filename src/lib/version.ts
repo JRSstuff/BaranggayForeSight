@@ -1,4 +1,4 @@
-export const APP_VERSION = "v0.4.0-beta";
+export const APP_VERSION = "v0.5.0-beta";
 export const APP_STAGE = "Beta Prototype";
 export const APP_CODENAME = "CDO Civic Radar";
 export const APP_RELEASE_DATE = "2026-12-31";
@@ -19,6 +19,19 @@ export interface RoadmapEntry {
 }
 
 export const RELEASE_HISTORY: ReleaseEntry[] = [
+  {
+    version: "v0.5.0-beta",
+    stage: "Beta",
+    date: "2026-12-31",
+    title: "Kubai animated line icons, layout fixes, and plain-language copy",
+    highlights: [
+      "Added kubai-icons-react line icons that animate on hover across the navigation rail, top bar, and page actions.",
+      "Fixed the Firebase action bar wrapping on /assistant so Probe status, Clear AI cache, and Sync ledger to Firestore sit on one aligned row.",
+      "Fixed the Active budget lines table overflow on /vouchers so the Amend button fits inside a 1280px screen.",
+      "Changed the RA 10173 privacy guard on /intake to sit side by side and stopped redacted tokens from overwriting reference codes.",
+      "Cleaned toolbar alignment on /brief, removed hero pill clutter on /, and rewrote UI and README text using the Unslop rules.",
+    ],
+  },
   {
     version: "v0.4.0-beta",
     stage: "Beta",

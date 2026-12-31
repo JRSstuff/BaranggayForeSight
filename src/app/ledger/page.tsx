@@ -147,7 +147,7 @@ export default function LedgerPage() {
       }
       notify(
         json.data.chainValid
-          ? `Verified ${json.data.verifiedCount}/${json.data.totalCount} records — hash chain intact.`
+          ? `Verified ${json.data.verifiedCount}/${json.data.totalCount} records, hash chain intact.`
           : `Tamper detected! Only ${json.data.verifiedCount}/${json.data.totalCount} records passed SHA-256 verification.`,
         json.data.chainValid ? "success" : "error"
       );
@@ -180,7 +180,7 @@ export default function LedgerPage() {
           "error"
         );
       } else {
-        notify("Original record restored — SHA-256 hash chain verified again.", "success");
+        notify("Original record restored, SHA-256 hash chain verified again.", "success");
       }
     } catch (err) {
       notify(err instanceof Error ? err.message : "Tamper action failed.", "error");
@@ -425,7 +425,7 @@ export default function LedgerPage() {
                     <td className="max-w-[175px] px-3 py-2.5">
                       <p className="font-medium text-[var(--md-sys-color-on-surface)]">{doc.office}</p>
                       <p className="text-[10px] leading-tight text-[var(--md-sys-color-on-surface-variant)]">
-                        {doc.preparedByRole} → {doc.approvedByRole}
+                        {doc.preparedByRole} to {doc.approvedByRole}
                       </p>
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
@@ -508,7 +508,7 @@ export default function LedgerPage() {
               >
                 {versionedAmendments.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.docCode} — {item.title}
+                    {item.docCode}, {item.title}
                   </option>
                 ))}
               </select>
@@ -561,7 +561,7 @@ export default function LedgerPage() {
       <Modal
         open={Boolean(inspectedDoc)}
         onClose={() => setInspectedDocId(null)}
-        title={`Verification Proof — ${inspectedDoc?.docCode ?? ""}`}
+        title={`Verification Proof, ${inspectedDoc?.docCode ?? ""}`}
         subtitle={inspectedDoc?.title}
         maxWidthClass="max-w-2xl"
       >
@@ -670,7 +670,7 @@ export default function LedgerPage() {
                     rel="noopener noreferrer"
                     className="mt-2 inline-flex items-center gap-1 font-semibold text-[var(--md-sys-color-info)] hover:underline"
                   >
-                    Open Original Scan Evidence →
+                    Open Original Scan Evidence to
                   </a>
                 )}
                 {inspectedDoc.evidenceStorage === "BLOCKED_RA10173" && (

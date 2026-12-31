@@ -117,7 +117,7 @@ export default function BriefPage() {
     if (!brief) return;
     const html = `
       <div style="font-family:Roboto,Arial,sans-serif;color:#171D1B;line-height:1.5;">
-        <h2 style="margin:0;color:#0D5C54;">${brief.barangayName} — Session Financial Brief (CY ${brief.fiscalYear})</h2>
+        <h2 style="margin:0;color:#0D5C54;">${brief.barangayName}, Session Financial Brief (CY ${brief.fiscalYear})</h2>
         <p style="font-size:12px;color:#3F4946;margin-top:4px;">Prepared for ${activeRole} · Generated ${formatDateTime(brief.generatedAt)} · Advisory Only</p>
         <hr />
         <h3>1. What is happening?</h3>
@@ -138,7 +138,7 @@ export default function BriefPage() {
       </div>
     `;
     const text = [
-      `${brief.barangayName} — Session Financial Brief (CY ${brief.fiscalYear})`,
+      `${brief.barangayName}, Session Financial Brief (CY ${brief.fiscalYear})`,
       `Prepared for ${activeRole} | ${formatDateTime(brief.generatedAt)}`,
       "",
       "1. What is happening?",
@@ -164,7 +164,7 @@ export default function BriefPage() {
       } else {
         await navigator.clipboard.writeText(text);
       }
-      notify("Brief copied — paste straight into Google Docs (Ctrl+V).", "success");
+      notify("Brief copied, paste straight into Google Docs (Ctrl+V).", "success");
     } catch {
       notify("Clipboard access denied. Use Download 1-Page PDF instead.", "warning");
     }
@@ -232,39 +232,27 @@ export default function BriefPage() {
   return (
     <div className="space-y-5">
       {/* Action Toolbar (hidden in print) */}
-      <div className="no-print flex flex-col justify-between gap-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="no-print space-y-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">
-              1-Page Executive Session Brief
+              One-page session brief
             </h1>
             <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              A4 council-ready summary grounded in the live SHA-256 ledger snapshot.
+              A4 council summary built from the verified SHA-256 ledger snapshot.
             </p>
           </div>
-          <AiModeBadge
-            mode={brief.aiMode}
-            modelLabel={brief.modelUsed}
-          />
-          <CacheBadge
-            status={brief.cacheStatus}
-            latencyMs={brief.latencyMs}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Language toggle */}
           <div
-            className="inline-flex items-center rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-0.5"
+            className="inline-flex shrink-0 items-center self-start rounded-full bg-[var(--md-sys-color-surface-container-high)] p-0.5 sm:self-auto"
             role="group"
-            aria-label="Brief Language"
+            aria-label="Brief language"
           >
             {BRIEF_LANGS.map((opt) => (
               <button
                 key={opt.code}
                 type="button"
                 onClick={() => setBriefLanguage(opt.code)}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                className={`rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                   briefLanguage === opt.code
                     ? "bg-[var(--md-sys-color-primary)] text-white"
                     : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
@@ -274,44 +262,53 @@ export default function BriefPage() {
               </button>
             ))}
           </div>
+        </div>
 
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => void generateBrief(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-2 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)] disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            {loading ? "…" : "Regenerate"}
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--md-sys-color-outline-variant)]/50 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <AiModeBadge mode={brief.aiMode} modelLabel={brief.modelUsed} />
+            <CacheBadge status={brief.cacheStatus} latencyMs={brief.latencyMs} />
+          </div>
 
-          <button
-            type="button"
-            onClick={() => void handleCopyForGoogleDocs()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-sys-color-primary)] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
-          >
-            <ClipboardCopy className="h-3.5 w-3.5" />
-            Copy for Google Docs
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void generateBrief(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)] disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              {loading ? "Loading" : "Regenerate"}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)] hover:text-[var(--md-sys-color-on-surface)]"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            Print
-          </button>
+            <button
+              type="button"
+              onClick={() => void handleCopyForGoogleDocs()}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-3.5 text-xs font-medium whitespace-nowrap text-white hover:opacity-90"
+            >
+              <ClipboardCopy className="h-3.5 w-3.5" />
+              Copy for Google Docs
+            </button>
 
-          <button
-            type="button"
-            disabled={downloadingPdf}
-            onClick={() => void handleDownloadPdf()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-sys-color-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
-          >
-            <Download className="h-3.5 w-3.5" />
-            {downloadingPdf ? "PDF…" : "1-Page PDF"}
-          </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)] hover:text-[var(--md-sys-color-on-surface)]"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print
+            </button>
+
+            <button
+              type="button"
+              disabled={downloadingPdf}
+              onClick={() => void handleDownloadPdf()}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium whitespace-nowrap text-white hover:opacity-90 disabled:opacity-60"
+            >
+              <Download className="h-3.5 w-3.5" />
+              {downloadingPdf ? "Preparing" : "Download PDF"}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -331,7 +328,7 @@ export default function BriefPage() {
                   Republic of the Philippines · City of Cagayan de Oro
                 </p>
                 <h2 className="mt-0.5 text-xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)]">
-                  {brief.barangayName} — Session Financial Brief
+                  {brief.barangayName}, Session Financial Brief
                 </h2>
                 <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   Prepared by BarangayForesight Civic Radar · CY {brief.fiscalYear} · Advisory Only
