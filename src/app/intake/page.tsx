@@ -26,6 +26,13 @@ import type {
   OcrExtractionResult,
 } from "@/lib/types";
 
+const MAX_BINARY_BYTES = 6_000_000;
+const MAX_RAW_TEXT_CHARS = 40_000;
+
+function formatFileSizeMb(bytes: number): string {
+  return `${(bytes / 1_000_000).toFixed(1)} MB`;
+}
+
 type SampleId = "canvass" | "annex7" | "bulletin_pii" | "sheets_tsv";
 
 const SAMPLE_CARDS: {
@@ -209,7 +216,19 @@ export default function IntakePage() {
       rawTextFromFileRef.current = false;
     }
 
-    if (file.type.startsWith("image/") || file.type === "application/pdf") {
+    const isBinary =
+      file.type.startsWith("image/") || file.type === "application/pdf";
+    if (isBinary && file.size > MAX_BINARY_BYTES) {
+      setLoadingFile(false);
+      setFileName(null);
+      setMimeType(null);
+      const msg = `This file is ${formatFileSizeMb(file.size)}. Please choose an image or PDF up to 6 MB.`;
+      setError(msg);
+      notify(msg, "error");
+      return;
+    }
+
+    if (isBinary) {
       const reader = new FileReader();
       reader.onload = () => {
         if (requestSeqRef.current !== seq) return;
@@ -271,6 +290,12 @@ export default function IntakePage() {
   const handleManualExtract = async () => {
     if (!rawText.trim() && !base64Data) {
       setError("Add a file, paste text, or pick a sample above.");
+      return;
+    }
+    if (rawText.length > MAX_RAW_TEXT_CHARS) {
+      const msg = `This text is ${rawText.length.toLocaleString()} characters. Please shorten it to 40,000 characters or fewer.`;
+      setError(msg);
+      notify(msg, "error");
       return;
     }
     await runExtraction({
