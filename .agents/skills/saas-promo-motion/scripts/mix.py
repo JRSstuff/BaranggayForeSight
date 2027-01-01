@@ -143,6 +143,15 @@ def sfx_riser(d: float = 0.55, **_) -> np.ndarray:
     return (np.sin(ph) * 0.35 * (k ** 1.6)) + air
 
 
+def sfx_drop(**_) -> np.ndarray:
+    t = tt(0.65)
+    f = 150 * np.exp(-9 * t) + 48
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    sub = np.sin(ph) * np.exp(-4.5 * t) * 0.9
+    hit = bp(noise(0.65), 800, 4200) * np.exp(-22 * t) * 0.25
+    return sub + hit
+
+
 FX = {
     "click": sfx_click,
     "pop": sfx_pop,
@@ -154,6 +163,7 @@ FX = {
     "scan": sfx_scan,
     "snap": sfx_snap,
     "riser": sfx_riser,
+    "drop": sfx_drop,
 }
 
 LEVEL = {
@@ -167,15 +177,15 @@ LEVEL = {
     "scan": -19,
     "snap": -13,
     "riser": -18,
+    "drop": -11,
 }
 
 
-# ---------- Upbeat 112 BPM Modern SaaS Groove ----------
+# ---------- Configurable BPM Modern SaaS Groove ----------
 
-def music_saas_groove(dur: float) -> np.ndarray:
+def music_saas_groove(dur: float, bpm: float = 120.0, drop_t: float | None = None) -> np.ndarray:
     total = int(np.ceil(dur * SR))
-    bpm = 112.0
-    beat = 60.0 / bpm
+    beat = 60.0 / max(60.0, bpm)
     bar = beat * 4
     # Bright civic-optimistic progression: Cmaj7 -> G6 -> Am7 -> Fmaj7
     chords = [
@@ -198,35 +208,46 @@ def music_saas_groove(dur: float) -> np.ndarray:
             break
         n_cur = min(bn, total - st)
         t = tt(bar)[:n_cur]
+        bar_time = b * bar
+        in_full = drop_t is None or (bar_time + bar * 0.5) >= drop_t
+
         # Warm electric piano pad
-        pad_e = np.minimum(1.0, t / 0.16) * np.minimum(1.0, (bar - t) / 0.25)
+        pad_e = np.minimum(1.0, t / 0.14) * np.minimum(1.0, (bar - t) / 0.22)
         pad = sum(np.sin(2 * np.pi * f * t) + 0.18 * np.sin(2 * np.pi * (f * 2) * t) for f in ch)
-        x[st : st + n_cur] += pad * pad_e * 0.055
+        x[st : st + n_cur] += pad * pad_e * (0.062 if in_full else 0.042)
 
-        # Gentle clean sub-bass pulses on beats 1 and 3
-        for beat_idx in (0, 2):
-            bs = st + int(beat_idx * beat * SR)
-            bd = min(int(0.45 * SR), total - bs)
-            if bd > 0 and bs < total:
-                bt = tt(0.45)[:bd]
-                x[bs : bs + bd] += np.sin(2 * np.pi * root * bt) * env(bd, 0.008, 6.2) * 0.22
+        # Clean punchy bass pulse on beats 1 and 3 (full groove after drop)
+        if in_full:
+            for beat_idx in (0, 2):
+                bs = st + int(beat_idx * beat * SR)
+                bd = min(int(0.42 * SR), total - bs)
+                if bd > 0 and bs < total:
+                    bt = tt(0.42)[:bd]
+                    x[bs : bs + bd] += np.sin(2 * np.pi * root * bt) * env(bd, 0.006, 6.8) * 0.26
 
-        # Soft muted kick on beats 1, 2, 3, 4 (subtle four-on-the-floor SaaS pulse)
-        for beat_idx in range(4):
-            ks = st + int(beat_idx * beat * SR)
-            kd = min(int(0.11 * SR), total - ks)
-            if kd > 0 and ks < total:
-                kt = tt(0.11)[:kd]
-                kf = 115 * np.exp(-32 * kt) + 46
-                kph = 2 * np.pi * np.cumsum(kf) / SR
-                x[ks : ks + kd] += np.sin(kph) * np.exp(-26 * kt) * (0.28 if beat_idx % 2 == 0 else 0.18)
+            # Four-on-the-floor kick + crisp clap on beats 2 & 4
+            for beat_idx in range(4):
+                ks = st + int(beat_idx * beat * SR)
+                kd = min(int(0.11 * SR), total - ks)
+                if kd > 0 and ks < total:
+                    kt = tt(0.11)[:kd]
+                    kf = 128 * np.exp(-34 * kt) + 48
+                    kph = 2 * np.pi * np.cumsum(kf) / SR
+                    x[ks : ks + kd] += np.sin(kph) * np.exp(-26 * kt) * (0.34 if beat_idx % 2 == 0 else 0.24)
+                if beat_idx in (1, 3):
+                    cs = ks
+                    cd = min(int(0.065 * SR), total - cs)
+                    if cd > 0 and cs < total:
+                        ct = tt(0.065)[:cd]
+                        clap = bp(rng.standard_normal(cd), 1200, 4200) * np.exp(-62 * ct) * 0.095
+                        x[cs : cs + cd] += clap
 
-        # Crisp shaker / hi-hat on off-beats
+        # Crisp shaker / hi-hat on eighth notes
         for step in range(8):
             hs = st + int(step * (beat / 2) * SR)
             hd = min(int(0.045 * SR), total - hs)
             if hd > 0 and hs < total:
-                gain = 0.06 if step % 2 == 1 else 0.025
+                gain = (0.075 if in_full else 0.032) if step % 2 == 1 else (0.03 if in_full else 0.015)
                 hh = hp(rng.standard_normal(hd), 6500) * np.exp(-95 * tt(0.045)[:hd])
                 x[hs : hs + hd] += hh * gain
 
@@ -234,15 +255,22 @@ def music_saas_groove(dur: float) -> np.ndarray:
         arp_pattern = [0, 2, 1, 3, 2, 1, 3, 2]
         for k, idx in enumerate(arp_pattern):
             ps = st + int(k * (beat / 2) * SR)
-            pd = min(int(0.32 * SR), total - ps)
+            pd = min(int(0.30 * SR), total - ps)
             if pd > 0 and ps < total:
                 f = ch[idx] * (2.0 if k in (3, 7) else 1.0)
-                pt = tt(0.32)[:pd]
-                pl = (np.sin(2 * np.pi * f * pt) + 0.22 * np.sin(2 * np.pi * f * 2 * pt)) * env(pd, 0.002, 11.5)
-                x[ps : ps + pd] += pl * 0.068
+                pt = tt(0.30)[:pd]
+                pl = (np.sin(2 * np.pi * f * pt) + 0.24 * np.sin(2 * np.pi * f * 2 * pt)) * env(pd, 0.002, 12.0)
+                x[ps : ps + pd] += pl * (0.082 if in_full else 0.05)
 
-    x = lp(x, 6200)
-    fade_in = int(0.35 * SR)
+    # Brief breath dip right before drop_t so the brand reveal hits cleanly
+    if drop_t is not None and drop_t > 0.4:
+        d0 = int(max(0, drop_t - 0.32) * SR)
+        d1 = int(min(dur, drop_t - 0.02) * SR)
+        if d1 > d0:
+            x[d0:d1] *= np.linspace(1.0, 0.12, d1 - d0)
+
+    x = lp(x, 7200)
+    fade_in = int(0.18 * SR)
     fade_out = int(1.6 * SR)
     if total > fade_in:
         x[:fade_in] *= np.linspace(0.0, 1.0, fade_in)
@@ -268,7 +296,12 @@ def main() -> None:
     proj = Path(args.project)
     data_dir = proj / "data"
     cues_meta = json.loads((data_dir / "cues.json").read_text(encoding="utf-8"))
+    script_path = proj / "script.json"
+    script_meta = json.loads(script_path.read_text(encoding="utf-8")) if script_path.exists() else {}
+    bpm = float(script_meta.get("bpm", 112.0))
     dur = float(cues_meta["duration"])
+    cues = cues_meta.get("cues", [])
+    drop_cue = next((float(c["t"]) for c in cues if c.get("type") == "drop"), None)
     n_samples = int(np.ceil(dur * SR))
 
     mix = np.zeros((n_samples, 2), dtype=np.float64)
@@ -281,22 +314,21 @@ def main() -> None:
         voice = np.zeros((n_samples, 2), dtype=np.float64)
         voice[: len(raw_v)] = raw_v
         rms = float(np.sqrt(np.mean(voice ** 2) + 1e-12))
-        voice *= db(-18.5) / rms
+        voice *= db(-18.0) / rms
         mix += voice
 
-    # Upbeat SaaS music bed with smooth sidechain ducking
-    bed = music_saas_groove(dur)[:n_samples]
-    mus = np.stack([bed, bed], axis=1) * db(-21.5 if voice is not None else -18.0)
+    # Configurable BPM SaaS music bed with smooth sidechain ducking
+    bed = music_saas_groove(dur, bpm=bpm, drop_t=drop_cue)[:n_samples]
+    mus = np.stack([bed, bed], axis=1) * db(-19.5 if voice is not None else -16.5)
     if voice is not None:
         lev = np.abs(voice.mean(axis=1))
         lev = signal.lfilter([1 - 0.9994], [1, -0.9994], lev)
         lev /= np.abs(lev).max() + 1e-9
-        duck = 1.0 - 0.50 * np.clip(lev * 2.8, 0.0, 1.0)
+        duck = 1.0 - 0.45 * np.clip(lev * 2.6, 0.0, 1.0)
         mus *= duck[:, None]
     mix += mus
 
     # Sound effects
-    cues = cues_meta.get("cues", [])
     for c in cues:
         fn = FX.get(c["type"])
         if not fn:

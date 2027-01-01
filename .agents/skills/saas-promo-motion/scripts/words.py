@@ -45,10 +45,19 @@ def main() -> None:
 
     if not args.no_whisper and wav_path.exists():
         try:
+            import subprocess
+            import numpy as np
             from faster_whisper import WhisperModel
 
+            raw = subprocess.run(
+                ["ffmpeg", "-v", "error", "-i", str(wav_path), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                capture_output=True,
+                check=True,
+            ).stdout
+            audio_16k = np.frombuffer(raw, dtype=np.float32)
+
             model = WhisperModel("small.en", device="cpu", compute_type="int8")
-            segments, _ = model.transcribe(str(wav_path), word_timestamps=True, vad_filter=False)
+            segments, _ = model.transcribe(audio_16k, word_timestamps=True, vad_filter=False)
             for seg in segments:
                 for w in seg.words or []:
                     token = w.word.strip()

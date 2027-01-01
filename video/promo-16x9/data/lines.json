@@ -1,79 +1,108 @@
 {
   "voice": "am_michael",
-  "speed": 1.16,
+  "speed": 1.14,
+  "bpm": 120.0,
+  "beatSnap": 0.5,
   "sampleRate": 24000,
-  "duration": 70.3754,
+  "duration": 67.6915,
   "lines": [
     {
-      "id": "s1",
-      "text": "One budget edit or copy-paste typo on paper can trigger an overdraft or audit finding.",
-      "caps": "One budget edit or copy-paste typo on paper can trigger an overdraft or audit finding.",
-      "start": 0.3,
-      "end": 5.842,
-      "dur": 5.542,
-      "gap": 0.26
+      "id": "b1",
+      "text": "One budget edit. One paper typo can trigger an audit finding.",
+      "caps": "One budget edit. One paper typo can trigger an audit finding.",
+      "start": 0.25,
+      "end": 4.1779,
+      "dur": 3.9279,
+      "gap": 0.16
     },
     {
-      "id": "s2",
-      "text": "Meet BarangayForesight, an AI-assisted, offline-first radar built beside existing barangay workflows.",
-      "caps": "Meet BarangayForesight, an AI-assisted, offline-first radar built beside existing barangay workflows.",
-      "start": 6.102,
-      "end": 13.1438,
-      "dur": 7.0419,
-      "gap": 0.24
+      "id": "b2",
+      "text": "How do you catch it before anyone signs?",
+      "caps": "How do you catch it before anyone signs?",
+      "start": 4.5,
+      "end": 6.606,
+      "dur": 2.106,
+      "gap": 0.22
     },
     {
-      "id": "s3",
-      "text": "Cut the laptop budget from 80,000 to 65,000 pesos, and voucher DV-2026-014 instantly flags outdated and over budget.",
-      "caps": "Cut the laptop budget from 80,000 to 65,000 pesos, and voucher DV-2026-014 instantly flags outdated and over budget.",
-      "start": 13.3838,
-      "end": 22.8238,
-      "dur": 9.4399,
-      "gap": 0.26
+      "id": "b3",
+      "text": "Meet BarangayForesight.",
+      "caps": "Meet BarangayForesight.",
+      "start": 7.0,
+      "end": 8.417,
+      "dur": 1.417,
+      "gap": 0.2
     },
     {
-      "id": "s4",
-      "text": "Snap any court notice or sheet. AI reads the page and automatically redacts emails, phone numbers, case IDs, and names under RA 10173 before saving.",
-      "caps": "Snap any court notice or sheet. AI reads the page and automatically redacts emails, phone numbers, case IDs, and names under RA 10173 before saving.",
-      "start": 23.0838,
-      "end": 35.2271,
-      "dur": 12.1433,
-      "gap": 0.26
+      "id": "b4",
+      "text": "An AI-assisted, offline-first radar built beside existing barangay workflows.",
+      "caps": "An AI-assisted, offline-first radar built beside existing barangay workflows.",
+      "start": 8.75,
+      "end": 14.4581,
+      "dur": 5.7081,
+      "gap": 0.18
     },
     {
-      "id": "s5",
-      "text": "Every ordinance and quarterly report carries a locked fingerprint. Change one figure outside the app, and one click spots it.",
-      "caps": "Every ordinance and quarterly report carries a locked fingerprint. Change one figure outside the app, and one click spots it.",
-      "start": 35.4871,
-      "end": 42.7605,
-      "dur": 7.2734,
-      "gap": 0.26
+      "id": "b5",
+      "text": "Cut the laptop budget from 80,000 to 65,000, and voucher DV-014 flags outdated and over budget instantly.",
+      "caps": "Cut the laptop budget from 80,000 to 65,000, and voucher DV-014 flags outdated and over budget instantly.",
+      "start": 14.75,
+      "end": 23.9319,
+      "dur": 9.1819,
+      "gap": 0.18
     },
     {
-      "id": "s6",
-      "text": "Ask the AI assistant in English, Bisaya, or Tagalog. It checks live records, highlights flagged vouchers, and drafts memos.",
-      "caps": "Ask the AI assistant in English, Bisaya, or Tagalog. It checks live records, highlights flagged vouchers, and drafts memos.",
-      "start": 43.0205,
-      "end": 50.7468,
-      "dur": 7.7263,
-      "gap": 0.26
+      "id": "b6",
+      "text": "Snap any court notice or sheet. AI reads the page and redacts emails, phone numbers, case IDs, and names under RA 10173.",
+      "caps": "Snap any court notice or sheet. AI reads the page and redacts emails, phone numbers, case IDs, and names under RA 10173.",
+      "start": 24.25,
+      "end": 34.8353,
+      "dur": 10.5853,
+      "gap": 0.18
     },
     {
-      "id": "s7",
-      "text": "For council day, AI builds a complete one-page A4 brief: what happened, what's next, and what to do. Switch language, print, or open on mobile.",
-      "caps": "For council day, AI builds a complete one-page A4 brief: what happened, what's next, and what to do. Switch language, print, or open on mobile.",
-      "start": 51.0068,
-      "end": 60.2168,
-      "dur": 9.21,
-      "gap": 0.28
+      "id": "b7",
+      "text": "Every record carries a locked fingerprint. One click spots any outside change.",
+      "caps": "Every record carries a locked fingerprint. One click spots any outside change.",
+      "start": 35.25,
+      "end": 40.0411,
+      "dur": 4.7911,
+      "gap": 0.18
     },
     {
-      "id": "s8",
-      "text": "BarangayForesight. AI-assisted, offline-ready, never blocks signing. Team Pew Pew, INNOVATEHACK+ 2.0.",
-      "caps": "BarangayForesight. AI-assisted, offline-ready, never blocks signing. Team Pew Pew, INNOVATEHACK+ 2.0.",
-      "start": 60.4968,
-      "end": 68.0755,
-      "dur": 7.5787,
+      "id": "b8",
+      "text": "Ask the AI assistant in English, Bisaya, or Tagalog to check live records and highlight flagged vouchers.",
+      "caps": "Ask the AI assistant in English, Bisaya, or Tagalog to check live records and highlight flagged vouchers.",
+      "start": 40.25,
+      "end": 47.2227,
+      "dur": 6.9727,
+      "gap": 0.18
+    },
+    {
+      "id": "b9",
+      "text": "For council day, AI builds one complete A4 brief: what is happening, what might happen next, and what to do now.",
+      "caps": "For council day, AI builds one complete A4 brief: what is happening, what might happen next, and what to do now.",
+      "start": 47.5,
+      "end": 54.4486,
+      "dur": 6.9486,
+      "gap": 0.18
+    },
+    {
+      "id": "b10",
+      "text": "Switch to Bisaya in one click, or open it on mobile.",
+      "caps": "Switch to Bisaya in one click, or open it on mobile.",
+      "start": 54.75,
+      "end": 57.9731,
+      "dur": 3.2231,
+      "gap": 0.22
+    },
+    {
+      "id": "b11",
+      "text": "AI-assisted. Offline-ready. Never blocks signing. BarangayForesight. Clear numbers for every barangay hall.",
+      "caps": "AI-assisted. Offline-ready. Never blocks signing. BarangayForesight. Clear numbers for every barangay hall.",
+      "start": 58.25,
+      "end": 65.4415,
+      "dur": 7.1915,
       "gap": 0.2
     }
   ]

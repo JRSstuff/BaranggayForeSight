@@ -2,100 +2,113 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>BarangayForesight 16:9 Product Demo</title>
+  <title>BarangayForesight 16:9 Launch Promo</title>
   <meta name="viewport" content="width=1920, initial-scale=1" />
   <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body>
   <div id="stage">
-    <!-- Pure screen-space background ground + subtle anti-banding grain -->
+    <!-- Airy Nexyn/Levo light ground with soft mint & warm gold corner glows -->
     <div id="ground"></div>
-
-    <!-- OneTake parallax dot lattice (tracks camera cleanly so every pan/zoom reads) -->
     <canvas id="lattice-canvas" width="1920" height="1080"></canvas>
 
-    <!-- Pure 2D camera world layer (NO rotateX/rotateY over readable UI!) -->
-    <div id="world">
-      <!-- Real sanitized paper misprint photo (Hook s1) -->
-      <div id="paper-misprint-wrap" class="paper-card">
-        <img id="paper-misprint-img" src="assets/papers/summary-misprint.jpg" alt="" />
-        <div id="misprint-highlight"></div>
-        <div id="misprint-tag" class="paper-callout">
-          <span class="dot-red"></span>
-          Printed <b>₱80,000.00</b> instead of <b>₱5,118,897.00</b>
-        </div>
-      </div>
-
-      <!-- Frameless real BarangayForesight 1280x800 app stage (ZERO fake URL bars!) -->
-      <div id="app-stage">
-        <img id="plate-a" class="app-plate" src="assets/app/01-home.png" alt="" />
-        <img id="plate-b" class="app-plate" src="assets/app/01-home.png" alt="" />
-        <!-- Pulse overlay for laptop budget cut inline cue -->
-        <div id="budget-edit-chip">
-          <span class="old">₱80,000</span>
-          <span class="arr">→</span>
-          <span class="new">₱65,000</span>
-        </div>
-        <!-- Soft top-left brand beacon pulse in s2 -->
-        <div id="brand-beacon-ring"></div>
-      </div>
-
-      <!-- Dramatic real court notice photo drop + AI vision scan + RA 10173 redaction slams (s4) -->
-      <div id="paper-court-wrap" class="paper-card">
-        <img id="paper-court-img" src="assets/papers/court-notice-sample.jpg" alt="" />
-        <div id="scan-beam"></div>
-        <div id="redact-layer"></div>
-        <div id="redact-stamp">RA 10173 · PROTECTED BEFORE SAVE</div>
-      </div>
-
-      <!-- Sleek real mobile phone companion (s7) -->
-      <div id="phone-frame">
-        <div class="phone-notch"></div>
-        <div class="phone-screen">
-          <img id="phone-plate-a" src="assets/app/11-mobile-brief.png" alt="" />
-          <img id="phone-plate-b" src="assets/app/12-mobile-home.png" alt="" />
-        </div>
-        <div class="phone-home-bar"></div>
-      </div>
-
-      <!-- World-space OneTake 2-form highlight canvas (glowRing + marker fills) -->
-      <canvas id="fx-canvas" width="2400" height="2200"></canvas>
-
-      <!-- Dead-center vector cursor (SVG hotspot tip anchored strictly at 0,0) -->
-      <div id="cursor-wrap"></div>
-      <div id="click-ripple"></div>
-    </div>
-
-    <!-- Screen-space kinetic hook intro (s1) -->
-    <div id="intro-layer">
-      <div id="intro-star"></div>
-      <div id="intro-kicker" class="intro-kicker"></div>
-      <div id="intro-headline" class="intro-headline"></div>
-    </div>
-
-    <!-- Screen-space compact floating callout badge (placed in open margins, never covers focal UI) -->
-    <div id="callout-pill">
-      <span id="callout-dot"></span>
-      <span id="callout-text"></span>
-    </div>
-
-    <!-- Screen-space caption strip synced cleanly to narration -->
-    <div id="caption-bar">
-      <div id="caption-text"></div>
-    </div>
-
-    <!-- Closing iris wipe to deep civic teal + brand lockup (s8, ZERO fake URLs) -->
-    <div id="finale-iris">
-      <div id="finale-grain"></div>
-      <div id="finale-content">
-        <div id="finale-mark"></div>
-        <div id="finale-wordmark">
+    <!-- Full-stage deep civic teal backdrop used behind halftone wipe & brand reveal -->
+    <div id="teal-stage">
+      <div id="teal-grain"></div>
+      <div id="teal-brand">
+        <div id="teal-mark"></div>
+        <div id="teal-wordmark">
           <span class="bf-b">Barangay</span><span class="bf-f">Foresight</span>
         </div>
-        <div id="finale-sub">AI-assisted guidance · Works offline · Never blocks desk signing</div>
-        <div id="finale-credit">Team Pew Pew · INNOVATEHACK+ 2.0 · UN SDG 16</div>
+        <div id="teal-tagline"></div>
+        <div id="teal-credit">Team Pew Pew · INNOVATEHACK+ 2.0 · UN SDG 16</div>
       </div>
     </div>
+
+    <!-- True 3D perspective stage for diagonal magazine sweeps & tight macro zooms -->
+    <div id="perspective-root">
+      <div id="camera-3d">
+        <!-- Real sanitized Summary paper photo (diagonal misprint zoom in b1) -->
+        <div id="paper-misprint-wrap" class="paper-3d">
+          <img src="assets/papers/summary-misprint.jpg" alt="" />
+          <div id="misprint-marker"></div>
+        </div>
+
+        <!-- Frameless real BarangayForesight app plane (1280px wide, 2x Retina, ZERO fake URLs) -->
+        <div id="app-plane">
+          <img id="plate-a" class="app-plate" src="assets/app/01-home.png" alt="" />
+          <img id="plate-b" class="app-plate" src="assets/app/01-home.png" alt="" />
+
+          <!-- World-space glowing highlight / marker sweep canvas synced inside the tilted plane! -->
+          <canvas id="plane-fx" width="1280" height="1320"></canvas>
+
+          <!-- Z-depth lifted card (Levo 00:10.0 pop-out effect during diagonal sweeps) -->
+          <div id="pop-card">
+            <img id="pop-img" src="assets/app/08-assistant-ask.png" alt="" />
+          </div>
+
+          <!-- Inline Nexyn-style rolling counter pill during b5 laptop budget cut -->
+          <div id="budget-counter">
+            <span class="bc-label">Laptop budget</span>
+            <span id="bc-val" class="bc-val">₱80,000</span>
+          </div>
+
+          <!-- Crisp dead-center vector cursor (SVG tip strictly at 0,0) -->
+          <div id="cursor-wrap"></div>
+          <div id="click-ripple"></div>
+        </div>
+
+        <!-- Real sanitized Court Notice photo + AI Vision Scan + exact word-synced RA 10173 slams (b6) -->
+        <div id="paper-court-wrap" class="paper-3d">
+          <img src="assets/papers/court-notice-sample.jpg" alt="" />
+          <div id="scan-beam"></div>
+          <div id="redact-layer"></div>
+          <div id="redact-badge">RA 10173 · PROTECTED</div>
+        </div>
+
+        <!-- Real mobile phone companion (b10) -->
+        <div id="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <img id="phone-a" src="assets/app/11-mobile-brief.png" alt="" />
+            <img id="phone-b" src="assets/app/12-mobile-home.png" alt="" />
+          </div>
+          <div class="phone-home-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nexyn 00:13.0 orbiting real cropped UI cards that fly into the Home dashboard -->
+    <div id="bento-layer">
+      <div class="bento-card" id="bc-1"><img src="assets/app/01-home.png" alt="" /></div>
+      <div class="bento-card" id="bc-2"><img src="assets/app/01-home.png" alt="" /></div>
+      <div class="bento-card" id="bc-3"><img src="assets/app/01-home.png" alt="" /></div>
+      <div class="bento-card" id="bc-4"><img src="assets/app/01-home.png" alt="" /></div>
+    </div>
+
+    <!-- Levo 00:02.5 floating prompt pill that glides right and opens into real AI Assistant -->
+    <div id="prompt-pill">
+      <span id="prompt-typed"></span>
+      <span class="prompt-caret"></span>
+      <div class="prompt-send">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Airy kinetic typography layers (b1 zoom-out, b2 zoom-in, b11 vertical checkmark marquee) -->
+    <div id="type-layer">
+      <div id="type-star"></div>
+      <div id="type-headline"></div>
+    </div>
+
+    <div id="marquee-layer">
+      <div id="marquee-track"></div>
+    </div>
+
+    <!-- Nexyn 00:10.0 & 00:44.5 Canvas halftone dot-grid radial wipe -->
+    <canvas id="halftone-canvas" width="1920" height="1080"></canvas>
   </div>
 
   <script src="src/motion.js"></script>

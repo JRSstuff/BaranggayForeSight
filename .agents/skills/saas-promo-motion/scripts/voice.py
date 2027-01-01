@@ -82,6 +82,15 @@ def main() -> None:
     lead = float(script.get("lead", 0.35))
     outro = float(script.get("outro", 2.2))
     default_gap = float(script.get("gap", 0.32))
+    bpm = float(script.get("bpm", 0.0))
+    beat_snap = float(script.get("beatSnap", 0.5))
+    grid_s = (60.0 / bpm) * beat_snap if bpm > 0 else 0.0
+
+    def snap_up(val: float) -> float:
+        if grid_s <= 0:
+            return val
+        import math
+        return math.ceil((val - 1e-6) / grid_s) * grid_s
 
     kokoro = Kokoro(str(KDIR / "kokoro-v1.0.onnx"), str(KDIR / "voices-v1.0.bin"))
     lang = "en-gb" if voice.startswith("b") else "en-us"
@@ -90,7 +99,8 @@ def main() -> None:
         audio, _ = kokoro.create(text, voice=voice, speed=speed, lang=lang)
         return trim(np.asarray(audio, dtype=np.float64))
 
-    chunks: list[np.ndarray] = [np.zeros(int(lead * SR), dtype=np.float64)]
+    lead_snapped = snap_up(lead)
+    chunks: list[np.ndarray] = [np.zeros(int(round(lead_snapped * SR)), dtype=np.float64)]
     t = len(chunks[0]) / SR
     lines_out: list[dict] = []
 
@@ -117,11 +127,15 @@ def main() -> None:
         chunks.append(wav)
         t += dur
         if i < len(raw_lines) - 1:
-            chunks.append(np.zeros(int(gap * SR), dtype=np.float64))
-            t += gap
+            target_next = snap_up(t + gap)
+            actual_gap = max(gap, target_next - t)
+            pad_samples = int(round(actual_gap * SR))
+            chunks.append(np.zeros(pad_samples, dtype=np.float64))
+            t += pad_samples / SR
         else:
-            chunks.append(np.zeros(int(outro * SR), dtype=np.float64))
-            t += outro
+            outro_n = int(round(outro * SR))
+            chunks.append(np.zeros(outro_n, dtype=np.float64))
+            t += outro_n / SR
 
     full = np.concatenate(chunks)
     peak = float(np.abs(full).max()) or 1.0
@@ -134,6 +148,8 @@ def main() -> None:
     meta = {
         "voice": voice,
         "speed": speed,
+        "bpm": bpm,
+        "beatSnap": beat_snap,
         "sampleRate": SR,
         "duration": round(len(full) / SR, 4),
         "lines": lines_out,

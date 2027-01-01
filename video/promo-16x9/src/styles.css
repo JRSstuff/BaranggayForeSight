@@ -1,17 +1,13 @@
 :root {
   --bg: #F6F7F4;
-  --surface: #FFFFFF;
-  --rail: #E9ECE6;
   --ink: #171D1B;
   --muted: #48645F;
   --teal: #0D5C54;
-  --teal-deep: #093E38;
+  --teal-mid: #13786D;
   --mint: #B9EFE6;
   --gold: #D99B26;
-  --gold-dark: #8B5B00;
   --gold-soft: #FFDFB0;
   --red: #BA1A1A;
-  --red-soft: #FFDAD6;
   --font-sans: "Segoe UI", "Roboto", system-ui, -apple-system, sans-serif;
   --font-mono: "Consolas", "Cascadia Mono", "JetBrains Mono", monospace;
 }
@@ -44,9 +40,9 @@ html, body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 22% 18%, rgba(185, 239, 230, 0.34), transparent 48%),
-    radial-gradient(circle at 82% 86%, rgba(255, 223, 176, 0.28), transparent 46%),
-    var(--bg);
+    radial-gradient(circle at 14% 82%, rgba(255, 223, 176, 0.56), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(185, 239, 230, 0.58), transparent 48%),
+    radial-gradient(circle at 50% 50%, #FFFFFF 0%, #F6F7F4 78%);
 }
 
 #lattice-canvas {
@@ -55,32 +51,106 @@ html, body {
   width: 1920px;
   height: 1080px;
   pointer-events: none;
+  z-index: 2;
 }
 
-/* Pure 2D camera world layer - NO rotateX/rotateY so readable UI stays razor-sharp */
-#world {
+/* Deep Civic Teal Brand Stage (revealed by halftone dot-grid radial wipe) */
+#teal-stage {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #13786D 0%, #0D5C54 50%, #07332E 100%);
+  z-index: 30;
+}
+
+#teal-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: repeating-radial-gradient(circle at 0 0, rgba(255,255,255,0.65) 0, rgba(0,0,0,0.65) 1px, transparent 2px);
+  background-size: 6px 6px;
+  pointer-events: none;
+}
+
+#teal-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  z-index: 2;
+}
+
+#teal-wordmark {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+#teal-wordmark .bf-b { color: #FFFFFF; }
+#teal-wordmark .bf-f { color: #9DEBE0; }
+
+#teal-tagline {
+  font-size: 32px;
+  font-weight: 500;
+  color: #E2F8F3;
+  letter-spacing: -0.01em;
+}
+
+#teal-credit {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #FFD98A;
+  padding: 9px 24px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 217, 138, 0.36);
+  background: rgba(7, 51, 46, 0.48);
+  display: none;
+}
+
+/* True 3D perspective stage for diagonal magazine sweeps & macro zooms */
+#perspective-root {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+  z-index: 10;
+}
+
+#camera-3d {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 800px;
+  margin-left: -640px;
+  margin-top: -400px;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+}
+
+/* Frameless real BarangayForesight 2x Retina app plane (ZERO fake URL bar!) */
+#app-plane {
   position: absolute;
   left: 0;
   top: 0;
-  width: 1920px;
-  height: 1080px;
-  transform-origin: 0 0;
-}
-
-/* Frameless real app stage (1280x800 CSS base coordinate system, NO fake URL bar!) */
-#app-stage {
-  position: absolute;
-  left: 320px;
-  top: 120px;
   width: 1280px;
   height: 800px;
-  border-radius: 20px;
-  overflow: hidden;
+  border-radius: 22px;
   background: #FFFFFF;
   box-shadow:
-    0 34px 85px rgba(15, 28, 25, 0.16),
-    0 8px 24px rgba(15, 28, 25, 0.08),
-    0 0 0 1px rgba(23, 29, 27, 0.08);
+    0 52px 120px rgba(13, 35, 30, 0.24),
+    0 16px 36px rgba(13, 35, 30, 0.12),
+    0 0 0 1px rgba(23, 29, 27, 0.10);
+  transform-style: preserve-3d;
+  overflow: hidden;
   display: none;
 }
 
@@ -98,54 +168,114 @@ html, body {
   opacity: 0;
 }
 
-#budget-edit-chip {
+#plane-fx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 1320px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* Z-depth pop-out card lifted forward during diagonal sweeps (Levo 00:10.0) */
+#pop-card {
+  position: absolute;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 2px solid rgba(13, 92, 84, 0.25);
+  box-shadow:
+    0 42px 86px rgba(12, 32, 28, 0.34),
+    0 12px 26px rgba(12, 32, 28, 0.18);
+  display: none;
+  z-index: 18;
+  transform-origin: center center;
+}
+
+#pop-card img {
+  position: absolute;
+  width: 1280px;
+  height: auto;
+  max-width: none;
+  display: block;
+}
+
+/* Inline rolling counter pill for b5 laptop budget cut */
+#budget-counter {
   position: absolute;
   display: none;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 14px;
   background: #171D1B;
   color: #FFFFFF;
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
   border: 2px solid var(--gold);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+  z-index: 25;
   white-space: nowrap;
-  z-index: 12;
 }
-#budget-edit-chip .old { color: #CBD5D2; text-decoration: line-through; }
-#budget-edit-chip .arr { color: var(--gold); }
-#budget-edit-chip .new { color: #FFE199; }
+#budget-counter .bc-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #B9EFE6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#budget-counter .bc-val {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 800;
+  color: #FFE199;
+  font-variant-numeric: tabular-nums;
+}
 
-#brand-beacon-ring {
+/* Dead-center vector cursor anchored at (0,0) */
+#cursor-wrap {
   position: absolute;
-  left: 16px;
-  top: 10px;
-  width: 196px;
-  height: 46px;
-  border-radius: 12px;
-  border: 2.5px solid var(--gold);
-  box-shadow: 0 0 0 8px rgba(217, 155, 38, 0.18), 0 0 24px rgba(217, 155, 38, 0.4);
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
   pointer-events: none;
   display: none;
+  z-index: 40;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
 }
 
-/* Real sanitized paper photo cards */
-.paper-card {
+#click-ripple {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-radius: 999px;
+  border: 3px solid var(--gold);
+  background: rgba(217, 155, 38, 0.20);
+  pointer-events: none;
+  display: none;
+  z-index: 39;
+}
+
+/* Real sanitized paper photo cards in 3D space */
+.paper-3d {
   position: absolute;
   display: none;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
-  background: #ECEAE3;
+  background: #EAE7DF;
   box-shadow:
-    0 34px 72px rgba(15, 28, 25, 0.28),
-    0 8px 20px rgba(15, 28, 25, 0.14),
+    0 52px 110px rgba(13, 30, 26, 0.36),
+    0 14px 30px rgba(13, 30, 26, 0.18),
     0 0 0 1px rgba(23, 29, 27, 0.12);
+  transform-origin: center center;
 }
 
-.paper-card img {
+.paper-3d img {
   display: block;
   width: 100%;
   height: 100%;
@@ -153,67 +283,40 @@ html, body {
 }
 
 #paper-misprint-wrap {
-  width: 640px;
-  height: 1138px;
-  left: 640px;
-  top: -120px;
-  transform-origin: center center;
+  width: 680px;
+  height: 1209px;
+  left: 300px;
+  top: -200px;
+  z-index: 15;
 }
 
-#misprint-highlight {
+#misprint-marker {
   position: absolute;
   border-radius: 8px;
-  border: 4px solid var(--red);
-  background: rgba(186, 26, 26, 0.14);
-  box-shadow: 0 0 0 8px rgba(186, 26, 26, 0.18), 0 0 26px rgba(186, 26, 26, 0.42);
+  background: rgba(186, 26, 26, 0.24);
+  border: 4px solid #BA1A1A;
+  box-shadow: 0 0 28px rgba(186, 26, 26, 0.45);
+  transform-origin: left center;
   display: none;
 }
 
-.paper-callout {
-  position: absolute;
-  display: none;
-  align-items: center;
-  gap: 10px;
-  background: #171D1B;
-  color: #FFFFFF;
-  font-size: 19px;
-  font-weight: 600;
-  padding: 10px 18px;
-  border-radius: 12px;
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.34);
-  white-space: nowrap;
-}
-.paper-callout b {
-  font-family: var(--font-mono);
-  color: #FFB4AB;
-}
-.dot-red {
-  width: 11px;
-  height: 11px;
-  border-radius: 999px;
-  background: #FF5449;
-  display: inline-block;
-}
-
-/* Dramatic Court Notice AI scan + RA 10173 redaction slams */
 #paper-court-wrap {
-  width: 576px;
-  height: 1024px;
-  left: 672px;
-  top: 28px;
-  transform-origin: center center;
-  z-index: 15;
+  width: 620px;
+  height: 1102px;
+  left: 330px;
+  top: -120px;
+  z-index: 22;
 }
 
 #scan-beam {
   position: absolute;
   left: 0;
   right: 0;
-  height: 8px;
+  height: 10px;
   top: 0;
   display: none;
   background: linear-gradient(90deg, rgba(13,92,84,0.1), #7FE2D2 25%, #FFFFFF 50%, #7FE2D2 75%, rgba(13,92,84,0.1));
-  box-shadow: 0 0 26px 8px rgba(127, 226, 210, 0.72), 0 -46px 60px rgba(13, 92, 84, 0.28);
+  box-shadow: 0 0 28px 10px rgba(127, 226, 210, 0.78), 0 -54px 70px rgba(13, 92, 84, 0.34);
   z-index: 6;
 }
 
@@ -229,62 +332,61 @@ html, body {
   display: none;
   align-items: center;
   justify-content: center;
-  background: #092623;
+  background: #082320;
   color: #B9EFE6;
-  border: 2px solid #7FE2D2;
-  border-radius: 4px;
+  border: 2.5px solid #7FE2D2;
+  border-radius: 5px;
   font-family: var(--font-mono);
   font-weight: 800;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.05em;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
-  transform-origin: center center;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.48);
   white-space: nowrap;
 }
 
-#redact-stamp {
+#redact-badge {
   position: absolute;
   left: 50%;
-  top: 418px;
+  top: 430px;
   transform: translateX(-50%);
   background: #0D5C54;
   color: #FFFFFF;
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: 0.08em;
   padding: 10px 22px;
   border-radius: 999px;
   border: 2px solid #B9EFE6;
-  box-shadow: 0 14px 32px rgba(9, 62, 56, 0.52);
-  white-space: nowrap;
+  box-shadow: 0 16px 36px rgba(9, 62, 56, 0.55);
   display: none;
-  z-index: 10;
+  z-index: 12;
+  white-space: nowrap;
 }
 
-/* Sleek real mobile phone companion (s7) - positioned cleanly to the RIGHT of desktop brief with zero overlap */
+/* Real mobile phone companion (b10) */
 #phone-frame {
   position: absolute;
-  left: 1665px;
-  top: 175px;
-  width: 346px;
-  height: 750px;
+  left: 1360px;
+  top: 28px;
+  width: 344px;
+  height: 744px;
   border-radius: 44px;
   padding: 12px;
   background: #141918;
   box-shadow:
-    0 34px 80px rgba(10, 20, 18, 0.36),
+    0 46px 96px rgba(10, 22, 19, 0.42),
     inset 0 0 0 2px rgba(255, 255, 255, 0.14);
   display: none;
-  z-index: 14;
+  z-index: 26;
 }
 
 .phone-notch {
   position: absolute;
   left: 50%;
-  top: 16px;
-  width: 68px;
-  height: 12px;
+  top: 13px;
+  width: 62px;
+  height: 10px;
   transform: translateX(-50%);
   border-radius: 999px;
   background: #0C100F;
@@ -299,242 +401,193 @@ html, body {
   overflow: hidden;
   background: #E9ECE6;
   padding-top: 22px;
+  padding-bottom: 14px;
 }
 
 .phone-screen img {
   position: absolute;
   left: 0;
-  top: 22px;
+  top: 20px;
   width: 100%;
-  height: calc(100% - 22px);
+  height: calc(100% - 34px);
   object-fit: cover;
   object-position: top center;
 }
 
-#phone-plate-b {
+#phone-b {
   opacity: 0;
 }
 
 .phone-home-bar {
   position: absolute;
   left: 50%;
-  bottom: 20px;
-  width: 112px;
-  height: 5px;
+  bottom: 17px;
+  width: 104px;
+  height: 4px;
   transform: translateX(-50%);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(23, 29, 27, 0.32);
   z-index: 6;
 }
 
-/* World-space highlight canvas */
-#fx-canvas {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2400px;
-  height: 2200px;
-  pointer-events: none;
-  z-index: 20;
-}
-
-/* Dead-center vector cursor (SVG tip is strictly at 0,0) */
-#cursor-wrap {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  transform-origin: 0 0;
-  pointer-events: none;
-  z-index: 40;
-  display: none;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
-}
-
-#click-ripple {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 48px;
-  height: 48px;
-  margin-left: -24px;
-  margin-top: -24px;
-  border-radius: 999px;
-  border: 3px solid var(--gold);
-  background: rgba(217, 155, 38, 0.16);
-  pointer-events: none;
-  z-index: 39;
-  display: none;
-}
-
-/* Screen-space kinetic hook intro (s1) */
-#intro-layer {
+/* Nexyn 00:13.0 orbiting real UI cards */
+#bento-layer {
   position: absolute;
   inset: 0;
   display: none;
-  flex-direction: column;
+  pointer-events: none;
+  z-index: 36;
+}
+
+.bento-card {
+  position: absolute;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow:
+    0 30px 68px rgba(10, 32, 27, 0.28),
+    0 0 0 1px rgba(185, 239, 230, 0.35);
+}
+
+.bento-card img {
+  position: absolute;
+  width: 1280px;
+  height: auto;
+  max-width: none;
+  display: block;
+}
+
+/* Levo 00:02.5 floating prompt pill */
+#prompt-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+  align-items: center;
+  gap: 14px;
+  min-width: 780px;
+  padding: 20px 22px 20px 34px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid rgba(13, 92, 84, 0.18);
+  box-shadow:
+    0 32px 72px rgba(13, 35, 30, 0.18),
+    0 6px 18px rgba(13, 92, 84, 0.08);
+  z-index: 44;
+}
+
+#prompt-typed {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.prompt-caret {
+  width: 3px;
+  height: 34px;
+  border-radius: 2px;
+  background: var(--teal);
+  display: inline-block;
+}
+
+.prompt-send {
+  margin-left: auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Airy Nexyn/Levo kinetic typography interludes (NO black bars!) */
+#type-layer {
+  position: absolute;
+  inset: 0;
+  display: none;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  z-index: 48;
+}
+
+#type-star {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+#type-headline {
+  font-size: 108px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  color: var(--ink);
+  text-align: center;
+  max-width: 1580px;
+  transform-origin: center center;
+}
+#type-headline span.word {
+  display: inline-block;
+  margin: 0 14px;
+}
+#type-headline span.accent { color: var(--teal); }
+#type-headline span.gold { color: #B47800; }
+#type-headline span.warn { color: var(--red); }
+
+/* Nexyn 00:40.0 rapid vertical checkmark marquee */
+#marquee-layer {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   z-index: 50;
 }
 
-#intro-star {
-  position: absolute;
-  display: none;
-  pointer-events: none;
-}
-
-.intro-kicker {
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--teal);
-  background: var(--mint);
-  padding: 8px 20px;
-  border-radius: 999px;
-  margin-bottom: 24px;
-}
-
-.intro-headline {
-  font-size: 92px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
-  color: var(--ink);
-  text-align: center;
-  max-width: 1480px;
-}
-.intro-headline span.word {
-  display: inline-block;
-  margin: 0 12px;
-}
-.intro-headline span.accent {
-  color: var(--teal);
-}
-.intro-headline span.warn {
-  color: var(--red);
-}
-
-/* Floating compact feature pill (screen space top margin) */
-#callout-pill {
-  position: absolute;
-  top: 26px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: none;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 22px;
-  border-radius: 999px;
-  background: rgba(23, 29, 27, 0.92);
-  color: #FFFFFF;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(185, 239, 230, 0.25);
-  white-space: nowrap;
-  z-index: 60;
-}
-
-#callout-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--gold);
-  display: inline-block;
-}
-
-/* Clean readable bottom caption strip */
-#caption-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 18px;
-  display: none;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 65;
-}
-
-#caption-text {
-  max-width: 1620px;
-  padding: 9px 22px;
-  border-radius: 12px;
-  background: rgba(23, 29, 27, 0.90);
-  color: #F6F7F4;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.28;
-  text-align: center;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
-  letter-spacing: -0.01em;
-}
-
-/* Closing iris wipe to deep civic teal + brand lockup (ZERO fake URLs) */
-#finale-iris {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 44%, #116D63 0%, #0D5C54 48%, #07332E 100%);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 80;
-}
-
-#finale-grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.045;
-  background-image: repeating-radial-gradient(circle at 0 0, rgba(255,255,255,0.6) 0, rgba(0,0,0,0.6) 1px, transparent 2px);
-  background-size: 6px 6px;
-  pointer-events: none;
-}
-
-#finale-content {
-  position: relative;
+#marquee-track {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
-  text-align: center;
+  gap: 28px;
 }
 
-#finale-mark {
+.mq-row {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-size: 86px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.mq-check {
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 14px 32px rgba(13, 92, 84, 0.28);
+  flex-shrink: 0;
 }
 
-#finale-wordmark {
-  font-size: 88px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1;
-}
-#finale-wordmark .bf-b { color: #FFFFFF; }
-#finale-wordmark .bf-f { color: #9DEBE0; }
-
-#finale-sub {
-  font-size: 28px;
-  font-weight: 500;
-  color: #DDF7F2;
-  letter-spacing: -0.01em;
-}
-
-#finale-credit {
-  margin-top: 10px;
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #FFD98A;
-  padding: 10px 26px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 217, 138, 0.35);
-  background: rgba(7, 51, 46, 0.5);
+/* Full-stage Canvas halftone dot-grid radial wipe */
+#halftone-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  z-index: 60;
 }

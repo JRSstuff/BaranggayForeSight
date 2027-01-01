@@ -410,8 +410,8 @@ async function main() {
             if (!Number.isFinite(m)) {
               throw new Error(`__motion returned non-finite value at frame ${i} (t=${t.toFixed(4)}): ${m}`);
             }
-            if (m >= 10) {
-              samples = Math.min(5, Math.max(3, Math.ceil(m / 18)));
+            if (m >= 18) {
+              samples = Math.min(4, Math.max(3, Math.ceil(m / 24)));
             }
           }
 

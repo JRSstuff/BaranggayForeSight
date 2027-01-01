@@ -7,761 +7,848 @@
 
   const W = 1920;
   const H = 1080;
-  const APP_X = 320;
-  const APP_Y = 120;
-  const APP_W = 1280;
 
   let LINES = [];
+  let WORDS = [];
   let TARGETS = null;
   let PAPER_BOXES = null;
-  let DUR = 70.38;
+  let DUR = 67.18;
+  let T = {};
   let CUES = [];
-  let CAM_KEYS = [];
+  let CAM3D = [];
   let HAND_KNOTS = [];
   let CLICKS = [];
-  let T = {}; // named beat times derived straight from lines.json
 
   const $ = (id) => document.getElementById(id);
   const elLattice = $("lattice-canvas");
   const ctxLat = elLattice.getContext("2d");
-  const elWorld = $("world");
-  const elAppStage = $("app-stage");
+  const elTeal = $("teal-stage");
+  const elTealMark = $("teal-mark");
+  const elTealWord = $("teal-wordmark");
+  const elTealTag = $("teal-tagline");
+  const elTealCredit = $("teal-credit");
+
+  const elCam3D = $("camera-3d");
+  const elAppPlane = $("app-plane");
   const elPlateA = $("plate-a");
   const elPlateB = $("plate-b");
-  const elBudgetChip = $("budget-edit-chip");
-  const elBrandRing = $("brand-beacon-ring");
-
-  const elMisprintWrap = $("paper-misprint-wrap");
-  const elMisprintHi = $("misprint-highlight");
-  const elMisprintTag = $("misprint-tag");
-
-  const elCourtWrap = $("paper-court-wrap");
-  const elScanBeam = $("scan-beam");
-  const elRedactLayer = $("redact-layer");
-  const elRedactStamp = $("redact-stamp");
-
-  const elPhone = $("phone-frame");
-  const elPhoneA = $("phone-plate-a");
-  const elPhoneB = $("phone-plate-b");
-
-  const elFxCanvas = $("fx-canvas");
-  const ctxFx = elFxCanvas.getContext("2d");
-
+  const elPlaneFx = $("plane-fx");
+  const ctxFx = elPlaneFx.getContext("2d");
+  const elPopCard = $("pop-card");
+  const elPopImg = $("pop-img");
+  const elBudgetCounter = $("budget-counter");
+  const elBudgetVal = $("bc-val");
   const elCursor = $("cursor-wrap");
   const elRipple = $("click-ripple");
 
-  const elIntro = $("intro-layer");
-  const elIntroStar = $("intro-star");
-  const elIntroKicker = $("intro-kicker");
-  const elIntroHeadline = $("intro-headline");
+  const elMisprint = $("paper-misprint-wrap");
+  const elMisprintMarker = $("misprint-marker");
 
-  const elCallout = $("callout-pill");
-  const elCalloutDot = $("callout-dot");
-  const elCalloutText = $("callout-text");
+  const elCourt = $("paper-court-wrap");
+  const elScanBeam = $("scan-beam");
+  const elRedactLayer = $("redact-layer");
+  const elRedactBadge = $("redact-badge");
 
-  const elCaptionBar = $("caption-bar");
-  const elCaptionText = $("caption-text");
+  const elPhone = $("phone-frame");
+  const elPhoneA = $("phone-a");
+  const elPhoneB = $("phone-b");
 
-  const elFinale = $("finale-iris");
-  const elFinaleMark = $("finale-mark");
-  const elFinaleWord = $("finale-wordmark");
-  const elFinaleSub = $("finale-sub");
-  const elFinaleCredit = $("finale-credit");
+  const elBentoLayer = $("bento-layer");
+  const elPromptPill = $("prompt-pill");
+  const elPromptTyped = $("prompt-typed");
 
-  // Map a 1280x800 (or 1280x1320) DOM target rect into world coordinates.
-  function wr(r) {
-    if (!r) return { x: APP_X + 640, y: APP_Y + 400, w: 80, h: 40 };
-    return { x: APP_X + r.x, y: APP_Y + r.y, w: r.w, h: r.h };
-  }
-  function wc(r) {
-    const b = wr(r);
-    return [b.x + b.w / 2, b.y + b.h / 2];
+  const elTypeLayer = $("type-layer");
+  const elTypeStar = $("type-star");
+  const elTypeHead = $("type-headline");
+
+  const elMarqueeLayer = $("marquee-layer");
+  const elMarqueeTrack = $("marquee-track");
+
+  const elHalftone = $("halftone-canvas");
+  const ctxHT = elHalftone.getContext("2d");
+
+  let curA = "", curB = "";
+  function setPlate(el, src, which) {
+    if (which === "a" && curA !== src) { el.src = src; curA = src; }
+    if (which === "b" && curB !== src) { el.src = src; curB = src; }
   }
 
   function preloadImg(src) {
-    return new Promise((resolve) => {
+    return new Promise((res) => {
       const im = new Image();
-      im.onload = () => resolve(im);
-      im.onerror = () => resolve(im);
+      im.onload = () => res(im);
+      im.onerror = () => res(im);
       im.src = src;
     });
   }
 
-  let curPlateA = "";
-  let curPlateB = "";
-  function setPlate(el, src, which) {
-    if (which === "a" && curPlateA !== src) { el.src = src; curPlateA = src; }
-    if (which === "b" && curPlateB !== src) { el.src = src; curPlateB = src; }
+  // Fuzzy keyword lookup against REAL faster-whisper word timestamps
+  function wordAt(regex, afterT = 0, fallback = afterT + 0.5) {
+    for (const w of WORDS) {
+      if (w.s >= afterT - 0.12 && regex.test(w.w)) return w.s;
+    }
+    return fallback;
   }
 
-  function drawLattice(cam) {
-    const g = OM.lattice(cam, { depth: 1.25, spacing: 54, px: 1.6, W, H });
-    ctxLat.setTransform(1, 0, 0, 1, 0, 0);
+  // Center of a DOM-measured rect inside the 1280px app plane
+  function rc(r) {
+    if (!r) return [640, 400];
+    return [r.x + r.w / 2, r.y + r.h / 2];
+  }
+
+  // 3D Camera keyframe interpolator:
+  //   fx, fy: focus point inside the 1280x800 (or 1280x1320) plane centered on screen
+  //   zoom: scale factor (1.0 - 2.9x)
+  //   rx, ry, rz: 3D diagonal "magazine" perspective tilt angles in degrees
+  //   ox, oy: optional screen offset (px)
+  function evalCam3D(t) {
+    if (!CAM3D.length) return { fx: 640, fy: 400, zoom: 1, rx: 0, ry: 0, rz: 0, ox: 0, oy: 0 };
+    if (t <= CAM3D[0].t) return { ...CAM3D[0] };
+    const last = CAM3D[CAM3D.length - 1];
+    if (t >= last.t) return { ...last };
+    let i = 0;
+    while (CAM3D[i + 1].t < t) i++;
+    const a = CAM3D[i], b = CAM3D[i + 1];
+    const fn = b.curve || OM.ease.cubicInOut;
+    const k = fn(OM.seg(t, a.t, b.t));
+    return {
+      fx: OM.lerp(a.fx, b.fx, k),
+      fy: OM.lerp(a.fy, b.fy, k),
+      zoom: Math.exp(OM.lerp(Math.log(Math.max(0.2, a.zoom)), Math.log(Math.max(0.2, b.zoom)), k)),
+      rx: OM.lerp(a.rx ?? 0, b.rx ?? 0, k),
+      ry: OM.lerp(a.ry ?? 0, b.ry ?? 0, k),
+      rz: OM.lerp(a.rz ?? 0, b.rz ?? 0, k),
+      ox: OM.lerp(a.ox ?? 0, b.ox ?? 0, k),
+      oy: OM.lerp(a.oy ?? 0, b.oy ?? 0, k),
+    };
+  }
+
+  function applyCam3D(c) {
+    // Shift plane so (fx, fy) sits at screen center (640, 400 inside #camera-3d), then apply 3D diagonal magazine tilt + zoom!
+    const tx = (640 - c.fx) * c.zoom + c.ox;
+    const ty = (400 - c.fy) * c.zoom + c.oy;
+    elCam3D.style.transform =
+      `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0px) ` +
+      `rotateZ(${c.rz.toFixed(3)}deg) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg) ` +
+      `scale(${c.zoom.toFixed(4)})`;
+    // Keep subtle parallax lattice aligned with camera focus
+    drawLattice(c);
+  }
+
+  function drawLattice(c) {
     ctxLat.clearRect(0, 0, W, H);
-    ctxLat.setTransform(...g.matrix);
-    ctxLat.fillStyle = "rgba(13, 92, 84, 0.14)";
-    for (let x = g.x0; x <= g.x1; x += g.spacing) {
-      for (let y = g.y0; y <= g.y1; y += g.spacing) {
+    const sp = 56;
+    const ox = (-(c.fx - 640) * 0.25) % sp;
+    const oy = (-(c.fy - 400) * 0.25) % sp;
+    ctxLat.fillStyle = "rgba(13, 92, 84, 0.12)";
+    for (let x = ox - sp; x < W + sp; x += sp) {
+      for (let y = oy - sp; y < H + sp; y += sp) {
         ctxLat.beginPath();
-        ctxLat.arc(x, y, g.r, 0, Math.PI * 2);
+        ctxLat.arc(x, y, 1.5, 0, Math.PI * 2);
         ctxLat.fill();
       }
     }
-    ctxLat.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  // Exact Nexyn 00:10.0 / 00:44.5 Canvas halftone dot-grid radial wipe
+  function drawHalftoneWipe(progress, color = "#0D5C54") {
+    ctxHT.clearRect(0, 0, W, H);
+    if (progress <= 0.001 || progress >= 0.999) return;
+    const cols = 32;
+    const rows = 18;
+    const cellW = W / cols;
+    const cellH = H / rows;
+    const maxR = Math.hypot(cellW, cellH) * 0.72;
+    const cx = W / 2, cy = H / 2;
+    const maxDist = Math.hypot(cx, cy);
+    ctxHT.fillStyle = color;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const px = (c + 0.5) * cellW;
+        const py = (r + 0.5) * cellH;
+        const dNorm = Math.hypot(px - cx, py - cy) / maxDist;
+        const local = OM.clamp((progress * 1.65 - dNorm * 0.72) / 0.52);
+        if (local <= 0) continue;
+        const rad = maxR * OM.ease.expoOut(local);
+        ctxHT.beginPath();
+        ctxHT.arc(px, py, rad, 0, Math.PI * 2);
+        ctxHT.fill();
+      }
+    }
   }
 
   function buildRedactBars() {
     elRedactLayer.innerHTML = "";
-    const cw = 576, ch = 1024;
-    const reds = PAPER_BOXES.court.redactions;
-    reds.forEach((item) => {
+    const cw = 620, ch = 1102;
+    PAPER_BOXES.court.redactions.forEach((item) => {
       const [nx, ny, nw, nh] = item.box;
       const div = document.createElement("div");
       div.className = "redact-bar";
       div.id = `rb-${item.id}`;
-      // Expand slightly so label fits boldly & covers the full text line
-      const px = Math.max(4, nx * cw - 10);
-      const py = Math.max(4, ny * ch - 4);
-      const pw = Math.max(118, nw * cw + 24);
-      const ph = Math.max(28, nh * ch + 10);
-      div.style.left = `${px}px`;
-      div.style.top = `${py}px`;
-      div.style.width = `${pw}px`;
-      div.style.height = `${ph}px`;
-      div.style.transform = `rotate(-2.2deg)`;
+      div.style.left = `${Math.max(4, nx * cw - 12)}px`;
+      div.style.top = `${Math.max(4, ny * ch - 5)}px`;
+      div.style.width = `${Math.max(126, nw * cw + 26)}px`;
+      div.style.height = `${Math.max(30, nh * ch + 12)}px`;
       div.textContent = item.label;
       elRedactLayer.appendChild(div);
     });
   }
 
+  function buildBentoCards() {
+    // Crop 4 real regions from 01-home.png: Annual budget, Needs attention, All intact, Fund limits
+    const specs = [
+      { id: "bc-1", crop: TARGETS.homeCards.budgetCard, w: 300, h: 196, x: 240, y: 185 },
+      { id: "bc-2", crop: TARGETS.homeCards.attentionCard, w: 300, h: 196, x: 1380, y: 170 },
+      { id: "bc-3", crop: TARGETS.homeCards.recordsCard, w: 300, h: 196, x: 270, y: 690 },
+      { id: "bc-4", crop: TARGETS.homeCards.fundLimitsCard, w: 330, h: 360, x: 1350, y: 540 },
+    ];
+    specs.forEach((s) => {
+      const el = $(s.id);
+      const img = el.querySelector("img");
+      const scale = s.w / s.crop.w;
+      el.style.width = `${s.w}px`;
+      el.style.height = `${s.h}px`;
+      img.style.width = `${1280 * scale}px`;
+      img.style.left = `${-s.crop.x * scale}px`;
+      img.style.top = `${-s.crop.y * scale}px`;
+      el.dataset.tx = String(s.x);
+      el.dataset.ty = String(s.y);
+    });
+  }
+
+  function drawMarkerFill(rect, t, t0, t1, color, alpha = 0.24) {
+    if (t < t0 || t > t1 + 0.35) return;
+    const drawK = OM.ease.expoOut(OM.seg(t, t0, t0 + 0.30));
+    const fadeOut = 1 - OM.seg(t, t1, t1 + 0.35);
+    ctxFx.save();
+    ctxFx.globalAlpha = alpha * fadeOut;
+    ctxFx.fillStyle = color;
+    ctxFx.beginPath();
+    ctxFx.roundRect(rect.x, rect.y, rect.w * drawK, rect.h, 8);
+    ctxFx.fill();
+    ctxFx.restore();
+  }
+
   function buildTimeline() {
     const byId = Object.fromEntries(LINES.map((l) => [l.id, l]));
     const L = (id) => byId[id] || { start: 0, end: 5 };
+    const b1 = L("b1"), b2 = L("b2"), b3 = L("b3"), b4 = L("b4"), b5 = L("b5");
+    const b6 = L("b6"), b7 = L("b7"), b8 = L("b8"), b9 = L("b9"), b10 = L("b10"), b11 = L("b11");
 
-    const s1 = L("s1"), s2 = L("s2"), s3 = L("s3"), s4 = L("s4");
-    const s5 = L("s5"), s6 = L("s6"), s7 = L("s7"), s8 = L("s8");
-
+    // Exact acoustic timestamps directly from faster-whisper words.json!
     T = {
-      s1Start: 0,
-      misprintIn: 2.1,
-      misprintFocus: 3.1,
-      s1End: s2.start - 0.12,
+      b1Start: 0.0,
+      wTypo: wordAt(/typo/i, b1.start, 2.16),
+      wAudit: wordAt(/audit/i, b1.start, 3.34),
 
-      s2Start: s2.start - 0.12,
-      homeBeacon: s2.start + 0.35,
-      homeKpiHold: s2.start + 1.15,
-      homeUrgentFocus: s2.start + 3.4,
-      clickBudget: s2.end - 0.1,
+      b2Start: b2.start,
+      wCatch: wordAt(/catch/i, b2.start, 4.84),
+      b2ZoomOut: b2.end - 0.15,
 
-      s3Start: s2.end,
-      clickEditLaptop: s3.start + 1.55,
-      budgetFlip: s3.start + 2.35,
-      dv014Hold: s3.start + 3.15,
-      clickAddPaper: s3.end - 0.08,
+      ht1Start: b2.end - 0.28,
+      ht1Mid: b3.start - 0.05,
+      ht1End: b3.start + 0.28,
+      b3Drop: b3.start,
+      wBF: wordAt(/foresight|bering|barang/i, b3.start, 7.25),
 
-      s4Start: s3.end,
-      clickDropZone: s4.start + 1.15,
-      courtDrop: s4.start + 1.35,
-      scanStart: s4.start + 2.25,
-      scanEnd: s4.start + 5.75,
-      slamEmail: s4.start + 3.10,
-      slamPhone: s4.start + 3.38,
-      slamCase: s4.start + 3.72,
-      slamName: s4.start + 4.10,
-      stampIn: s4.start + 4.75,
-      courtExit: s4.start + 6.4,
-      intakeRedactedHold: s4.start + 6.85,
-      clickRecords: s4.end - 0.08,
+      b4Start: b4.start - 0.15,
+      bentoIn: b4.start - 0.05,
+      b4HomeIn: b4.start + 1.45,
+      b4HomeEnd: b5.start - 0.10,
 
-      s5Start: s4.end,
-      clickTestTamper: s5.start + 1.85,
-      tamperFlip: s5.start + 2.02,
-      tamperHold: s5.start + 2.65,
-      clickRestore: s5.start + 5.35,
-      restoreFlip: s5.start + 5.52,
-      clickAssistant: s5.end - 0.08,
+      b5Start: b5.start - 0.10,
+      wCut: wordAt(/^cut/i, b5.start, 14.75),
+      w80: wordAt(/80|\$80|eighty/i, b5.start, 16.14),
+      w65: wordAt(/65|\$65|sixty/i, b5.start, 17.16),
+      wOutdated: wordAt(/outdated/i, b5.start, 21.66),
+      b5End: b6.start - 0.10,
 
-      s6Start: s5.end,
-      assistTopHold: s6.start + 0.65,
-      assistCardFocus: s6.start + 2.65,
-      assistWideHold: s6.start + 5.15,
-      clickBrief: s6.end - 0.08,
+      b6Start: b6.start - 0.10,
+      wSnap: wordAt(/snap/i, b6.start, 24.50),
+      wReads: wordAt(/reads/i, b6.start, 26.70),
+      wEmails: wordAt(/e-?mails?|mail/i, b6.start, 28.88),
+      wPhone: wordAt(/phone/i, b6.start, 29.74),
+      wCase: wordAt(/case/i, b6.start, 30.52),
+      wNames: wordAt(/names?/i, b6.start, 31.92),
+      wRA: wordAt(/10173|r\.?a|republic/i, b6.start, 32.50),
+      b6End: b7.start - 0.10,
 
-      s7Start: s6.end,
-      briefQ1Hold: s7.start + 0.85,
-      briefQ23Hold: s7.start + 3.15,
-      clickBisaya: s7.start + 5.25,
-      briefBisayaFlip: s7.start + 5.42,
-      phoneIn: s7.start + 6.25,
-      phoneSwapHome: s7.start + 7.75,
+      b7Start: b7.start - 0.10,
+      wClickTamper: wordAt(/click/i, b7.start, 37.24),
+      wChange: wordAt(/change/i, b7.start, 38.58),
+      b7End: b8.start - 0.10,
 
-      s8Start: s8.start - 0.12,
-      irisDone: s8.start + 0.62,
+      b8Start: b8.start - 0.10,
+      wAsk: wordAt(/ask/i, b8.start, 39.54),
+      wCheck: wordAt(/check|live/i, b8.start, 43.96),
+      wHighlight: wordAt(/highlight|flagged/i, b8.start, 45.06),
+      b8End: b9.start - 0.10,
+
+      b9Start: b9.start - 0.10,
+      wHappening: wordAt(/happening/i, b9.start, 51.24),
+      wNext: wordAt(/next/i, b9.start, 52.50),
+      wNow: wordAt(/\bnow\b|\bdo\b/i, b9.start + 4.5, 53.30),
+
+      b10Start: b10.start - 0.15,
+      wBisaya: wordAt(/bisia|bisaya|cebuano/i, b10.start, 54.74),
+      wMobile: wordAt(/mobile/i, b10.start, 57.00),
+      b10End: b11.start - 0.12,
+
+      b11Start: b11.start - 0.12,
+      wAssisted: wordAt(/assisted/i, b11.start, 58.52),
+      wOffline: wordAt(/offline/i, b11.start, 59.14),
+      wBlocks: wordAt(/block/i, b11.start, 60.30),
+      ht2Start: wordAt(/foresight|bering|barang/i, b11.start + 2.5, 61.74) - 0.32,
+      ht2Mid: wordAt(/foresight|bering|barang/i, b11.start + 2.5, 61.74),
+      ht2End: wordAt(/foresight|bering|barang/i, b11.start + 2.5, 61.74) + 0.30,
+      wClear: wordAt(/clear/i, b11.start + 3.5, 62.88),
       end: DUR,
     };
 
-    // Exact DOM-measured centers for dead-center clicks
-    const cNavBudget = wc(TARGETS.home.navBudget);
-    const cEditLaptop = wc(TARGETS.vouchersBefore.editLaptopBtn);
-    const cNavIntake = wc(TARGETS.vouchersAfter.navIntake);
-    const cDropZone = wc(TARGETS.intakeEmpty.dropZone);
-    const cNavRecords = wc(TARGETS.intakeRedacted.navRecords);
-    const cTestTamper = wc(TARGETS.ledgerIntact.testTamperBtn);
-    const cRestore = wc(TARGETS.ledgerTampered.restoreBtn);
-    const cNavAssistant = wc(TARGETS.ledgerTampered.navAssistant);
-    const cNavBrief = wc(TARGETS.assistant.navBrief);
-    const cBisaya = wc(TARGETS.briefEn.langBisayaBtn);
+    const cEditLaptop = rc(TARGETS.vouchersBefore.editLaptopBtn);
+    const cTestTamper = rc(TARGETS.ledgerIntact.testTamperBtn);
+    const cBisaya = rc(TARGETS.briefEn.langBisayaBtn);
 
-    // Pure 2D camera keyframes (dead-still on every read window!)
-    CAM_KEYS = [
-      // s1: intro & real sanitized misprint paper zoomed straight onto 80,000.00
-      { t: 0.0, x: 960, y: 540, zoom: 1.0 },
-      { t: T.misprintIn, x: 960, y: 540, zoom: 1.0 },
-      { t: T.misprintFocus, x: 985, y: 615, zoom: 1.38, curve: OM.ease.expoOut },
-      { t: T.s1End - 0.1, x: 985, y: 615, zoom: 1.38 },
+    // 3D DIAGONAL MAGAZINE PERSPECTIVE + MACRO WORD ZOOM CAMERA TRACK
+    CAM3D = [
+      // b1: angled sanitized summary misprint zoomed straight onto 80,000.00!
+      { t: 0.0, fx: 640, fy: 400, zoom: 1.0, rx: 10, ry: -14, rz: -3, ox: 0, oy: 0 },
+      { t: T.wTypo - 0.1, fx: 640, fy: 540, zoom: 1.32, rx: 11, ry: -15, rz: -4, ox: 0, oy: 0 },
+      { t: T.wAudit + 0.15, fx: 685, fy: 605, zoom: 1.98, rx: 9, ry: -12, rz: -3, ox: 0, oy: 0, curve: OM.ease.expoOut },
+      { t: b2.start, fx: 685, fy: 605, zoom: 2.02, rx: 9, ry: -12, rz: -3, ox: 0, oy: 0 },
 
-      // s2: real Home dashboard (dead-still KPI + urgent card hold)
-      { t: T.s2Start + 0.55, x: 960, y: 520, zoom: 1.04, curve: OM.ease.expoInOut },
-      { t: T.homeKpiHold, x: 960, y: 490, zoom: 1.16, curve: OM.ease.cubicInOut },
-      { t: T.homeUrgentFocus - 0.35, x: 960, y: 490, zoom: 1.16 },
-      { t: T.homeUrgentFocus + 0.35, x: 890, y: 660, zoom: 1.32, curve: OM.ease.cubicInOut },
-      { t: T.clickBudget - 0.55, x: 890, y: 660, zoom: 1.32 },
-      { t: T.clickBudget - 0.05, x: 640, y: 460, zoom: 1.10, curve: OM.ease.cubicInOut },
+      // b4: real Home dashboard enters cleanly then sweeps diagonally like a glossy magazine
+      { t: T.b4HomeIn, fx: 640, fy: 360, zoom: 1.06, rx: 7, ry: -12, rz: -2, ox: 0, oy: 0 },
+      { t: T.b4HomeEnd, fx: 720, fy: 380, zoom: 1.48, rx: 11, ry: -17, rz: -3.5, ox: 0, oy: -10, curve: OM.ease.cubicInOut },
 
-      // s3: real Vouchers -> click Edit laptop budget -> whip to DV-2026-014 Outdated & over
-      { t: T.s3Start + 0.45, x: 1020, y: 420, zoom: 1.24, curve: OM.ease.cubicInOut },
-      { t: T.budgetFlip - 0.05, x: 1020, y: 420, zoom: 1.24 },
-      { t: T.dv014Hold, x: 1045, y: 785, zoom: 1.48, curve: OM.ease.expoOut },
-      { t: T.clickAddPaper - 0.75, x: 1045, y: 785, zoom: 1.48 },
-      { t: T.clickAddPaper - 0.12, x: 740, y: 420, zoom: 1.05, curve: OM.ease.cubicInOut },
+      // b5: MACRO 2.6x zoom onto Edit laptop budget -> diagonal whip to DV-2026-014 Outdated & over!
+      { t: T.b5Start + 0.35, fx: cEditLaptop[0] - 40, fy: cEditLaptop[1] + 20, zoom: 2.25, rx: 6, ry: -10, rz: -1.5, ox: 0, oy: 0, curve: OM.ease.expoOut },
+      { t: T.w65 + 0.45, fx: cEditLaptop[0] - 40, fy: cEditLaptop[1] + 20, zoom: 2.38, rx: 5, ry: -8, rz: -1.2, ox: 0, oy: 0 },
+      { t: T.wOutdated - 0.15, fx: 870, fy: 688, zoom: 2.05, rx: 9, ry: 12, rz: 2.2, ox: 0, oy: 0, curve: OM.ease.expoInOut },
+      { t: T.b5End, fx: 895, fy: 690, zoom: 2.22, rx: 8, ry: 11, rz: 2.0, ox: 0, oy: 0 },
 
-      // s4: real Add paper -> dramatic court notice photo drop + RA 10173 redaction -> real Privacy check
-      { t: T.s4Start + 0.45, x: 960, y: 515, zoom: 1.06, curve: OM.ease.cubicInOut },
-      { t: T.courtDrop + 0.25, x: 960, y: 460, zoom: 1.12, curve: OM.ease.cubicInOut },
-      { t: T.slamEmail - 0.15, x: 960, y: 390, zoom: 1.46, curve: OM.ease.cubicInOut },
-      { t: T.stampIn, x: 960, y: 390, zoom: 1.46 },
-      { t: T.courtExit - 0.1, x: 960, y: 520, zoom: 1.04, curve: OM.ease.cubicInOut },
-      { t: T.intakeRedactedHold, x: 1045, y: 385, zoom: 1.32, curve: OM.ease.cubicInOut },
-      { t: T.clickRecords - 0.65, x: 1045, y: 385, zoom: 1.32 },
-      { t: T.clickRecords - 0.1, x: 640, y: 480, zoom: 1.08, curve: OM.ease.cubicInOut },
+      // b6: court notice photo in 3D diagonal -> tight zoom for the 4 RA 10173 slams -> real redacted screen
+      { t: T.b6Start + 0.25, fx: 640, fy: 260, zoom: 1.08, rx: 8, ry: -11, rz: -2, ox: 0, oy: 0, curve: OM.ease.cubicInOut },
+      { t: T.wReads - 0.1, fx: 640, fy: 230, zoom: 1.56, rx: 8, ry: -12, rz: -2.2, ox: 0, oy: 0, curve: OM.ease.cubicInOut },
+      { t: T.wNames + 0.35, fx: 640, fy: 230, zoom: 1.72, rx: 6, ry: -9, rz: -1.8, ox: 0, oy: 0 },
+      { t: T.wRA + 0.15, fx: 760, fy: 235, zoom: 1.48, rx: 8, ry: -13, rz: -2.2, ox: 0, oy: 0, curve: OM.ease.expoInOut },
+      { t: T.b6End, fx: 760, fy: 235, zoom: 1.56, rx: 7, ry: -11, rz: -1.8, ox: 0, oy: 0 },
 
-      // s5: real Records -> Test tamper -> crimson banner & Changed row -> Restore
-      { t: T.s5Start + 0.45, x: 1020, y: 400, zoom: 1.14, curve: OM.ease.cubicInOut },
-      { t: T.tamperHold, x: 1025, y: 515, zoom: 1.24, curve: OM.ease.cubicInOut },
-      { t: T.clickRestore - 0.55, x: 1025, y: 515, zoom: 1.24 },
-      { t: T.restoreFlip + 0.55, x: 1020, y: 400, zoom: 1.12, curve: OM.ease.cubicInOut },
-      { t: T.clickAssistant - 0.08, x: 680, y: 485, zoom: 1.06, curve: OM.ease.cubicInOut },
+      // b7: macro zoom straight onto Test tamper -> diagonal crimson File change detected!
+      { t: T.b7Start + 0.35, fx: cTestTamper[0] - 80, fy: cTestTamper[1] + 10, zoom: 2.15, rx: 6, ry: -11, rz: -1.8, ox: 0, oy: 0, curve: OM.ease.expoOut },
+      { t: T.wClickTamper + 0.15, fx: cTestTamper[0] - 80, fy: cTestTamper[1] + 10, zoom: 2.15, rx: 6, ry: -11, rz: -1.8, ox: 0, oy: 0 },
+      { t: T.wChange + 0.15, fx: 740, fy: 410, zoom: 1.38, rx: 9, ry: -14, rz: -2.6, ox: 0, oy: 0, curve: OM.ease.expoOut },
+      { t: T.b7End, fx: 740, fy: 410, zoom: 1.44, rx: 8, ry: -13, rz: -2.4, ox: 0, oy: 0 },
 
-      // s6: real AI Assistant chat -> Checked vouchers + DV-2026-018 highlight card
-      { t: T.s6Start + 0.45, x: 980, y: 495, zoom: 1.18, curve: OM.ease.cubicInOut },
-      { t: T.assistCardFocus - 0.25, x: 980, y: 495, zoom: 1.18 },
-      { t: T.assistCardFocus + 0.35, x: 935, y: 540, zoom: 1.44, curve: OM.ease.cubicInOut },
-      { t: T.assistWideHold - 0.45, x: 935, y: 540, zoom: 1.44 },
-      { t: T.assistWideHold + 0.35, x: 980, y: 440, zoom: 1.08, curve: OM.ease.cubicInOut },
-      { t: T.clickBrief - 0.08, x: 740, y: 500, zoom: 1.04, curve: OM.ease.cubicInOut },
+      // b8: diagonal AI Assistant sweep lifting DV-2026-018 highlight card forward!
+      { t: T.b8Start + 1.35, fx: 760, fy: 350, zoom: 1.32, rx: 8, ry: -13, rz: -2.2, ox: 0, oy: 0 },
+      { t: T.wCheck, fx: 640, fy: 355, zoom: 1.85, rx: 9, ry: -15, rz: -2.8, ox: 0, oy: 0, curve: OM.ease.cubicInOut },
+      { t: T.wHighlight + 0.1, fx: 600, fy: 425, zoom: 2.02, rx: 10, ry: -16, rz: -3.2, ox: 0, oy: 0, curve: OM.ease.expoOut },
+      { t: T.b8End, fx: 600, fy: 425, zoom: 2.08, rx: 9, ry: -15, rz: -3.0, ox: 0, oy: 0 },
 
-      // s7: FULL 1-page A4 Brief (1280x1320 plate) pan through ALL 3 questions -> click Bisaya -> mobile phone companion
-      { t: T.briefQ1Hold, x: 1060, y: 590, zoom: 1.24, curve: OM.ease.cubicInOut },
-      { t: T.briefQ23Hold - 0.55, x: 1060, y: 590, zoom: 1.24 },
-      { t: T.briefQ23Hold + 0.35, x: 1060, y: 925, zoom: 1.22, curve: OM.ease.cubicInOut },
-      { t: T.clickBisaya - 0.75, x: 1060, y: 925, zoom: 1.22 },
-      { t: T.clickBisaya - 0.15, x: 1080, y: 430, zoom: 1.12, curve: OM.ease.cubicInOut },
-      { t: T.phoneIn - 0.25, x: 1080, y: 430, zoom: 1.12 },
-      { t: T.phoneIn + 0.55, x: 1175, y: 585, zoom: 0.84, curve: OM.ease.expoOut },
-      { t: T.s8Start, x: 1175, y: 585, zoom: 0.84 },
+      // b9: THE SIGNATURE 3D DIAGONAL MAGAZINE READING SWEEP across the FULL 1-page A4 Brief!
+      { t: T.b9Start + 0.35, fx: 760, fy: 360, zoom: 1.18, rx: 13, ry: -18, rz: -4.2, ox: 0, oy: 20, curve: OM.ease.expoOut },
+      { t: T.wHappening, fx: 750, fy: 530, zoom: 1.72, rx: 14, ry: -17, rz: -4.0, ox: 0, oy: 10, curve: OM.ease.expoOut },
+      { t: T.wNext, fx: 755, fy: 735, zoom: 1.74, rx: 13, ry: -16, rz: -3.6, ox: 0, oy: 10, curve: OM.ease.cubicInOut },
+      { t: T.wNow, fx: 755, fy: 945, zoom: 1.72, rx: 12, ry: -15, rz: -3.2, ox: 0, oy: 10, curve: OM.ease.cubicInOut },
+
+      // b10: whip diagonally up to Bisaya button -> click -> ease out beside REAL mobile phone!
+      { t: T.wBisaya - 0.15, fx: cBisaya[0] - 80, fy: cBisaya[1] + 55, zoom: 1.95, rx: 8, ry: -12, rz: -2.0, ox: 0, oy: 0, curve: OM.ease.expoOut },
+      { t: T.wBisaya + 0.45, fx: cBisaya[0] - 80, fy: cBisaya[1] + 55, zoom: 1.95, rx: 8, ry: -12, rz: -2.0, ox: 0, oy: 0 },
+      { t: T.wMobile - 0.05, fx: 960, fy: 510, zoom: 0.90, rx: 6, ry: -10, rz: -1.8, ox: 0, oy: 0, curve: OM.ease.expoOut },
+      { t: T.b10End, fx: 980, fy: 520, zoom: 0.92, rx: 5, ry: -9, rz: -1.5, ox: 0, oy: 0 },
     ];
 
-    // Continuous cursor spline targeting EXACT dead-center coordinates from targets.json
+    // Dead-center cursor coordinates inside the 1280px app plane
     HAND_KNOTS = [
-      { t: T.s2Start + 2.2, x: 920, y: 610 },
-      { t: T.clickBudget - 0.08, x: cNavBudget[0], y: cNavBudget[1] },
-      { t: T.clickBudget + 0.18, x: cNavBudget[0], y: cNavBudget[1] },
-      { t: T.clickEditLaptop - 0.08, x: cEditLaptop[0], y: cEditLaptop[1] },
-      { t: T.clickEditLaptop + 0.20, x: cEditLaptop[0], y: cEditLaptop[1] },
-      { t: T.dv014Hold + 0.8, x: 1080, y: 810 },
-      { t: T.clickAddPaper - 0.08, x: cNavIntake[0], y: cNavIntake[1] },
-      { t: T.clickAddPaper + 0.18, x: cNavIntake[0], y: cNavIntake[1] },
-      { t: T.clickDropZone - 0.08, x: cDropZone[0], y: cDropZone[1] },
-      { t: T.clickDropZone + 0.18, x: cDropZone[0], y: cDropZone[1] },
-      { t: T.intakeRedactedHold + 1.4, x: 980, y: 380 },
-      { t: T.clickRecords - 0.08, x: cNavRecords[0], y: cNavRecords[1] },
-      { t: T.clickRecords + 0.18, x: cNavRecords[0], y: cNavRecords[1] },
-      { t: T.clickTestTamper - 0.08, x: cTestTamper[0], y: cTestTamper[1] },
-      { t: T.clickTestTamper + 0.18, x: cTestTamper[0], y: cTestTamper[1] },
-      { t: T.clickRestore - 0.08, x: cRestore[0], y: cRestore[1] },
-      { t: T.clickRestore + 0.18, x: cRestore[0], y: cRestore[1] },
-      { t: T.clickAssistant - 0.08, x: cNavAssistant[0], y: cNavAssistant[1] },
-      { t: T.clickAssistant + 0.18, x: cNavAssistant[0], y: cNavAssistant[1] },
-      { t: T.assistWideHold + 0.5, x: 1020, y: 310 },
-      { t: T.clickBrief - 0.08, x: cNavBrief[0], y: cNavBrief[1] },
-      { t: T.clickBrief + 0.18, x: cNavBrief[0], y: cNavBrief[1] },
-      { t: T.clickBisaya - 0.08, x: cBisaya[0], y: cBisaya[1] },
-      { t: T.clickBisaya + 0.22, x: cBisaya[0], y: cBisaya[1] },
+      { t: T.b5Start + 0.1, x: cEditLaptop[0] - 110, y: cEditLaptop[1] + 90 },
+      { t: T.wCut + 0.05, x: cEditLaptop[0], y: cEditLaptop[1] },
+      { t: T.wCut + 0.35, x: cEditLaptop[0], y: cEditLaptop[1] },
+      { t: T.b7Start + 0.1, x: cTestTamper[0] - 120, y: cTestTamper[1] + 80 },
+      { t: T.wClickTamper - 0.02, x: cTestTamper[0], y: cTestTamper[1] },
+      { t: T.wClickTamper + 0.25, x: cTestTamper[0], y: cTestTamper[1] },
+      { t: T.b10Start + 0.1, x: cBisaya[0] - 90, y: cBisaya[1] + 90 },
+      { t: T.wBisaya - 0.02, x: cBisaya[0], y: cBisaya[1] },
+      { t: T.wBisaya + 0.30, x: cBisaya[0], y: cBisaya[1] },
     ];
+    CLICKS = [T.wCut + 0.05, T.wClickTamper, T.wBisaya];
 
-    CLICKS = [
-      T.clickBudget,
-      T.clickEditLaptop,
-      T.clickAddPaper,
-      T.clickDropZone,
-      T.clickRecords,
-      T.clickTestTamper,
-      T.clickRestore,
-      T.clickAssistant,
-      T.clickBrief,
-      T.clickBisaya,
-    ];
-
+    // SFX locked directly to Faster-Whisper word hits + 120 BPM bass drop!
     CUES = [
-      { t: 0.15, type: "whoosh" },
-      { t: T.misprintIn, type: "whoosh" },
-      { t: T.misprintFocus, type: "alert" },
-      { t: T.s2Start + 0.1, type: "whoosh" },
-      { t: T.clickBudget, type: "click" },
-      { t: T.clickEditLaptop, type: "click" },
-      { t: T.budgetFlip, type: "alert" },
-      { t: T.clickAddPaper, type: "click" },
-      { t: T.clickDropZone, type: "click" },
-      { t: T.courtDrop, type: "snap" },
-      { t: T.scanStart, type: "scan" },
-      { t: T.slamEmail, type: "snap" },
-      { t: T.slamPhone, type: "snap" },
-      { t: T.slamCase, type: "snap" },
-      { t: T.slamName, type: "snap" },
-      { t: T.stampIn, type: "chime" },
-      { t: T.clickRecords, type: "click" },
-      { t: T.clickTestTamper, type: "click" },
-      { t: T.tamperFlip, type: "alert" },
-      { t: T.clickRestore, type: "click" },
-      { t: T.restoreFlip, type: "chime" },
-      { t: T.clickAssistant, type: "click" },
-      { t: T.assistCardFocus, type: "pop" },
-      { t: T.clickBrief, type: "click" },
-      { t: T.clickBisaya, type: "click" },
-      { t: T.briefBisayaFlip, type: "sparkle" },
-      { t: T.phoneIn, type: "whoosh" },
-      { t: T.s8Start, type: "whoosh" },
-      { t: T.irisDone + 0.2, type: "chime" },
+      { t: 0.08, type: "whoosh" },
+      { t: T.wTypo, type: "whoosh" },
+      { t: T.wAudit, type: "alert" },
+      { t: T.b2Start, type: "whoosh" },
+      { t: T.ht1Start, type: "riser", dur: 0.45 },
+      { t: T.b3Drop, type: "drop" },
+      { t: T.bentoIn, type: "pop" },
+      { t: T.b4HomeIn, type: "whoosh" },
+      { t: T.wCut + 0.05, type: "click" },
+      { t: T.w80, type: "tick" },
+      { t: T.w65, type: "tick" },
+      { t: T.wOutdated, type: "alert" },
+      { t: T.wSnap, type: "snap" },
+      { t: T.wReads, type: "scan", dur: 0.8 },
+      { t: T.wEmails, type: "snap" },
+      { t: T.wPhone, type: "snap" },
+      { t: T.wCase, type: "snap" },
+      { t: T.wNames, type: "snap" },
+      { t: T.wRA, type: "chime" },
+      { t: T.wClickTamper, type: "click" },
+      { t: T.wChange, type: "alert" },
+      { t: T.wAsk, type: "pop" },
+      { t: T.wHighlight, type: "alert" },
+      { t: T.wHappening, type: "tick" },
+      { t: T.wNext, type: "tick" },
+      { t: T.wNow, type: "tick" },
+      { t: T.wBisaya, type: "click" },
+      { t: T.wBisaya + 0.14, type: "sparkle" },
+      { t: T.wMobile, type: "whoosh" },
+      { t: T.wAssisted, type: "pop" },
+      { t: T.wOffline, type: "pop" },
+      { t: T.wBlocks, type: "pop" },
+      { t: T.ht2Mid, type: "chime" },
     ];
   }
 
-  function renderIntro(t) {
-    if (t >= T.misprintIn + 0.35) {
-      elIntro.style.display = "none";
+  function renderTypeInterludes(t) {
+    // Interlude 1 (b1 opening: Nexyn 00:00 macro word zoom-out + curved beacon star!)
+    if (t < T.wTypo + 0.12) {
+      elTypeLayer.style.display = "flex";
+      const kMacro = OM.ease.expoOut(OM.seg(t, 0.0, 0.62));
+      const exit = OM.sstep(T.wTypo - 0.18, T.wTypo + 0.12, t);
+      elTypeLayer.style.opacity = String(1 - exit);
+      elTypeHead.style.transform = `scale(${OM.lerp(4.4, 1.0, kMacro).toFixed(3)})`;
+      const words = [
+        { txt: "One", t0: 0.02, cls: "" },
+        { txt: "budget", t0: 0.35, cls: "accent" },
+        { txt: "edit.", t0: 0.72, cls: "accent" },
+      ];
+      elTypeHead.innerHTML = words.map((w) => {
+        const r = OM.wordRise(t, w.t0, { dist: 24, s0: 0.90 });
+        const blur = Math.max(0, (1 - r.op) * 8);
+        return `<span class="word ${w.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateX(${((1 - r.op) * 28).toFixed(1)}px) translateY(${r.y.toFixed(1)}px); filter:${blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none"}">${w.txt}</span>`;
+      }).join("");
+
+      // Curved 4-point beacon star arc
+      const sp = OM.seg(t, 0.05, 1.25);
+      elTypeStar.style.display = sp > 0 && sp < 1 ? "block" : "none";
+      const ang = OM.lerp(-2.5, -0.35, OM.ease.cubicOut(sp));
+      elTypeStar.style.left = `${(960 + Math.cos(ang) * 520).toFixed(1)}px`;
+      elTypeStar.style.top = `${(540 + Math.sin(ang) * 220).toFixed(1)}px`;
+      elTypeStar.style.transform = `translate(-50%, -50%) rotate(${(sp * 240).toFixed(1)}deg) scale(${(Math.sin(sp * Math.PI) * 1.2).toFixed(3)})`;
       return;
     }
-    elIntro.style.display = "flex";
-    const fadeOut = 1 - OM.sstep(T.misprintIn - 0.15, T.misprintIn + 0.30, t);
-    elIntro.style.opacity = String(fadeOut);
 
-    // Macro zoom-out kinetic hook on headline words
-    const kZoom = OM.ease.expoOut(OM.seg(t, 0.0, 0.65));
-    const macroScale = OM.lerp(2.4, 1.0, kZoom);
-    elIntroHeadline.style.transform = `scale(${macroScale.toFixed(4)})`;
+    // Interlude 2 (b2: Nexyn 00:07.5 horizontal blur-reveal -> MACRO WORD ZOOM-IN into Halftone Wipe!)
+    if (t >= T.b2Start - 0.12 && t <= T.ht1Mid + 0.08) {
+      elTypeLayer.style.display = "flex";
+      elTypeStar.style.display = "none";
+      const zi = OM.ease.expoIn(OM.seg(t, T.b2ZoomOut - 0.25, T.ht1Mid + 0.06));
+      elTypeLayer.style.opacity = String(1 - zi * 0.7);
+      elTypeHead.style.transform = `scale(${OM.lerp(1.0, 5.2, zi).toFixed(3)})`;
+      const words = [
+        { txt: "How", t0: T.b2Start, cls: "" },
+        { txt: "do", t0: T.b2Start + 0.12, cls: "" },
+        { txt: "you", t0: T.b2Start + 0.22, cls: "" },
+        { txt: "catch", t0: T.wCatch - 0.05, cls: "accent" },
+        { txt: "it?", t0: T.wCatch + 0.18, cls: "warn" },
+      ];
+      elTypeHead.innerHTML = words.map((w) => {
+        const r = OM.wordRise(t, w.t0, { dist: 20, s0: 0.92 });
+        const blur = Math.max(0, (1 - r.op) * 8);
+        return `<span class="word ${w.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateX(${((1 - r.op) * 26).toFixed(1)}px) translateY(${r.y.toFixed(1)}px); filter:${blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none"}">${w.txt}</span>`;
+      }).join("");
+      return;
+    }
 
-    elIntroKicker.textContent = "PHILIPPINE BARANGAY BUDGETS";
-    const kK = OM.wordRise(t, 0.04, { dist: 18, s0: 0.92 });
-    elIntroKicker.style.opacity = String(kK.op);
-    elIntroKicker.style.transform = `translateY(${kK.y.toFixed(1)}px)`;
+    elTypeLayer.style.display = "none";
+  }
 
-    const words = [
-      { txt: "One", t0: 0.08, cls: "" },
-      { txt: "budget", t0: 0.18, cls: "accent" },
-      { txt: "edit.", t0: 0.28, cls: "accent" },
-      { txt: "One", t0: 0.56, cls: "" },
-      { txt: "audit", t0: 0.68, cls: "warn" },
-      { txt: "finding.", t0: 0.80, cls: "warn" },
-    ];
-    elIntroHeadline.innerHTML = words
-      .map((w) => {
-        const r = OM.wordRise(t, w.t0, { dist: 28, s0: 0.88 });
-        const blur = Math.max(0, (1 - r.op) * 6);
-        return `<span class="word ${w.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateY(${r.y.toFixed(1)}px) scale(${r.s.toFixed(3)}); filter:${blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none"}">${w.txt}</span>`;
-      })
-      .join("");
-
-    // Curved 4-point beacon star arc
-    const sp = OM.seg(t, 0.05, 1.3);
-    if (sp > 0 && sp < 1) {
-      elIntroStar.style.display = "block";
-      const ang = OM.lerp(-2.5, -0.45, OM.ease.cubicOut(sp));
-      const sx = 960 + Math.cos(ang) * 560;
-      const sy = 560 + Math.sin(ang) * 260;
-      elIntroStar.style.left = `${sx.toFixed(1)}px`;
-      elIntroStar.style.top = `${sy.toFixed(1)}px`;
-      elIntroStar.style.transform = `translate(-50%, -50%) rotate(${(sp * 220).toFixed(1)}deg) scale(${(Math.sin(sp * Math.PI) * 1.15).toFixed(3)})`;
+  function renderTealBrand(t) {
+    // Active during b3 Brand Reveal (halftone wipe 1) and b11 Finale (halftone wipe 2)
+    const inReveal = t >= T.ht1Mid - 0.02 && t < T.b4HomeIn;
+    const inFinale = t >= T.ht2Mid - 0.02;
+    if (!inReveal && !inFinale) {
+      elTeal.style.display = "none";
+      return;
+    }
+    elTeal.style.display = "flex";
+    if (inReveal) {
+      const fadeOut = 1 - OM.sstep(T.b4HomeIn - 0.35, T.b4HomeIn, t);
+      elTeal.style.opacity = String(fadeOut);
+      const m = OM.spring(t - T.b3Drop, 0.65, 19);
+      elTealMark.style.transform = `scale(${OM.lerp(0.58, 1.0, m).toFixed(3)})`;
+      elTealMark.style.opacity = String(Math.min(1, m * 2));
+      const w = OM.wordRise(t, T.wBF - 0.12, { dist: 20, s0: 0.92 });
+      elTealWord.style.opacity = String(w.op);
+      elTealWord.style.transform = `translateY(${w.y.toFixed(1)}px) scale(${w.s.toFixed(3)})`;
+      elTealTag.textContent = "AI-assisted · Offline-first civic radar";
+      const tg = OM.wordRise(t, T.b4Start + 0.15, { dist: 14, s0: 0.96 });
+      elTealTag.style.opacity = String(tg.op);
+      elTealTag.style.transform = `translateY(${tg.y.toFixed(1)}px)`;
+      elTealCredit.style.display = "none";
     } else {
-      elIntroStar.style.display = "none";
+      elTeal.style.opacity = "1";
+      const m = OM.spring(t - T.ht2Mid, 0.68, 18);
+      elTealMark.style.transform = `scale(${OM.lerp(0.62, 1.0, m).toFixed(3)})`;
+      elTealMark.style.opacity = String(Math.min(1, m * 2));
+      const w = OM.wordRise(t, T.ht2Mid + 0.12, { dist: 20, s0: 0.92 });
+      elTealWord.style.opacity = String(w.op);
+      elTealWord.style.transform = `translateY(${w.y.toFixed(1)}px) scale(${w.s.toFixed(3)})`;
+      elTealTag.textContent = "Clear numbers for every barangay hall.";
+      const tg = OM.wordRise(t, T.wClear - 0.08, { dist: 16, s0: 0.95 });
+      elTealTag.style.opacity = String(tg.op);
+      elTealTag.style.transform = `translateY(${tg.y.toFixed(1)}px)`;
+      elTealCredit.style.display = "inline-block";
+      const cr = OM.wordRise(t, T.wClear + 0.35, { dist: 14, s0: 0.96 });
+      elTealCredit.style.opacity = String(cr.op);
+      elTealCredit.style.transform = `translateY(${cr.y.toFixed(1)}px)`;
     }
   }
 
-  function renderMisprintPaper(t) {
-    if (t < T.misprintIn - 0.1 || t > T.s2Start + 0.55) {
-      elMisprintWrap.style.display = "none";
+  function renderBento(t) {
+    if (t < T.bentoIn - 0.05 || t > T.b4HomeIn + 0.35) {
+      elBentoLayer.style.display = "none";
       return;
     }
-    elMisprintWrap.style.display = "block";
-    const enter = OM.ease.expoOut(OM.seg(t, T.misprintIn - 0.05, T.misprintIn + 0.55));
-    const exit = OM.sstep(T.s2Start - 0.05, T.s2Start + 0.45, t);
-    const y = OM.lerp(420, -40, enter) - exit * 120;
-    const rot = OM.lerp(-9, -2.5, enter);
-    elMisprintWrap.style.opacity = String(Math.min(1, enter * 2) * (1 - exit));
-    elMisprintWrap.style.transform = `translateY(${y.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${OM.lerp(0.92, 1.0, enter).toFixed(3)})`;
+    elBentoLayer.style.display = "block";
+    const corners = [[-420, -260], [2100, -260], [-420, 1200], [2100, 1180]];
+    const fade = 1 - OM.sstep(T.b4HomeIn - 0.25, T.b4HomeIn + 0.28, t);
+    ["bc-1", "bc-2", "bc-3", "bc-4"].forEach((id, i) => {
+      const el = $(id);
+      const tx = Number(el.dataset.tx), ty = Number(el.dataset.ty);
+      const k = OM.spring(t - (T.bentoIn + i * 0.09), 0.72, 16);
+      const x = OM.lerp(corners[i][0], tx, k);
+      const y = OM.lerp(corners[i][1], ty, k);
+      const rot = OM.lerp(i % 2 === 0 ? -12 : 12, i % 2 === 0 ? -3 : 3, Math.min(1, k));
+      el.style.left = `${x.toFixed(1)}px`;
+      el.style.top = `${y.toFixed(1)}px`;
+      el.style.opacity = String(Math.min(1, Math.max(0, k * 2.2)) * fade);
+      el.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${OM.lerp(0.84, 1.0, k).toFixed(3)})`;
+    });
+  }
 
-    // Exact misprint box from paper-boxes.json on 640x1138 card
+  function renderMisprint(t) {
+    if (t < T.wTypo - 0.15 || t > T.b2Start + 0.15) {
+      elMisprint.style.display = "none";
+      return;
+    }
+    elMisprint.style.display = "block";
+    const enter = OM.ease.expoOut(OM.seg(t, T.wTypo - 0.12, T.wTypo + 0.35));
+    const exit = OM.sstep(T.b2Start - 0.18, T.b2Start + 0.12, t);
+    elMisprint.style.opacity = String(Math.min(1, enter * 2.2) * (1 - exit));
+    elMisprint.style.transform = `translateY(${OM.lerp(280, 0, enter).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, enter).toFixed(3)})`;
+
     const [nx, ny, nw, nh] = PAPER_BOXES.summary.misprintRow;
-    const hOn = OM.seg(t, T.misprintFocus - 0.15, T.misprintFocus + 0.25);
-    if (hOn > 0) {
-      elMisprintHi.style.display = "block";
-      elMisprintHi.style.left = `${(nx * 640 - 6).toFixed(1)}px`;
-      elMisprintHi.style.top = `${(ny * 1138 - 4).toFixed(1)}px`;
-      elMisprintHi.style.width = `${(nw * 640 + 12).toFixed(1)}px`;
-      elMisprintHi.style.height = `${(nh * 1138 + 8).toFixed(1)}px`;
-      elMisprintHi.style.opacity = String(hOn);
-
-      elMisprintTag.style.display = "flex";
-      elMisprintTag.style.left = "50%";
-      elMisprintTag.style.top = `${(ny * 1138 - 94).toFixed(1)}px`;
-      elMisprintTag.style.border = "2px solid #FF5449";
-      elMisprintTag.style.transform = `translateX(-50%) scale(${OM.lerp(0.88, 1.0, OM.ease.expoOut(hOn)).toFixed(3)})`;
-      elMisprintTag.style.opacity = String(hOn);
+    const mk = OM.ease.expoOut(OM.seg(t, T.wAudit - 0.15, T.wAudit + 0.25));
+    if (mk > 0) {
+      elMisprintMarker.style.display = "block";
+      elMisprintMarker.style.left = `${(nx * 680 - 6).toFixed(1)}px`;
+      elMisprintMarker.style.top = `${(ny * 1209 + 18).toFixed(1)}px`;
+      elMisprintMarker.style.width = `${(nw * 680 + 12).toFixed(1)}px`;
+      elMisprintMarker.style.height = `${(nh * 1209 - 14).toFixed(1)}px`;
+      elMisprintMarker.style.transform = `scaleX(${mk.toFixed(3)})`;
     } else {
-      elMisprintHi.style.display = "none";
-      elMisprintTag.style.display = "none";
+      elMisprintMarker.style.display = "none";
     }
   }
 
-  function renderCourtNotice(t) {
-    if (t < T.courtDrop - 0.1 || t > T.courtExit + 0.5) {
-      elCourtWrap.style.display = "none";
+  function renderCourt(t) {
+    if (t < T.wSnap - 0.08 || t > T.wRA + 0.45) {
+      elCourt.style.display = "none";
       return;
     }
-    elCourtWrap.style.display = "block";
-    const enter = OM.spring(t - T.courtDrop, 0.72, 16);
-    const exit = OM.ease.expoIn(OM.seg(t, T.courtExit, T.courtExit + 0.42));
-    const y = OM.lerp(360, 0, enter) - exit * 260;
-    const scale = OM.lerp(0.78, 1.0, enter) * OM.lerp(1.0, 0.72, exit);
-    const rot = OM.lerp(-5, 0.6, Math.min(1, enter)) + exit * 4;
-    elCourtWrap.style.opacity = String(Math.min(1, Math.max(0, enter * 2.2)) * (1 - exit));
-    elCourtWrap.style.transform = `translateY(${y.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+    elCourt.style.display = "block";
+    const enter = OM.spring(t - T.wSnap, 0.72, 16);
+    const exit = OM.ease.expoIn(OM.seg(t, T.wRA - 0.05, T.wRA + 0.35));
+    elCourt.style.opacity = String(Math.min(1, enter * 2.5) * (1 - exit));
+    elCourt.style.transform = `translateY(${(OM.lerp(320, 0, enter) - exit * 240).toFixed(1)}px) rotate(${OM.lerp(-5, 0.5, Math.min(1, enter)).toFixed(2)}deg) scale(${(OM.lerp(0.84, 1.0, enter) * OM.lerp(1.0, 0.72, exit)).toFixed(3)})`;
 
-    // Glowing AI vision scan beam sweeping vertically across real court notice photo
-    const sp = OM.seg(t, T.scanStart, T.scanEnd);
+    // Glowing AI vision scan beam on exact word "reads"
+    const sp = OM.seg(t, T.wReads - 0.1, T.wNames + 0.25);
     if (sp > 0 && sp < 1) {
       elScanBeam.style.display = "block";
-      elScanBeam.style.top = `${(sp * 1024).toFixed(1)}px`;
-      elScanBeam.style.opacity = String(Math.min(1, sp * 8) * Math.min(1, (1 - sp) * 8));
+      elScanBeam.style.top = `${(sp * 1102).toFixed(1)}px`;
+      elScanBeam.style.opacity = String(Math.min(1, sp * 6) * Math.min(1, (1 - sp) * 6));
     } else {
       elScanBeam.style.display = "none";
     }
 
-    // 4 high-impact RA 10173 redaction slams directly over the exact photo fields!
-    const slamTimes = {
-      email: T.slamEmail,
-      phone: T.slamPhone,
-      caseNo: T.slamCase,
-      name: T.slamName,
-    };
+    // EXACT millisecond Faster-Whisper word-synced RA 10173 redaction slams!
+    const slams = { email: T.wEmails, phone: T.wPhone, caseNo: T.wCase, name: T.wNames };
     for (const item of PAPER_BOXES.court.redactions) {
       const bar = $(`rb-${item.id}`);
       if (!bar) continue;
-      const ts = slamTimes[item.id] ?? T.slamEmail;
-      if (t >= ts) {
+      const ts = slams[item.id];
+      if (t >= ts - 0.04) {
         bar.style.display = "flex";
-        const k = OM.ease.expoOut(OM.seg(t, ts, ts + 0.22));
-        const sc = OM.lerp(1.45, 1.0, k);
-        bar.style.opacity = String(Math.min(1, k * 2.5));
-        bar.style.transform = `rotate(-2.2deg) scale(${sc.toFixed(3)})`;
+        const k = OM.ease.expoOut(OM.seg(t, ts - 0.04, ts + 0.18));
+        bar.style.opacity = String(Math.min(1, k * 2.8));
+        bar.style.transform = `rotate(-2.2deg) scale(${OM.lerp(1.48, 1.0, k).toFixed(3)})`;
       } else {
         bar.style.display = "none";
       }
     }
 
-    if (t >= T.stampIn) {
-      const sk = OM.spring(t - T.stampIn, 0.6, 22);
-      elRedactStamp.style.display = "block";
-      elRedactStamp.style.opacity = String(Math.min(1, sk * 2));
-      elRedactStamp.style.transform = `translateX(-50%) scale(${OM.lerp(1.3, 1.0, sk).toFixed(3)})`;
+    if (t >= T.wNames + 0.25) {
+      const sk = OM.spring(t - (T.wNames + 0.25), 0.62, 22);
+      elRedactBadge.style.display = "block";
+      elRedactBadge.style.opacity = String(Math.min(1, sk * 2));
+      elRedactBadge.style.transform = `translateX(-50%) scale(${OM.lerp(1.3, 1.0, sk).toFixed(3)})`;
     } else {
-      elRedactStamp.style.display = "none";
+      elRedactBadge.style.display = "none";
     }
   }
 
-  function renderAppStage(t) {
-    if (t < T.s2Start - 0.1 || t > T.irisDone + 0.1) {
-      elAppStage.style.display = "none";
+  function renderPromptPill(t) {
+    if (t < T.b8Start || t > T.b8Start + 1.55) {
+      elPromptPill.style.display = "none";
       return;
     }
-    elAppStage.style.display = "block";
-    const enter = OM.sstep(T.s2Start, T.s2Start + 0.48, t);
-    elAppStage.style.opacity = String(enter);
-
-    // Tall 1320px height only during the FULL 1-page A4 Brief (s7)
-    const isBrief = t >= T.s7Start;
-    elAppStage.style.height = isBrief ? "1320px" : "800px";
-
-    // Select active real 2x Retina plate(s)
-    elPlateB.style.opacity = "0";
-    elBudgetChip.style.display = "none";
-    elBrandRing.style.display = "none";
-
-    if (t < T.s3Start) {
-      setPlate(elPlateA, "assets/app/01-home.png", "a");
-      // Pulse top-left brand logo beacon in s2
-      if (t >= T.homeBeacon && t <= T.homeBeacon + 1.8) {
-        elBrandRing.style.display = "block";
-        const bp = (t - T.homeBeacon) / 1.8;
-        elBrandRing.style.opacity = String(Math.sin(bp * Math.PI));
-      }
-    } else if (t < T.budgetFlip) {
-      setPlate(elPlateA, "assets/app/02-vouchers-before.png", "a");
-      if (t >= T.clickEditLaptop + 0.08) {
-        const ck = OM.ease.expoOut(OM.seg(t, T.clickEditLaptop + 0.08, T.clickEditLaptop + 0.32));
-        const btn = TARGETS.vouchersBefore.editLaptopBtn;
-        elBudgetChip.style.display = "flex";
-        elBudgetChip.style.left = `${(btn.x - 105).toFixed(1)}px`;
-        elBudgetChip.style.top = `${(btn.y + 46).toFixed(1)}px`;
-        elBudgetChip.style.opacity = String(ck);
-        elBudgetChip.style.transform = `scale(${OM.lerp(0.84, 1.0, ck).toFixed(3)})`;
-      }
-    } else if (t < T.s4Start) {
-      setPlate(elPlateA, "assets/app/03-vouchers-after.png", "a");
-    } else if (t < T.courtExit) {
-      setPlate(elPlateA, "assets/app/04-intake-empty.png", "a");
-    } else if (t < T.s5Start) {
-      setPlate(elPlateA, "assets/app/05-intake-redacted.png", "a");
-    } else if (t < T.tamperFlip) {
-      setPlate(elPlateA, "assets/app/06-ledger-intact.png", "a");
-    } else if (t < T.restoreFlip) {
-      setPlate(elPlateA, "assets/app/07-ledger-tampered.png", "a");
-    } else if (t < T.s6Start) {
-      setPlate(elPlateA, "assets/app/06-ledger-intact.png", "a");
-    } else if (t < T.s7Start) {
-      setPlate(elPlateA, "assets/app/08-assistant-ask.png", "a");
-    } else if (t < T.briefBisayaFlip) {
-      setPlate(elPlateA, "assets/app/09-brief-english-full.png", "a");
-    } else {
-      setPlate(elPlateA, "assets/app/09-brief-english-full.png", "a");
-      setPlate(elPlateB, "assets/app/10-brief-bisaya-full.png", "b");
-      const fk = OM.seg(t, T.briefBisayaFlip, T.briefBisayaFlip + 0.25);
-      elPlateB.style.opacity = String(fk);
-    }
+    elPromptPill.style.display = "flex";
+    const enter = OM.spring(t - T.b8Start, 0.72, 18);
+    const exit = OM.ease.expoIn(OM.seg(t, T.b8Start + 1.15, T.b8Start + 1.52));
+    elPromptPill.style.opacity = String(Math.min(1, enter * 2.5) * (1 - exit));
+    elPromptPill.style.transform = `translate(-50%, -50%) translateX(${(exit * 420).toFixed(1)}px) scale(${(OM.lerp(0.88, 1.0, enter) * OM.lerp(1.0, 0.9, exit)).toFixed(3)})`;
+    const msg = "Are any vouchers over budget or outdated?";
+    const n = Math.min(msg.length, Math.floor(OM.seg(t, T.b8Start + 0.08, T.b8Start + 1.02) * msg.length));
+    elPromptTyped.textContent = msg.slice(0, n);
   }
 
-  function renderPhone(t) {
-    if (t < T.phoneIn - 0.1 || t > T.irisDone + 0.1) {
+  function renderAppPlane(t) {
+    const show = t >= T.b4HomeIn - 0.1 && t < T.b11Start;
+    if (!show) {
+      elAppPlane.style.display = "none";
       elPhone.style.display = "none";
       return;
     }
-    elPhone.style.display = "block";
-    const enter = OM.spring(t - T.phoneIn, 0.72, 16);
-    const x = OM.lerp(240, 0, enter);
-    elPhone.style.opacity = String(Math.min(1, enter * 2));
-    elPhone.style.transform = `translateX(${x.toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, enter).toFixed(3)})`;
-    const swap = OM.seg(t, T.phoneSwapHome, T.phoneSwapHome + 0.28);
-    elPhoneB.style.opacity = String(swap);
-  }
+    elAppPlane.style.display = "block";
+    elAppPlane.style.height = t >= T.b9Start ? "1320px" : "800px";
+    elPlateB.style.opacity = "0";
+    elBudgetCounter.style.display = "none";
+    elPopCard.style.display = "none";
+    ctxFx.clearRect(0, 0, 1280, 1320);
 
-  function renderHighlights(t, cam) {
-    ctxFx.setTransform(1, 0, 0, 1, 0, 0);
-    ctxFx.clearRect(0, 0, 2400, 2200);
-    const z = cam.zoom;
-
-    // 1. s2 Home KPI & Urgent card
-    UIK.glowRing(ctxFx, wr(TARGETS.homeCards.budgetCard), t, T.homeKpiHold, T.homeUrgentFocus - 0.25, "#0D5C54", { zoom: z, pad: 6 });
-    UIK.glowRing(ctxFx, wr(TARGETS.homeCards.attentionCard), t, T.homeKpiHold + 0.15, T.homeUrgentFocus - 0.25, "#BA1A1A", { zoom: z, pad: 6 });
-    UIK.glowRing(ctxFx, { x: APP_X + 292, y: APP_Y + 465, w: 616, h: 170 }, t, T.homeUrgentFocus + 0.05, T.clickBudget - 0.25, "#BA1A1A", { zoom: z, pad: 6 });
-
-    // 2. s3 Edit button highlight + DV-2026-014 Outdated & over
-    UIK.glowRing(ctxFx, wr(TARGETS.vouchersBefore.editLaptopBtn), t, T.clickEditLaptop - 0.25, T.budgetFlip - 0.1, "#D99B26", { zoom: z, pad: 6 });
-    UIK.glowRing(ctxFx, wr(TARGETS.vouchersAfter.dv014Row), t, T.dv014Hold - 0.05, T.clickAddPaper - 0.2, "#BA1A1A", { zoom: z, pad: 5 });
-
-    // 3. s4 Intake redacted "Personal info hidden" green box
-    UIK.glowRing(ctxFx, { x: APP_X + 762, y: APP_Y + 128, w: 468, h: 205 }, t, T.intakeRedactedHold, T.clickRecords - 0.25, "#0D5C54", { zoom: z, pad: 6 });
-
-    // 4. s5 Tamper banner + Changed row
-    UIK.glowRing(ctxFx, { x: APP_X + 286, y: APP_Y + 150, w: 956, h: 98 }, t, T.tamperHold - 0.1, T.clickRestore - 0.25, "#BA1A1A", { zoom: z, pad: 5 });
-    UIK.glowRing(ctxFx, wr(TARGETS.ledgerTampered.changedRow), t, T.tamperHold + 0.15, T.clickRestore - 0.25, "#BA1A1A", { zoom: z, pad: 4 });
-
-    // 5. s6 AI Assistant highlight card + Checked vouchers pill
-    UIK.glowRing(ctxFx, wr(TARGETS.assistant.checkedPill), t, T.assistCardFocus - 0.1, T.assistWideHold - 0.25, "#0D5C54", { zoom: z, pad: 4 });
-    UIK.glowRing(ctxFx, wr(TARGETS.assistant.highlightCard), t, T.assistCardFocus + 0.1, T.assistWideHold - 0.15, "#BA1A1A", { zoom: z, pad: 6 });
-
-    // 6. s7 FULL 1-page A4 Brief (all 3 questions highlighted cleanly!)
-    UIK.glowRing(ctxFx, { x: APP_X + 375, y: APP_Y + 468, w: 778, h: 162 }, t, T.briefQ1Hold, T.briefQ23Hold - 0.25, "#0D5C54", { zoom: z, pad: 5 });
-    UIK.glowRing(ctxFx, { x: APP_X + 375, y: APP_Y + 646, w: 778, h: 185 }, t, T.briefQ23Hold + 0.05, T.clickBisaya - 0.35, "#D99B26", { zoom: z, pad: 5 });
-    UIK.glowRing(ctxFx, { x: APP_X + 375, y: APP_Y + 842, w: 778, h: 214 }, t, T.briefQ23Hold + 0.35, T.clickBisaya - 0.35, "#0D5C54", { zoom: z, pad: 5 });
-  }
-
-  function renderCursor(t) {
-    // Show cursor only from s2 through s7 Bisaya click (hide during intro, paper scan, and finale)
-    const inScan = t >= T.courtDrop && t <= T.courtExit + 0.2;
-    if (t < T.s2Start + 2.0 || t > T.phoneIn + 0.3 || inScan) {
-      elCursor.style.display = "none";
-      elRipple.style.display = "none";
-      return;
+    // b4: Home
+    if (t < T.b5Start) {
+      setPlate(elPlateA, "assets/app/01-home.png", "a");
+      elAppPlane.style.opacity = String(OM.sstep(T.b4HomeIn - 0.05, T.b4HomeIn + 0.30, t));
+      UIK.glowRing(ctxFx, TARGETS.homeCards.budgetCard, t, T.b4HomeIn + 0.35, T.b5Start - 0.25, "#0D5C54", { zoom: 1.2, pad: 6 });
+      UIK.glowRing(ctxFx, TARGETS.homeCards.attentionCard, t, T.b4HomeIn + 0.65, T.b5Start - 0.25, "#BA1A1A", { zoom: 1.2, pad: 6 });
     }
-    elCursor.style.display = "block";
-    const c = OM.cursor(t, HAND_KNOTS, CLICKS, { down: 0.84, hold: 0.12 });
-    elCursor.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) scale(${c.s.toFixed(3)})`;
-
-    // Crisp concentric click ripple
-    let showRipple = false;
-    for (const tc of CLICKS) {
-      const dt = t - tc;
-      if (dt >= 0 && dt <= 0.36) {
-        const k = dt / 0.36;
-        showRipple = true;
-        elRipple.style.display = "block";
-        elRipple.style.left = `${c.x.toFixed(1)}px`;
-        elRipple.style.top = `${c.y.toFixed(1)}px`;
-        elRipple.style.opacity = String((1 - k) * 0.9);
-        elRipple.style.transform = `scale(${(0.3 + k * 1.45).toFixed(3)})`;
-        break;
+    // b5: Vouchers cut 80,000 -> 65,000 -> DV-2026-014 Outdated & over
+    else if (t < T.b6Start) {
+      elAppPlane.style.opacity = "1";
+      if (t < T.wOutdated - 0.18) {
+        setPlate(elPlateA, "assets/app/02-vouchers-before.png", "a");
+        UIK.glowRing(ctxFx, TARGETS.vouchersBefore.editLaptopBtn, t, T.wCut - 0.1, T.wOutdated - 0.2, "#D99B26", { zoom: 2.1, pad: 6 });
+        if (t >= T.w80 - 0.1) {
+          const btn = TARGETS.vouchersBefore.editLaptopBtn;
+          elBudgetCounter.style.display = "flex";
+          elBudgetCounter.style.left = `${(btn.x - 135).toFixed(1)}px`;
+          elBudgetCounter.style.top = `${(btn.y + 44).toFixed(1)}px`;
+          const rk = OM.ease.expoOut(OM.seg(t, T.w80 + 0.12, T.w65 + 0.18));
+          const val = Math.round(OM.lerp(80000, 65000, rk) / 500) * 500;
+          elBudgetVal.textContent = `₱${val.toLocaleString("en-US")}`;
+        }
+      } else {
+        setPlate(elPlateA, "assets/app/03-vouchers-after.png", "a");
+        UIK.glowRing(ctxFx, TARGETS.vouchersAfter.dv014Row, t, T.wOutdated - 0.08, T.b6Start - 0.15, "#BA1A1A", { zoom: 2.0, pad: 6 });
       }
     }
-    if (!showRipple) elRipple.style.display = "none";
+    // b6: Intake empty behind photo scan -> real redacted Privacy check
+    else if (t < T.b7Start) {
+      elAppPlane.style.opacity = "1";
+      if (t < T.wRA - 0.02) {
+        setPlate(elPlateA, "assets/app/04-intake-empty.png", "a");
+      } else {
+        setPlate(elPlateA, "assets/app/05-intake-redacted.png", "a");
+        UIK.glowRing(ctxFx, { x: 762, y: 128, w: 468, h: 205 }, t, T.wRA + 0.05, T.b7Start - 0.15, "#0D5C54", { zoom: 1.5, pad: 6 });
+      }
+    }
+    // b7: Ledger intact -> click Test tamper -> crimson File change detected!
+    else if (t < T.b8Start) {
+      elAppPlane.style.opacity = "1";
+      if (t < T.wClickTamper + 0.12) {
+        setPlate(elPlateA, "assets/app/06-ledger-intact.png", "a");
+        UIK.glowRing(ctxFx, TARGETS.ledgerIntact.testTamperBtn, t, T.b7Start + 0.3, T.wClickTamper + 0.1, "#D99B26", { zoom: 2.0, pad: 5 });
+      } else {
+        setPlate(elPlateA, "assets/app/07-ledger-tampered.png", "a");
+        UIK.glowRing(ctxFx, { x: 286, y: 150, w: 956, h: 98 }, t, T.wChange - 0.15, T.b8Start - 0.15, "#BA1A1A", { zoom: 1.4, pad: 6 });
+        UIK.glowRing(ctxFx, TARGETS.ledgerTampered.changedRow, t, T.wChange + 0.05, T.b8Start - 0.15, "#BA1A1A", { zoom: 1.4, pad: 5 });
+      }
+    }
+    // b8: AI Assistant diagonal sweep + Z-depth lifted DV-2026-018 highlight card!
+    else if (t < T.b9Start) {
+      setPlate(elPlateA, "assets/app/08-assistant-ask.png", "a");
+      elAppPlane.style.opacity = String(OM.sstep(T.b8Start + 1.15, T.b8Start + 1.45, t));
+      drawMarkerFill({ x: TARGETS.assistant.checkedPill.x - 4, y: TARGETS.assistant.checkedPill.y - 3, w: TARGETS.assistant.checkedPill.w + 8, h: TARGETS.assistant.checkedPill.h + 6 }, t, T.wCheck - 0.08, T.wHighlight - 0.05, "#0D5C54", 0.25);
+
+      // Lift DV-2026-018 Over budget card forward in Z-space (Levo 00:10.0!)
+      const hc = TARGETS.assistant.highlightCard;
+      const pk = OM.ease.expoOut(OM.seg(t, T.wHighlight - 0.05, T.wHighlight + 0.35));
+      if (pk > 0.01) {
+        elPopCard.style.display = "block";
+        elPopImg.src = "assets/app/08-assistant-ask.png";
+        elPopCard.style.left = `${hc.x}px`;
+        elPopCard.style.top = `${hc.y}px`;
+        elPopCard.style.width = `${hc.w}px`;
+        elPopCard.style.height = `${hc.h}px`;
+        elPopImg.style.left = `${-hc.x}px`;
+        elPopImg.style.top = `${-hc.y}px`;
+        elPopCard.style.transform = `translateZ(${(pk * 54).toFixed(1)}px) scale(${OM.lerp(1.0, 1.08, pk).toFixed(3)})`;
+      }
+    }
+    // b9 & b10: FULL 1-page A4 Brief diagonal magazine sweep + Bisaya flip + Mobile phone pair!
+    else {
+      elAppPlane.style.opacity = "1";
+      setPlate(elPlateA, "assets/app/09-brief-english-full.png", "a");
+      if (t >= T.wBisaya + 0.14) {
+        setPlate(elPlateB, "assets/app/10-brief-bisaya-full.png", "b");
+        elPlateB.style.opacity = String(OM.seg(t, T.wBisaya + 0.14, T.wBisaya + 0.38));
+      }
+      // Exact word-synced left-to-right marker sweeps across ALL 3 questions on the angled A4 sheet!
+      drawMarkerFill({ x: 382, y: 470, w: 360, h: 32 }, t, T.wHappening - 0.25, T.wNext - 0.1, "#0D5C54", 0.24);
+      drawMarkerFill({ x: 382, y: 648, w: 390, h: 32 }, t, T.wNext - 0.25, T.wNow - 0.1, "#D99B26", 0.30);
+      drawMarkerFill({ x: 382, y: 844, w: 380, h: 32 }, t, T.wNow - 0.25, T.wBisaya - 0.2, "#0D5C54", 0.24);
+      UIK.glowRing(ctxFx, TARGETS.briefEn.langBisayaBtn, t, T.wBisaya - 0.18, T.wMobile - 0.25, "#D99B26", { zoom: 1.8, pad: 6 });
+
+      // Real mobile phone glides cleanly beside the Bisaya A4 Brief on exact word "mobile"
+      if (t >= T.wMobile - 0.25) {
+        elPhone.style.display = "block";
+        const mp = OM.spring(t - (T.wMobile - 0.25), 0.72, 16);
+        elPhone.style.opacity = String(Math.min(1, mp * 2.2));
+        elPhone.style.transform = `translateX(${OM.lerp(240, 0, mp).toFixed(1)}px) translateZ(36px) scale(${OM.lerp(0.92, 1.0, mp).toFixed(3)})`;
+        elPhoneB.style.opacity = String(OM.seg(t, T.wMobile + 0.65, T.wMobile + 0.92));
+      } else {
+        elPhone.style.display = "none";
+      }
+    }
+
+    // Dead-center vector cursor (only visible around actual click moments!)
+    const showCur =
+      (t >= T.b5Start + 0.1 && t <= T.wCut + 0.45) ||
+      (t >= T.b7Start + 0.1 && t <= T.wClickTamper + 0.35) ||
+      (t >= T.b10Start + 0.1 && t <= T.wBisaya + 0.38);
+
+    if (showCur) {
+      elCursor.style.display = "block";
+      const cur = OM.cursor(t, HAND_KNOTS, CLICKS, { down: 0.84, hold: 0.12 });
+      elCursor.style.transform = `translate(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px) scale(${cur.s.toFixed(3)})`;
+      let rip = false;
+      for (const tc of CLICKS) {
+        const dt = t - tc;
+        if (dt >= 0 && dt <= 0.34) {
+          rip = true;
+          const k = dt / 0.34;
+          elRipple.style.display = "block";
+          elRipple.style.left = `${cur.x.toFixed(1)}px`;
+          elRipple.style.top = `${cur.y.toFixed(1)}px`;
+          elRipple.style.opacity = String((1 - k) * 0.9);
+          elRipple.style.transform = `scale(${(0.3 + k * 1.5).toFixed(3)})`;
+          break;
+        }
+      }
+      if (!rip) elRipple.style.display = "none";
+    } else {
+      elCursor.style.display = "none";
+      elRipple.style.display = "none";
+    }
   }
 
-  function renderCallout(t) {
-    const items = [
-      { t0: T.s2Start + 0.1, t1: T.s3Start - 0.15, label: "AI-assisted offline radar · Real Home dashboard", dot: "#0D5C54" },
-      { t0: T.s3Start, t1: T.s4Start - 0.15, label: "Mid-year budget cut flags DV-2026-014 automatically", dot: "#BA1A1A" },
-      { t0: T.s4Start, t1: T.s5Start - 0.15, label: "AI photo scan + automatic RA 10173 redaction", dot: "#D99B26" },
-      { t0: T.s5Start, t1: T.s6Start - 0.15, label: "Tamper-evident record fingerprint · One-click check", dot: "#0D5C54" },
-      { t0: T.s6Start, t1: T.s7Start - 0.15, label: "AI assistant · English, Bisaya & Tagalog", dot: "#0D5C54" },
-      { t0: T.s7Start, t1: T.s8Start - 0.05, label: "Complete 1-page A4 brief · Desktop & mobile", dot: "#D99B26" },
+  function renderMarquee(t) {
+    if (t < T.b11Start || t >= T.ht2Mid) {
+      elMarqueeLayer.style.display = "none";
+      return;
+    }
+    elMarqueeLayer.style.display = "flex";
+    const rows = [
+      { label: "AI-assisted", t0: T.wAssisted - 0.18 },
+      { label: "Offline-ready", t0: T.wOffline - 0.14 },
+      { label: "Never blocks signing", t0: T.wBlocks - 0.22 },
     ];
-    const active = items.find((i) => t >= i.t0 && t < i.t1);
-    if (!active) {
-      elCallout.style.display = "none";
-      return;
-    }
-    const enter = OM.ease.expoOut(OM.seg(t, active.t0, active.t0 + 0.35));
-    const exit = OM.sstep(active.t1 - 0.25, active.t1, t);
-    elCallout.style.display = "flex";
-    elCalloutDot.style.background = active.dot;
-    elCalloutText.textContent = active.label;
-    elCallout.style.opacity = String(enter * (1 - exit));
-    elCallout.style.transform = `translateX(-50%) translateY(${OM.lerp(-18, 0, enter).toFixed(1)}px)`;
-  }
-
-  function renderCaption(t) {
-    if (t < 0.25 || t >= T.s8Start) {
-      elCaptionBar.style.display = "none";
-      return;
-    }
-    const active = LINES.find((l) => t >= l.start - 0.08 && t <= l.end + 0.18);
-    if (!active) {
-      elCaptionBar.style.display = "none";
-      return;
-    }
-    elCaptionBar.style.display = "flex";
-    elCaptionText.textContent = active.text;
-    const op = OM.sstep(active.start - 0.08, active.start + 0.14, t) * (1 - OM.sstep(active.end, active.end + 0.18, t));
-    elCaptionBar.style.opacity = String(op);
-  }
-
-  function renderFinale(t) {
-    if (t < T.s8Start) {
-      elFinale.style.display = "none";
-      return;
-    }
-    elFinale.style.display = "flex";
-    const ir = OM.ease.expoInOut(OM.seg(t, T.s8Start, T.irisDone));
-    const radiusPct = ir * 142;
-    elFinale.style.clipPath = ir < 0.999 ? `circle(${radiusPct.toFixed(2)}% at 50% 50%)` : "none";
-
-    const m = OM.spring(t - (T.s8Start + 0.28), 0.68, 18);
-    elFinaleMark.style.opacity = String(Math.min(1, m * 2));
-    elFinaleMark.style.transform = `scale(${OM.lerp(0.65, 1.0, m).toFixed(3)})`;
-
-    const w = OM.wordRise(t, T.s8Start + 0.48, { dist: 22, s0: 0.94 });
-    elFinaleWord.style.opacity = String(w.op);
-    elFinaleWord.style.transform = `translateY(${w.y.toFixed(1)}px) scale(${w.s.toFixed(3)})`;
-
-    const s = OM.wordRise(t, T.s8Start + 0.72, { dist: 16, s0: 0.96 });
-    elFinaleSub.style.opacity = String(s.op);
-    elFinaleSub.style.transform = `translateY(${s.y.toFixed(1)}px)`;
-
-    const c = OM.wordRise(t, T.s8Start + 0.98, { dist: 14, s0: 0.96 });
-    elFinaleCredit.style.opacity = String(c.op);
-    elFinaleCredit.style.transform = `translateY(${c.y.toFixed(1)}px)`;
+    const checkSvg = `<svg width="42" height="42" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    elMarqueeTrack.innerHTML = rows.map((row) => {
+      const k = OM.spring(t - row.t0, 0.65, 20);
+      if (t < row.t0) return `<div class="mq-row" style="opacity:0; transform:translateY(36px)"><div class="mq-check">${checkSvg}</div><span>${row.label}</span></div>`;
+      return `<div class="mq-row" style="opacity:${Math.min(1, k * 2.4).toFixed(3)}; transform:translateY(${OM.lerp(42, 0, k).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, k).toFixed(3)})"><div class="mq-check">${checkSvg}</div><span>${row.label}</span></div>`;
+    }).join("");
   }
 
   window.RENDER_AT = function (rawT) {
     const t = OM.clamp(rawT, 0, DUR);
-    const cam = OM.camera(t, CAM_KEYS, { W, H });
-    const M = OM.view(cam, { W, H, depth: 0 });
-    elWorld.style.transform = `matrix(${M.join(",")})`;
-    drawLattice(cam);
+    const c = evalCam3D(t);
+    applyCam3D(c);
 
-    renderIntro(t);
-    renderMisprintPaper(t);
-    renderAppStage(t);
-    renderCourtNotice(t);
-    renderPhone(t);
-    renderHighlights(t, cam);
-    renderCursor(t);
-    renderCallout(t);
-    renderCaption(t);
-    renderFinale(t);
+    renderTypeInterludes(t);
+    renderMisprint(t);
+    renderTealBrand(t);
+    renderBento(t);
+    renderAppPlane(t);
+    renderCourt(t);
+    renderPromptPill(t);
+    renderMarquee(t);
+
+    // Dual Canvas halftone dot-grid radial wipes (Nexyn 00:10.0 & 00:44.5)
+    let ht = 0;
+    if (t >= T.ht1Start && t <= T.ht1End) {
+      ht = t <= T.ht1Mid
+        ? OM.seg(t, T.ht1Start, T.ht1Mid)
+        : 1 - OM.seg(t, T.ht1Mid, T.ht1End);
+    } else if (t >= T.ht2Start && t <= T.ht2End) {
+      ht = t <= T.ht2Mid
+        ? OM.seg(t, T.ht2Start, T.ht2Mid)
+        : 1 - OM.seg(t, T.ht2Mid, T.ht2End);
+    }
+    drawHalftoneWipe(ht, "#0D5C54");
     return true;
   };
 
-  // Shutter motion blur travel estimator (OneTake OM.screenTravel)
   window.__motion = function (t0, t1) {
-    const tm = (t0 + t1) / 2;
-    const c0 = OM.camera(t0, CAM_KEYS, { W, H });
-    const c1 = OM.camera(t1, CAM_KEYS, { W, H });
-    const cm = OM.camera(tm, CAM_KEYS, { W, H });
-    let travel = OM.screenTravel(c0, c1, cm, { W, H });
-    // Account for fast intro macro zoom, paper drops, & redaction slams
-    if (t0 < 0.7) travel = Math.max(travel, 64);
-    if (t0 >= T.misprintIn - 0.1 && t0 <= T.misprintIn + 0.5) travel = Math.max(travel, 54);
-    if (t0 >= T.courtDrop - 0.1 && t0 <= T.courtDrop + 0.5) travel = Math.max(travel, 54);
-    if (t0 >= T.phoneIn - 0.1 && t0 <= T.phoneIn + 0.5) travel = Math.max(travel, 48);
-    if (t0 >= T.s8Start && t0 <= T.irisDone) travel = Math.max(travel, 58);
-    return Number.isFinite(travel) ? travel : 0;
+    const c0 = evalCam3D(t0), c1 = evalCam3D(t1);
+    const camTravel = Math.hypot((c1.fx - c0.fx) * c1.zoom, (c1.fy - c0.fy) * c1.zoom) + Math.abs(c1.ry - c0.ry) * 14 + Math.abs(c1.zoom - c0.zoom) * 320;
+    let m = camTravel;
+    if (t0 < 0.7 || (t0 >= T.b2ZoomOut - 0.2 && t0 <= T.ht1End)) m = Math.max(m, 64);
+    if (t0 >= T.ht2Start && t0 <= T.ht2End) m = Math.max(m, 60);
+    if (t0 >= T.wSnap - 0.05 && t0 <= T.wSnap + 0.45) m = Math.max(m, 48);
+    if (t0 >= T.bentoIn - 0.05 && t0 <= T.b4HomeIn + 0.2) m = Math.max(m, 52);
+    return Number.isFinite(m) ? m : 0;
   };
 
   window.VIDEO_CUES = () => CUES;
 
   async function init() {
-    elIntroStar.innerHTML = BRAND.starSvg(54, "#D99B26");
+    elTypeStar.innerHTML = BRAND.starSvg(58, "#D99B26");
+    elTealMark.innerHTML = BRAND.logoMarkSvg(146);
     elCursor.innerHTML = BRAND.cursorSvg();
-    elFinaleMark.innerHTML = BRAND.logoMarkSvg(144);
 
-    const [linesResp, targetsResp, boxesResp] = await Promise.all([
+    const [linesResp, wordsResp, targetsResp, boxesResp] = await Promise.all([
       fetch("data/lines.json").then((r) => r.json()),
+      fetch("data/words.json").then((r) => r.json()),
       fetch("data/targets.json").then((r) => r.json()),
       fetch("assets/papers/paper-boxes.json").then((r) => r.json()),
     ]);
 
     LINES = linesResp.lines || [];
-    DUR = Number(linesResp.duration || 70.38);
+    WORDS = wordsResp.words || [];
+    DUR = Number(linesResp.duration || 67.18);
     TARGETS = targetsResp;
     PAPER_BOXES = boxesResp;
 
-    const appAssets = [
-      "assets/app/01-home.png",
-      "assets/app/02-vouchers-before.png",
-      "assets/app/03-vouchers-after.png",
-      "assets/app/04-intake-empty.png",
-      "assets/app/05-intake-redacted.png",
-      "assets/app/06-ledger-intact.png",
-      "assets/app/07-ledger-tampered.png",
-      "assets/app/08-assistant-ask.png",
-      "assets/app/09-brief-english-full.png",
-      "assets/app/10-brief-bisaya-full.png",
-      "assets/app/11-mobile-brief.png",
-      "assets/app/12-mobile-home.png",
-      "assets/papers/summary-misprint.jpg",
-      "assets/papers/court-notice-sample.jpg",
+    const imgs = [
+      "assets/app/01-home.png", "assets/app/02-vouchers-before.png",
+      "assets/app/03-vouchers-after.png", "assets/app/04-intake-empty.png",
+      "assets/app/05-intake-redacted.png", "assets/app/06-ledger-intact.png",
+      "assets/app/07-ledger-tampered.png", "assets/app/08-assistant-ask.png",
+      "assets/app/09-brief-english-full.png", "assets/app/10-brief-bisaya-full.png",
+      "assets/app/11-mobile-brief.png", "assets/app/12-mobile-home.png",
+      "assets/papers/summary-misprint.jpg", "assets/papers/court-notice-sample.jpg",
     ];
-    await Promise.all([document.fonts.ready, ...appAssets.map(preloadImg)]);
+    await Promise.all([document.fonts.ready, ...imgs.map(preloadImg)]);
 
     buildRedactBars();
+    buildBentoCards();
     buildTimeline();
 
     window.VIDEO_META = { duration: DUR, width: W, height: H, fps: 30, beatTimes: T };
@@ -769,7 +856,5 @@
     window.VIDEO_READY = true;
   }
 
-  init().catch((err) => {
-    console.error("Failed to initialize BarangayForesight promo stage:", err);
-  });
+  init().catch((err) => console.error("Promo init error:", err));
 })();
