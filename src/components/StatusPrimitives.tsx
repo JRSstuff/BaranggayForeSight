@@ -176,7 +176,7 @@ export function AiModeBadge({
     return (
       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-primary-container)]">
         <Sparkles className="h-3.5 w-3.5" />
-        Live assistant
+        Smart check
       </span>
     );
   }

@@ -310,7 +310,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
 
               <span className="hidden text-sm font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface)] lg:inline">
-                Barangay 1, 2026
+                Fiscal year 2026
               </span>
             </div>
 

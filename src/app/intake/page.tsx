@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { useOffline } from "@/components/OfflineContext";
 import {
-  AiModeBadge,
   ErrorBanner,
   HighlightedRedactedText,
   InlineLoadingCard,
@@ -288,18 +287,13 @@ export default function IntakePage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
-            Add paper or file
-          </h1>
-          <p className="mt-0.5 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-            Upload a photo, PDF, or text. Personal details are hidden before saving.
-          </p>
-        </div>
-        <AiModeBadge
-          mode={offlineMode ? "OFFLINE_DETERMINISTIC" : result?.aiMode ?? "GEMINI_FLASH"}
-        />
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+          Add paper or file
+        </h1>
+        <p className="mt-0.5 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+          Upload a photo, PDF, or text. Personal details are hidden before saving.
+        </p>
       </div>
 
       {/* 4 Sample buttons */}

@@ -175,7 +175,7 @@ export default function RadarOverviewPage() {
             Good day, {activeRole}
           </h1>
           <p className="mt-0.5 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-            {data.barangayName}, {data.fiscalYear}. {offlineMode ? "Offline mode." : "Ready."}
+            {data.barangayName}, {data.fiscalYear}
           </p>
         </div>
 

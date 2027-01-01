@@ -34,7 +34,6 @@ import {
 } from "@/components/CivicIcons";
 import { useOffline } from "@/components/OfflineContext";
 import {
-  AiModeBadge,
   CacheBadge,
   ErrorBanner,
   InlineLoadingCard,
@@ -730,15 +729,15 @@ function AssistantHubContent() {
     fbStatus?.firestore === "CONNECTED" || fbStatus?.storage === "CONNECTED";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
             Assistant
           </h1>
           <p className="mt-0.5 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-            Ask questions, draft memos, and back up your barangay files.
+            Ask, draft memos, or manage backups.
           </p>
         </div>
 
@@ -811,18 +810,17 @@ function AssistantHubContent() {
       {tab === "copilot" && (
         <section className="mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-lowest)] shadow-xs">
           {/* Chat Header Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)]/70 px-4 py-3 sm:px-5">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <BrandLogo size={28} />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[var(--md-sys-color-on-surface)]">
-                  <span className="sm:hidden">Assistant</span>
-                  <span className="hidden sm:inline">BarangayForesight Assistant</span>
-                </p>
-              </div>
-              <AiModeBadge
-                mode={offlineMode ? "OFFLINE_DETERMINISTIC" : "GEMINI_FLASH"}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)]/70 px-4 py-2.5 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  offlineMode
+                    ? "bg-[var(--md-sys-color-tertiary)]"
+                    : "bg-[var(--md-sys-color-primary)]"
+                }`}
               />
+              <span className="sm:hidden">2026 records</span>
+              <span className="hidden sm:inline">Grounded in 2026 records</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -914,15 +912,15 @@ function AssistantHubContent() {
           )}
 
           {/* Scrollable Chat Thread Canvas */}
-          <div className="min-h-[360px] max-h-[480px] flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+          <div className="min-h-[340px] max-h-[450px] flex-1 overflow-y-auto px-4 py-4 sm:px-6">
             {messages.length === 0 && !copilotLoading ? (
-              <div className="flex h-full min-h-[360px] flex-col items-center justify-center text-center">
-                <BrandLogo size={54} pulse />
-                <h2 className="mt-4 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+              <div className="flex h-full min-h-[310px] flex-col items-center justify-center text-center">
+                <BrandLogo size={50} pulse />
+                <h2 className="mt-3.5 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
                   How can I help your office today?
                 </h2>
                 <p className="mt-1 max-w-md text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-                  Prepared for {activeRole}. Every answer reads your live 2026 budget, pending vouchers, and saved records.
+                  Ask about budgets, vouchers, disaster funds, or saved records.
                 </p>
 
                 <div className="mt-6 grid w-full max-w-2xl grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -974,14 +972,11 @@ function AssistantHubContent() {
                   return (
                     <div key={msg.id} className="flex items-start gap-3">
                       <div className="mt-0.5 shrink-0">
-                        <BrandLogo size={30} />
+                        <BrandLogo size={28} />
                       </div>
-                      <div className="min-w-0 flex-1 space-y-3">
-                        {/* Meta & checked badges */}
-                        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
-                          <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
-                            BarangayForesight
-                          </span>
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        {/* Checked source pills */}
+                        <div className="flex flex-wrap items-center gap-2">
                           {resp && <CacheBadge status={resp.cacheStatus} />}
                           {checkedLabels.map((label) => (
                             <span
