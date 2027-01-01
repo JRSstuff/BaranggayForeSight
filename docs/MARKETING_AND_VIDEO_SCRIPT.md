@@ -66,9 +66,9 @@ Every meeting brief and pitch slide answers three plain questions.
 
 ## Rendered 16:9 promo video and local skill
 
-A 16:9 product demo video is ready in this repository. It runs at 1920x1080, 30fps, and 67.69 seconds, built on local hardware with zero paid APIs. It matches the Nexyn and Levo reference motion language with macro word zooms, 3D diagonal magazine sweeps, halftone dot-grid radial wipes, 120 BPM beat-snapped narration with a bass drop on the brand reveal, exact `faster-whisper` word-to-visual sync, 12 real 2x Retina desktop and mobile app screenshots, dead-center DOM-measured cursor clicks, sanitized sample paper photos with automated RA 10173 redaction bars, and the complete one-page A4 meeting brief in English and Bisaya.
+A 16:9 product demo video is ready in this repository. It runs at 1920x1080, 30fps, and 67.69 seconds, built on local hardware with zero paid APIs. It uses the exact `public/brand/logo-mark.svg` animated layer by layer, flat Material Design 3 colors with zero stage gradients, `OM.bezier` speed-ramp transitions with zero opacity dissolves, 120 BPM beat-snapped narration with `faster-whisper` word-level sync, live real-time animations for the budget cut (`DV-2026-014`), smooth court-notice-to-privacy-check docking, live tamper check morph, trilingual English, Bisaya, and Tagalog assistant responses, and the complete one-page A4 meeting brief on desktop and mobile.
 
-- **Video file**: `video/promo-16x9/renders/BarangayForesight-Promo-16x9.mp4` (19.25 MB, H.264 video, 48 kHz AAC stereo audio, 208 shutter-blurred frames).
+- **Video file**: `video/promo-16x9/renders/BarangayForesight-Promo-16x9.mp4` (18.27 MB, H.264 video, 48 kHz AAC stereo audio, 178 shutter-blurred frames).
 - **Contact sheet**: `video/promo-16x9/review/contact-sheet.jpg` (36 frames).
 - **Reusable skill**: `.agents/skills/saas-promo-motion/SKILL.md` (OneTake `lib/motion.js` and `lib/ui_kit.js`, beat-snapped Kokoro-82M voice, `faster-whisper` word timing, configurable-BPM music and UI sound effects, and headless Chrome CDP plus FFmpeg rendering with linear-light shutter blur).
 - **Source files**: `video/promo-16x9/script.json`, `video/promo-16x9/index.html`, `video/promo-16x9/assets/`, `video/promo-16x9/scripts/`, and `video/promo-16x9/src/`.

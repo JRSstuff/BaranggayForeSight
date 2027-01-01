@@ -8,11 +8,16 @@
   const W = 1920;
   const H = 1080;
 
+  // True After Effects-style speed-ramp graphs (NO linear/default S-curves!)
+  const RAMP_WHIP = OM.bezier(0.83, 0, 0.17, 1);  // slow -> fast whip -> silky settle
+  const RAMP_SILK = OM.bezier(0.22, 1, 0.36, 1);  // crisp launch -> long silky settle
+  const RAMP_GLIDE = OM.bezier(0.65, 0, 0.35, 1); // smooth diagonal magazine glide
+
   let LINES = [];
   let WORDS = [];
   let TARGETS = null;
   let PAPER_BOXES = null;
-  let DUR = 67.18;
+  let DUR = 67.69;
   let T = {};
   let CUES = [];
   let CAM3D = [];
@@ -34,10 +39,38 @@
   const elPlateB = $("plate-b");
   const elPlaneFx = $("plane-fx");
   const ctxFx = elPlaneFx.getContext("2d");
+
+  const elAmendCard = $("live-amend-card");
+  const elAmendVal = $("la-val");
+  const elAmendCaret = $("la-caret");
+  const elAmendSave = $("la-save-btn");
+
+  const elLiveDv = $("live-dv014-row");
+  const elDvVer = $("ld-ver");
+  const elDvLeft = $("ld-left");
+  const elDvStatus = $("ld-status");
+
+  const elPrivacyPanel = $("live-privacy-panel");
+  const elTamperBanner = $("live-tamper-banner");
+  const elLtIcon = $("lt-icon");
+  const elLtTitle = $("lt-title");
+  const elLtSub = $("lt-sub");
+  const elLtBtn = $("lt-btn-action");
+  const elLiveQ2 = $("live-q2-badge");
+  const elLq2Pill = $("lq2-pill");
+
+  const elLangBar = $("live-lang-bar");
+  const elLangPill = $("ll-active-pill");
+  const elLangEn = $("ll-en");
+  const elLangCeb = $("ll-ceb");
+  const elLangTl = $("ll-tl");
+  const elChatPanel = $("live-chat-panel");
+  const elChatUser = $("lc-user-bubble");
+  const elChatChecked = $("lc-checked-pill");
+  const elChatBot = $("lc-bot-text");
+
   const elPopCard = $("pop-card");
   const elPopImg = $("pop-img");
-  const elBudgetCounter = $("budget-counter");
-  const elBudgetVal = $("bc-val");
   const elCursor = $("cursor-wrap");
   const elRipple = $("click-ripple");
 
@@ -64,8 +97,8 @@
   const elMarqueeLayer = $("marquee-layer");
   const elMarqueeTrack = $("marquee-track");
 
-  const elHalftone = $("halftone-canvas");
-  const ctxHT = elHalftone.getContext("2d");
+  const elWipe = $("wipe-canvas");
+  const ctxWipe = elWipe.getContext("2d");
 
   let curA = "", curB = "";
   function setPlate(el, src, which) {
@@ -82,7 +115,6 @@
     });
   }
 
-  // Fuzzy keyword lookup against REAL faster-whisper word timestamps
   function wordAt(regex, afterT = 0, fallback = afterT + 0.5) {
     for (const w of WORDS) {
       if (w.s >= afterT - 0.12 && regex.test(w.w)) return w.s;
@@ -90,17 +122,20 @@
     return fallback;
   }
 
-  // Center of a DOM-measured rect inside the 1280px app plane
   function rc(r) {
     if (!r) return [640, 400];
     return [r.x + r.w / 2, r.y + r.h / 2];
   }
 
-  // 3D Camera keyframe interpolator:
-  //   fx, fy: focus point inside the 1280x800 (or 1280x1320) plane centered on screen
-  //   zoom: scale factor (1.0 - 2.9x)
-  //   rx, ry, rz: 3D diagonal "magazine" perspective tilt angles in degrees
-  //   ox, oy: optional screen offset (px)
+  function lerpColor(hexA, hexB, k) {
+    const t = OM.clamp(k);
+    const pa = (h, i) => parseInt(h.slice(i, i + 2), 16);
+    const r = Math.round(OM.lerp(pa(hexA, 1), pa(hexB, 1), t));
+    const g = Math.round(OM.lerp(pa(hexA, 3), pa(hexB, 3), t));
+    const b = Math.round(OM.lerp(pa(hexA, 5), pa(hexB, 5), t));
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
   function evalCam3D(t) {
     if (!CAM3D.length) return { fx: 640, fy: 400, zoom: 1, rx: 0, ry: 0, rz: 0, ox: 0, oy: 0 };
     if (t <= CAM3D[0].t) return { ...CAM3D[0] };
@@ -109,7 +144,7 @@
     let i = 0;
     while (CAM3D[i + 1].t < t) i++;
     const a = CAM3D[i], b = CAM3D[i + 1];
-    const fn = b.curve || OM.ease.cubicInOut;
+    const fn = b.curve || RAMP_GLIDE;
     const k = fn(OM.seg(t, a.t, b.t));
     return {
       fx: OM.lerp(a.fx, b.fx, k),
@@ -124,57 +159,38 @@
   }
 
   function applyCam3D(c) {
-    // Shift plane so (fx, fy) sits at screen center (640, 400 inside #camera-3d), then apply 3D diagonal magazine tilt + zoom!
     const tx = (640 - c.fx) * c.zoom + c.ox;
     const ty = (400 - c.fy) * c.zoom + c.oy;
     elCam3D.style.transform =
       `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0px) ` +
       `rotateZ(${c.rz.toFixed(3)}deg) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg) ` +
       `scale(${c.zoom.toFixed(4)})`;
-    // Keep subtle parallax lattice aligned with camera focus
     drawLattice(c);
   }
 
   function drawLattice(c) {
     ctxLat.clearRect(0, 0, W, H);
     const sp = 56;
-    const ox = (-(c.fx - 640) * 0.25) % sp;
-    const oy = (-(c.fy - 400) * 0.25) % sp;
-    ctxLat.fillStyle = "rgba(13, 92, 84, 0.12)";
+    const ox = (-(c.fx - 640) * 0.22) % sp;
+    const oy = (-(c.fy - 400) * 0.22) % sp;
+    ctxLat.fillStyle = "rgba(23, 29, 27, 0.065)";
     for (let x = ox - sp; x < W + sp; x += sp) {
       for (let y = oy - sp; y < H + sp; y += sp) {
         ctxLat.beginPath();
-        ctxLat.arc(x, y, 1.5, 0, Math.PI * 2);
+        ctxLat.arc(x, y, 1.4, 0, Math.PI * 2);
         ctxLat.fill();
       }
     }
   }
 
-  // Exact Nexyn 00:10.0 / 00:44.5 Canvas halftone dot-grid radial wipe
-  function drawHalftoneWipe(progress, color = "#0D5C54") {
-    ctxHT.clearRect(0, 0, W, H);
+  function drawIrisBloom(progress, color = "#0D5C54") {
+    ctxWipe.clearRect(0, 0, W, H);
     if (progress <= 0.001 || progress >= 0.999) return;
-    const cols = 32;
-    const rows = 18;
-    const cellW = W / cols;
-    const cellH = H / rows;
-    const maxR = Math.hypot(cellW, cellH) * 0.72;
-    const cx = W / 2, cy = H / 2;
-    const maxDist = Math.hypot(cx, cy);
-    ctxHT.fillStyle = color;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const px = (c + 0.5) * cellW;
-        const py = (r + 0.5) * cellH;
-        const dNorm = Math.hypot(px - cx, py - cy) / maxDist;
-        const local = OM.clamp((progress * 1.65 - dNorm * 0.72) / 0.52);
-        if (local <= 0) continue;
-        const rad = maxR * OM.ease.expoOut(local);
-        ctxHT.beginPath();
-        ctxHT.arc(px, py, rad, 0, Math.PI * 2);
-        ctxHT.fill();
-      }
-    }
+    const r = Math.hypot(W / 2, H / 2) * 1.05 * RAMP_WHIP(progress);
+    ctxWipe.fillStyle = color;
+    ctxWipe.beginPath();
+    ctxWipe.arc(W / 2, H / 2, r, 0, Math.PI * 2);
+    ctxWipe.fill();
   }
 
   function buildRedactBars() {
@@ -195,7 +211,6 @@
   }
 
   function buildBentoCards() {
-    // Crop 4 real regions from 01-home.png: Annual budget, Needs attention, All intact, Fund limits
     const specs = [
       { id: "bc-1", crop: TARGETS.homeCards.budgetCard, w: 300, h: 196, x: 240, y: 185 },
       { id: "bc-2", crop: TARGETS.homeCards.attentionCard, w: 300, h: 196, x: 1380, y: 170 },
@@ -218,7 +233,7 @@
 
   function drawMarkerFill(rect, t, t0, t1, color, alpha = 0.24) {
     if (t < t0 || t > t1 + 0.35) return;
-    const drawK = OM.ease.expoOut(OM.seg(t, t0, t0 + 0.30));
+    const drawK = RAMP_SILK(OM.seg(t, t0, t0 + 0.34));
     const fadeOut = 1 - OM.seg(t, t1, t1 + 0.35);
     ctxFx.save();
     ctxFx.globalAlpha = alpha * fadeOut;
@@ -235,7 +250,6 @@
     const b1 = L("b1"), b2 = L("b2"), b3 = L("b3"), b4 = L("b4"), b5 = L("b5");
     const b6 = L("b6"), b7 = L("b7"), b8 = L("b8"), b9 = L("b9"), b10 = L("b10"), b11 = L("b11");
 
-    // Exact acoustic timestamps directly from faster-whisper words.json!
     T = {
       b1Start: 0.0,
       wTypo: wordAt(/typo/i, b1.start, 2.16),
@@ -243,160 +257,170 @@
 
       b2Start: b2.start,
       wCatch: wordAt(/catch/i, b2.start, 4.84),
-      b2ZoomOut: b2.end - 0.15,
-
-      ht1Start: b2.end - 0.28,
-      ht1Mid: b3.start - 0.05,
-      ht1End: b3.start + 0.28,
+      iris1Start: b2.end - 0.34,
+      iris1End: b3.start + 0.06,
       b3Drop: b3.start,
       wBF: wordAt(/foresight|bering|barang/i, b3.start, 7.25),
 
-      b4Start: b4.start - 0.15,
-      bentoIn: b4.start - 0.05,
-      b4HomeIn: b4.start + 1.45,
-      b4HomeEnd: b5.start - 0.10,
+      b4Start: b4.start - 0.12,
+      bentoIn: b4.start - 0.02,
+      b4CurtainStart: b4.start + 1.15,
+      b4CurtainEnd: b4.start + 1.72,
+      b4HomeEnd: b5.start - 0.08,
 
-      b5Start: b5.start - 0.10,
+      b5Start: b5.start - 0.08,
       wCut: wordAt(/^cut/i, b5.start, 14.75),
       w80: wordAt(/80|\$80|eighty/i, b5.start, 16.14),
       w65: wordAt(/65|\$65|sixty/i, b5.start, 17.16),
+      amendSave: wordAt(/and|voucher/i, b5.start + 2.8, 18.45),
       wOutdated: wordAt(/outdated/i, b5.start, 21.66),
-      b5End: b6.start - 0.10,
+      b5End: b6.start - 0.08,
 
-      b6Start: b6.start - 0.10,
+      b6Start: b6.start - 0.08,
       wSnap: wordAt(/snap/i, b6.start, 24.50),
       wReads: wordAt(/reads/i, b6.start, 26.70),
       wEmails: wordAt(/e-?mails?|mail/i, b6.start, 28.88),
       wPhone: wordAt(/phone/i, b6.start, 29.74),
       wCase: wordAt(/case/i, b6.start, 30.52),
       wNames: wordAt(/names?/i, b6.start, 31.92),
-      wRA: wordAt(/10173|r\.?a|republic/i, b6.start, 32.50),
-      b6End: b7.start - 0.10,
+      // SMOOTH 0.95s speed-ramped dock from redacted court notice -> live Privacy Check!
+      dockStart: wordAt(/names?/i, b6.start, 31.92) + 0.55,
+      dockEnd: wordAt(/names?/i, b6.start, 31.92) + 1.50,
+      wRA: wordAt(/10173|r\.?a|republic/i, b6.start, 33.1),
+      b6End: b7.start - 0.08,
 
-      b7Start: b7.start - 0.10,
-      wClickTamper: wordAt(/click/i, b7.start, 37.24),
-      wChange: wordAt(/change/i, b7.start, 38.58),
-      b7End: b8.start - 0.10,
+      b7Start: b7.start - 0.08,
+      wClickTamper: wordAt(/click/i, b7.start, 37.90),
+      wChange: wordAt(/change/i, b7.start, 39.25),
+      b7End: b8.start - 0.08,
 
-      b8Start: b8.start - 0.10,
-      wAsk: wordAt(/ask/i, b8.start, 39.54),
-      wCheck: wordAt(/check|live/i, b8.start, 43.96),
-      wHighlight: wordAt(/highlight|flagged/i, b8.start, 45.06),
-      b8End: b9.start - 0.10,
+      b8Start: b8.start - 0.08,
+      wAsk: wordAt(/ask/i, b8.start, 40.25),
+      wEnglish: wordAt(/english/i, b8.start, 42.30),
+      wBisayaLang: wordAt(/bisia|bisaya/i, b8.start, 43.00),
+      wTagalog: wordAt(/tagalog/i, b8.start, 43.75),
+      wCheck: wordAt(/check|live/i, b8.start, 44.55),
+      wHighlight: wordAt(/highlight|flagged/i, b8.start, 45.75),
+      b8End: b9.start - 0.08,
 
-      b9Start: b9.start - 0.10,
-      wHappening: wordAt(/happening/i, b9.start, 51.24),
-      wNext: wordAt(/next/i, b9.start, 52.50),
-      wNow: wordAt(/\bnow\b|\bdo\b/i, b9.start + 4.5, 53.30),
+      b9Start: b9.start - 0.08,
+      wHappening: wordAt(/happening/i, b9.start, 51.70),
+      wNext: wordAt(/next/i, b9.start, 53.00),
+      wNow: wordAt(/\bnow\b|\bdo\b/i, b9.start + 4.5, 53.80),
 
-      b10Start: b10.start - 0.15,
-      wBisaya: wordAt(/bisia|bisaya|cebuano/i, b10.start, 54.74),
-      wMobile: wordAt(/mobile/i, b10.start, 57.00),
-      b10End: b11.start - 0.12,
+      b10Start: b10.start - 0.12,
+      wBisaya: wordAt(/bisia|bisaya|cebuano/i, b10.start, 55.20),
+      wMobile: wordAt(/mobile/i, b10.start, 57.50),
+      b10End: b11.start - 0.10,
 
-      b11Start: b11.start - 0.12,
-      wAssisted: wordAt(/assisted/i, b11.start, 58.52),
-      wOffline: wordAt(/offline/i, b11.start, 59.14),
-      wBlocks: wordAt(/block/i, b11.start, 60.30),
-      ht2Start: wordAt(/foresight|bering|barang/i, b11.start + 2.5, 61.74) - 0.32,
-      ht2Mid: wordAt(/foresight|bering|barang/i, b11.start + 2.5, 61.74),
-      ht2End: wordAt(/foresight|bering|barang/i, b11.start + 2.5, 61.74) + 0.30,
-      wClear: wordAt(/clear/i, b11.start + 3.5, 62.88),
+      b11Start: b11.start - 0.10,
+      wAssisted: wordAt(/assisted/i, b11.start, 59.0),
+      wOffline: wordAt(/offline/i, b11.start, 59.65),
+      wBlocks: wordAt(/block/i, b11.start, 60.80),
+      iris2Start: wordAt(/foresight|bering|barang/i, b11.start + 2.5, 62.24) - 0.34,
+      iris2End: wordAt(/foresight|bering|barang/i, b11.start + 2.5, 62.24) + 0.08,
+      wClear: wordAt(/clear/i, b11.start + 3.5, 63.4),
       end: DUR,
     };
 
-    const cEditLaptop = rc(TARGETS.vouchersBefore.editLaptopBtn);
+    const cEditLaptop = rc(TARGETS.vouchersFull.editLaptopBtn);
     const cTestTamper = rc(TARGETS.ledgerIntact.testTamperBtn);
     const cBisaya = rc(TARGETS.briefEn.langBisayaBtn);
+    const cSaveBtn = [cEditLaptop[0] - 25, cEditLaptop[1] + 152];
 
-    // 3D DIAGONAL MAGAZINE PERSPECTIVE + MACRO WORD ZOOM CAMERA TRACK
+    // Smooth speed-ramped 3D diagonal camera track (ZERO abrupt snaps!)
     CAM3D = [
-      // b1: angled sanitized summary misprint zoomed straight onto 80,000.00!
-      { t: 0.0, fx: 640, fy: 400, zoom: 1.0, rx: 10, ry: -14, rz: -3, ox: 0, oy: 0 },
-      { t: T.wTypo - 0.1, fx: 640, fy: 540, zoom: 1.32, rx: 11, ry: -15, rz: -4, ox: 0, oy: 0 },
-      { t: T.wAudit + 0.15, fx: 685, fy: 605, zoom: 1.98, rx: 9, ry: -12, rz: -3, ox: 0, oy: 0, curve: OM.ease.expoOut },
-      { t: b2.start, fx: 685, fy: 605, zoom: 2.02, rx: 9, ry: -12, rz: -3, ox: 0, oy: 0 },
+      // b1: angled sanitized summary misprint zoomed cleanly onto 80,000.00
+      { t: 0.0, fx: 640, fy: 400, zoom: 1.0, rx: 9, ry: -13, rz: -2.8 },
+      { t: T.wTypo - 0.15, fx: 640, fy: 530, zoom: 1.28, rx: 10, ry: -14, rz: -3.2 },
+      { t: T.wAudit + 0.25, fx: 685, fy: 605, zoom: 1.94, rx: 8, ry: -11, rz: -2.6, curve: RAMP_SILK },
+      { t: b2.start, fx: 685, fy: 605, zoom: 1.98, rx: 8, ry: -11, rz: -2.6 },
 
-      // b4: real Home dashboard enters cleanly then sweeps diagonally like a glossy magazine
-      { t: T.b4HomeIn, fx: 640, fy: 360, zoom: 1.06, rx: 7, ry: -12, rz: -2, ox: 0, oy: 0 },
-      { t: T.b4HomeEnd, fx: 720, fy: 380, zoom: 1.48, rx: 11, ry: -17, rz: -3.5, ox: 0, oy: -10, curve: OM.ease.cubicInOut },
+      // b4: Home dashboard diagonal magazine glide
+      { t: T.b4CurtainStart, fx: 640, fy: 365, zoom: 1.02, rx: 6, ry: -11, rz: -1.8 },
+      { t: T.b4HomeEnd, fx: 725, fy: 380, zoom: 1.44, rx: 10, ry: -16, rz: -3.0, curve: RAMP_GLIDE },
 
-      // b5: MACRO 2.6x zoom onto Edit laptop budget -> diagonal whip to DV-2026-014 Outdated & over!
-      { t: T.b5Start + 0.35, fx: cEditLaptop[0] - 40, fy: cEditLaptop[1] + 20, zoom: 2.25, rx: 6, ry: -10, rz: -1.5, ox: 0, oy: 0, curve: OM.ease.expoOut },
-      { t: T.w65 + 0.45, fx: cEditLaptop[0] - 40, fy: cEditLaptop[1] + 20, zoom: 2.38, rx: 5, ry: -8, rz: -1.2, ox: 0, oy: 0 },
-      { t: T.wOutdated - 0.15, fx: 870, fy: 688, zoom: 2.05, rx: 9, ry: 12, rz: 2.2, ox: 0, oy: 0, curve: OM.ease.expoInOut },
-      { t: T.b5End, fx: 895, fy: 690, zoom: 2.22, rx: 8, ry: 11, rz: 2.0, ox: 0, oy: 0 },
+      // b5: ONE CONTINUOUS tall 02-vouchers-full.png sheet! Edit laptop budget -> SPEED-RAMP down to DV-2026-014!
+      { t: T.b5Start + 0.45, fx: cEditLaptop[0] - 90, fy: cEditLaptop[1] + 75, zoom: 1.92, rx: 5, ry: -9, rz: -1.2, curve: RAMP_WHIP },
+      { t: T.amendSave + 0.22, fx: cEditLaptop[0] - 90, fy: cEditLaptop[1] + 75, zoom: 1.98, rx: 5, ry: -8, rz: -1.0 },
+      { t: T.wOutdated - 0.10, fx: 725, fy: 928, zoom: 1.48, rx: 7, ry: 9, rz: 1.6, curve: RAMP_WHIP },
+      { t: T.b5End, fx: 755, fy: 932, zoom: 1.58, rx: 6, ry: 8, rz: 1.4, curve: RAMP_SILK },
 
-      // b6: court notice photo in 3D diagonal -> tight zoom for the 4 RA 10173 slams -> real redacted screen
-      { t: T.b6Start + 0.25, fx: 640, fy: 260, zoom: 1.08, rx: 8, ry: -11, rz: -2, ox: 0, oy: 0, curve: OM.ease.cubicInOut },
-      { t: T.wReads - 0.1, fx: 640, fy: 230, zoom: 1.56, rx: 8, ry: -12, rz: -2.2, ox: 0, oy: 0, curve: OM.ease.cubicInOut },
-      { t: T.wNames + 0.35, fx: 640, fy: 230, zoom: 1.72, rx: 6, ry: -9, rz: -1.8, ox: 0, oy: 0 },
-      { t: T.wRA + 0.15, fx: 760, fy: 235, zoom: 1.48, rx: 8, ry: -13, rz: -2.2, ox: 0, oy: 0, curve: OM.ease.expoInOut },
-      { t: T.b6End, fx: 760, fy: 235, zoom: 1.56, rx: 7, ry: -11, rz: -1.8, ox: 0, oy: 0 },
+      // b6: Court notice photo scan -> smooth 0.95s speed-ramped dock to live side-by-side Privacy Check!
+      { t: T.b6Start + 0.35, fx: 640, fy: 280, zoom: 1.08, rx: 7, ry: -10, rz: -1.8, curve: RAMP_WHIP },
+      { t: T.wReads, fx: 640, fy: 235, zoom: 1.46, rx: 7, ry: -11, rz: -2.0, curve: RAMP_GLIDE },
+      { t: T.dockStart, fx: 640, fy: 235, zoom: 1.54, rx: 5, ry: -8, rz: -1.4 },
+      { t: T.dockEnd, fx: 640, fy: 315, zoom: 1.12, rx: 4, ry: -7, rz: -1.0, curve: RAMP_WHIP },
+      { t: T.b6End, fx: 660, fy: 315, zoom: 1.16, rx: 4, ry: -7, rz: -1.0, curve: RAMP_SILK },
 
-      // b7: macro zoom straight onto Test tamper -> diagonal crimson File change detected!
-      { t: T.b7Start + 0.35, fx: cTestTamper[0] - 80, fy: cTestTamper[1] + 10, zoom: 2.15, rx: 6, ry: -11, rz: -1.8, ox: 0, oy: 0, curve: OM.ease.expoOut },
-      { t: T.wClickTamper + 0.15, fx: cTestTamper[0] - 80, fy: cTestTamper[1] + 10, zoom: 2.15, rx: 6, ry: -11, rz: -1.8, ox: 0, oy: 0 },
-      { t: T.wChange + 0.15, fx: 740, fy: 410, zoom: 1.38, rx: 9, ry: -14, rz: -2.6, ox: 0, oy: 0, curve: OM.ease.expoOut },
-      { t: T.b7End, fx: 740, fy: 410, zoom: 1.44, rx: 8, ry: -13, rz: -2.4, ox: 0, oy: 0 },
+      // b7: Ledger intact -> click Test tamper -> smooth pull back to crimson File change detected & Changed pill!
+      { t: T.b7Start + 0.45, fx: cTestTamper[0] - 110, fy: cTestTamper[1] + 20, zoom: 1.92, rx: 5, ry: -9, rz: -1.4, curve: RAMP_WHIP },
+      { t: T.wClickTamper + 0.18, fx: cTestTamper[0] - 110, fy: cTestTamper[1] + 20, zoom: 1.92, rx: 5, ry: -9, rz: -1.4 },
+      { t: T.wChange + 0.22, fx: 750, fy: 405, zoom: 1.28, rx: 8, ry: -12, rz: -2.2, curve: RAMP_WHIP },
+      { t: T.b7End, fx: 750, fy: 405, zoom: 1.32, rx: 7, ry: -11, rz: -2.0, curve: RAMP_SILK },
 
-      // b8: diagonal AI Assistant sweep lifting DV-2026-018 highlight card forward!
-      { t: T.b8Start + 1.35, fx: 760, fy: 350, zoom: 1.32, rx: 8, ry: -13, rz: -2.2, ox: 0, oy: 0 },
-      { t: T.wCheck, fx: 640, fy: 355, zoom: 1.85, rx: 9, ry: -15, rz: -2.8, ox: 0, oy: 0, curve: OM.ease.cubicInOut },
-      { t: T.wHighlight + 0.1, fx: 600, fy: 425, zoom: 2.02, rx: 10, ry: -16, rz: -3.2, ox: 0, oy: 0, curve: OM.ease.expoOut },
-      { t: T.b8End, fx: 600, fy: 425, zoom: 2.08, rx: 9, ry: -15, rz: -3.0, ox: 0, oy: 0 },
+      // b8: Trilingual AI Assistant (English / Bisaya / Tagalog) + Checked vouchers + lifted DV-2026-018 card!
+      { t: T.b8Start + 1.35, fx: 840, fy: 255, zoom: 1.24, rx: 7, ry: -11, rz: -1.8, curve: RAMP_SILK },
+      { t: T.wTagalog + 0.25, fx: 820, fy: 290, zoom: 1.32, rx: 7, ry: -12, rz: -2.0, curve: RAMP_GLIDE },
+      { t: T.wHighlight + 0.22, fx: 640, fy: 420, zoom: 1.80, rx: 9, ry: -14, rz: -2.6, curve: RAMP_WHIP },
+      { t: T.b8End, fx: 640, fy: 420, zoom: 1.86, rx: 8, ry: -13, rz: -2.4, curve: RAMP_SILK },
 
-      // b9: THE SIGNATURE 3D DIAGONAL MAGAZINE READING SWEEP across the FULL 1-page A4 Brief!
-      { t: T.b9Start + 0.35, fx: 760, fy: 360, zoom: 1.18, rx: 13, ry: -18, rz: -4.2, ox: 0, oy: 20, curve: OM.ease.expoOut },
-      { t: T.wHappening, fx: 750, fy: 530, zoom: 1.72, rx: 14, ry: -17, rz: -4.0, ox: 0, oy: 10, curve: OM.ease.expoOut },
-      { t: T.wNext, fx: 755, fy: 735, zoom: 1.74, rx: 13, ry: -16, rz: -3.6, ox: 0, oy: 10, curve: OM.ease.cubicInOut },
-      { t: T.wNow, fx: 755, fy: 945, zoom: 1.72, rx: 12, ry: -15, rz: -3.2, ox: 0, oy: 10, curve: OM.ease.cubicInOut },
+      // b9: SIGNATURE 3D DIAGONAL MAGAZINE READING SWEEP across FULL 1-page A4 Brief!
+      { t: T.b9Start + 0.45, fx: 760, fy: 360, zoom: 1.18, rx: 12, ry: -17, rz: -3.8, curve: RAMP_WHIP },
+      { t: T.wHappening, fx: 750, fy: 530, zoom: 1.70, rx: 13, ry: -16, rz: -3.6, curve: RAMP_GLIDE },
+      { t: T.wNext, fx: 755, fy: 735, zoom: 1.72, rx: 12, ry: -15, rz: -3.2, curve: RAMP_GLIDE },
+      { t: T.wNow, fx: 755, fy: 945, zoom: 1.70, rx: 11, ry: -14, rz: -2.8, curve: RAMP_GLIDE },
 
-      // b10: whip diagonally up to Bisaya button -> click -> ease out beside REAL mobile phone!
-      { t: T.wBisaya - 0.15, fx: cBisaya[0] - 80, fy: cBisaya[1] + 55, zoom: 1.95, rx: 8, ry: -12, rz: -2.0, ox: 0, oy: 0, curve: OM.ease.expoOut },
-      { t: T.wBisaya + 0.45, fx: cBisaya[0] - 80, fy: cBisaya[1] + 55, zoom: 1.95, rx: 8, ry: -12, rz: -2.0, ox: 0, oy: 0 },
-      { t: T.wMobile - 0.05, fx: 960, fy: 510, zoom: 0.90, rx: 6, ry: -10, rz: -1.8, ox: 0, oy: 0, curve: OM.ease.expoOut },
-      { t: T.b10End, fx: 980, fy: 520, zoom: 0.92, rx: 5, ry: -9, rz: -1.5, ox: 0, oy: 0 },
+      // b10: Bisaya click -> ink wipe -> ease out beside REAL mobile phone!
+      { t: T.wBisaya - 0.12, fx: cBisaya[0] - 80, fy: cBisaya[1] + 55, zoom: 1.88, rx: 7, ry: -11, rz: -1.8, curve: RAMP_WHIP },
+      { t: T.wBisaya + 0.48, fx: cBisaya[0] - 80, fy: cBisaya[1] + 55, zoom: 1.88, rx: 7, ry: -11, rz: -1.8 },
+      { t: T.wMobile + 0.12, fx: 960, fy: 510, zoom: 0.88, rx: 5, ry: -9, rz: -1.4, curve: RAMP_WHIP },
+      { t: T.b10End, fx: 980, fy: 520, zoom: 0.90, rx: 5, ry: -8, rz: -1.2, curve: RAMP_SILK },
     ];
 
-    // Dead-center cursor coordinates inside the 1280px app plane
     HAND_KNOTS = [
       { t: T.b5Start + 0.1, x: cEditLaptop[0] - 110, y: cEditLaptop[1] + 90 },
       { t: T.wCut + 0.05, x: cEditLaptop[0], y: cEditLaptop[1] },
       { t: T.wCut + 0.35, x: cEditLaptop[0], y: cEditLaptop[1] },
-      { t: T.b7Start + 0.1, x: cTestTamper[0] - 120, y: cTestTamper[1] + 80 },
+      { t: T.amendSave - 0.05, x: cSaveBtn[0], y: cSaveBtn[1] },
+      { t: T.amendSave + 0.20, x: cSaveBtn[0], y: cSaveBtn[1] },
+      { t: T.b7Start + 0.1, x: cTestTamper[0] - 110, y: cTestTamper[1] + 75 },
       { t: T.wClickTamper - 0.02, x: cTestTamper[0], y: cTestTamper[1] },
       { t: T.wClickTamper + 0.25, x: cTestTamper[0], y: cTestTamper[1] },
       { t: T.b10Start + 0.1, x: cBisaya[0] - 90, y: cBisaya[1] + 90 },
       { t: T.wBisaya - 0.02, x: cBisaya[0], y: cBisaya[1] },
-      { t: T.wBisaya + 0.30, x: cBisaya[0], y: cBisaya[1] },
+      { t: T.wBisaya + 0.32, x: cBisaya[0], y: cBisaya[1] },
     ];
-    CLICKS = [T.wCut + 0.05, T.wClickTamper, T.wBisaya];
+    CLICKS = [T.wCut + 0.05, T.amendSave, T.wClickTamper, T.wBisaya];
 
-    // SFX locked directly to Faster-Whisper word hits + 120 BPM bass drop!
     CUES = [
       { t: 0.08, type: "whoosh" },
       { t: T.wTypo, type: "whoosh" },
       { t: T.wAudit, type: "alert" },
       { t: T.b2Start, type: "whoosh" },
-      { t: T.ht1Start, type: "riser", dur: 0.45 },
+      { t: T.iris1Start, type: "riser", dur: 0.42 },
       { t: T.b3Drop, type: "drop" },
       { t: T.bentoIn, type: "pop" },
-      { t: T.b4HomeIn, type: "whoosh" },
+      { t: T.b4CurtainStart, type: "whoosh" },
       { t: T.wCut + 0.05, type: "click" },
       { t: T.w80, type: "tick" },
       { t: T.w65, type: "tick" },
+      { t: T.amendSave, type: "click" },
       { t: T.wOutdated, type: "alert" },
       { t: T.wSnap, type: "snap" },
-      { t: T.wReads, type: "scan", dur: 0.8 },
+      { t: T.wReads, type: "scan", dur: 0.85 },
       { t: T.wEmails, type: "snap" },
       { t: T.wPhone, type: "snap" },
       { t: T.wCase, type: "snap" },
       { t: T.wNames, type: "snap" },
+      { t: T.dockStart, type: "whoosh" },
       { t: T.wRA, type: "chime" },
       { t: T.wClickTamper, type: "click" },
       { t: T.wChange, type: "alert" },
       { t: T.wAsk, type: "pop" },
+      { t: T.wEnglish, type: "tick" },
+      { t: T.wBisayaLang, type: "tick" },
+      { t: T.wTagalog, type: "tick" },
       { t: T.wHighlight, type: "alert" },
       { t: T.wHappening, type: "tick" },
       { t: T.wNext, type: "tick" },
@@ -407,18 +431,17 @@
       { t: T.wAssisted, type: "pop" },
       { t: T.wOffline, type: "pop" },
       { t: T.wBlocks, type: "pop" },
-      { t: T.ht2Mid, type: "chime" },
+      { t: T.iris2End, type: "chime" },
     ];
   }
 
   function renderTypeInterludes(t) {
-    // Interlude 1 (b1 opening: Nexyn 00:00 macro word zoom-out + curved beacon star!)
-    if (t < T.wTypo + 0.12) {
+    if (t < T.wTypo + 0.10) {
       elTypeLayer.style.display = "flex";
-      const kMacro = OM.ease.expoOut(OM.seg(t, 0.0, 0.62));
-      const exit = OM.sstep(T.wTypo - 0.18, T.wTypo + 0.12, t);
+      const kMacro = RAMP_SILK(OM.seg(t, 0.0, 0.62));
+      const exit = RAMP_WHIP(OM.seg(t, T.wTypo - 0.18, T.wTypo + 0.10));
       elTypeLayer.style.opacity = String(1 - exit);
-      elTypeHead.style.transform = `scale(${OM.lerp(4.4, 1.0, kMacro).toFixed(3)})`;
+      elTypeHead.style.transform = `translateY(${(-exit * 48).toFixed(1)}px) scale(${OM.lerp(4.4, 1.0, kMacro).toFixed(3)})`;
       const words = [
         { txt: "One", t0: 0.02, cls: "" },
         { txt: "budget", t0: 0.35, cls: "accent" },
@@ -426,27 +449,23 @@
       ];
       elTypeHead.innerHTML = words.map((w) => {
         const r = OM.wordRise(t, w.t0, { dist: 24, s0: 0.90 });
-        const blur = Math.max(0, (1 - r.op) * 8);
-        return `<span class="word ${w.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateX(${((1 - r.op) * 28).toFixed(1)}px) translateY(${r.y.toFixed(1)}px); filter:${blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none"}">${w.txt}</span>`;
+        return `<span class="word ${w.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateX(${((1 - r.op) * 28).toFixed(1)}px) translateY(${r.y.toFixed(1)}px)">${w.txt}</span>`;
       }).join("");
 
-      // Curved 4-point beacon star arc
       const sp = OM.seg(t, 0.05, 1.25);
       elTypeStar.style.display = sp > 0 && sp < 1 ? "block" : "none";
       const ang = OM.lerp(-2.5, -0.35, OM.ease.cubicOut(sp));
       elTypeStar.style.left = `${(960 + Math.cos(ang) * 520).toFixed(1)}px`;
       elTypeStar.style.top = `${(540 + Math.sin(ang) * 220).toFixed(1)}px`;
-      elTypeStar.style.transform = `translate(-50%, -50%) rotate(${(sp * 240).toFixed(1)}deg) scale(${(Math.sin(sp * Math.PI) * 1.2).toFixed(3)})`;
+      elTypeStar.style.transform = `translate(-50%, -50%) rotate(${(sp * 240).toFixed(1)}deg) scale(${(Math.sin(sp * Math.PI) * 1.15).toFixed(3)})`;
       return;
     }
 
-    // Interlude 2 (b2: Nexyn 00:07.5 horizontal blur-reveal -> MACRO WORD ZOOM-IN into Halftone Wipe!)
-    if (t >= T.b2Start - 0.12 && t <= T.ht1Mid + 0.08) {
+    if (t >= T.b2Start - 0.10 && t <= T.iris1End) {
       elTypeLayer.style.display = "flex";
       elTypeStar.style.display = "none";
-      const zi = OM.ease.expoIn(OM.seg(t, T.b2ZoomOut - 0.25, T.ht1Mid + 0.06));
-      elTypeLayer.style.opacity = String(1 - zi * 0.7);
-      elTypeHead.style.transform = `scale(${OM.lerp(1.0, 5.2, zi).toFixed(3)})`;
+      const zi = RAMP_WHIP(OM.seg(t, T.iris1Start - 0.25, T.iris1End));
+      elTypeHead.style.transform = `scale(${OM.lerp(1.0, 5.4, zi).toFixed(3)})`;
       const words = [
         { txt: "How", t0: T.b2Start, cls: "" },
         { txt: "do", t0: T.b2Start + 0.12, cls: "" },
@@ -456,8 +475,7 @@
       ];
       elTypeHead.innerHTML = words.map((w) => {
         const r = OM.wordRise(t, w.t0, { dist: 20, s0: 0.92 });
-        const blur = Math.max(0, (1 - r.op) * 8);
-        return `<span class="word ${w.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateX(${((1 - r.op) * 26).toFixed(1)}px) translateY(${r.y.toFixed(1)}px); filter:${blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none"}">${w.txt}</span>`;
+        return `<span class="word ${w.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateX(${((1 - r.op) * 26).toFixed(1)}px) translateY(${r.y.toFixed(1)}px)">${w.txt}</span>`;
       }).join("");
       return;
     }
@@ -466,36 +484,34 @@
   }
 
   function renderTealBrand(t) {
-    // Active during b3 Brand Reveal (halftone wipe 1) and b11 Finale (halftone wipe 2)
-    const inReveal = t >= T.ht1Mid - 0.02 && t < T.b4HomeIn;
-    const inFinale = t >= T.ht2Mid - 0.02;
+    const inReveal = t >= T.iris1End - 0.02 && t < T.b4CurtainEnd + 0.05;
+    const inFinale = t >= T.iris2End - 0.02;
     if (!inReveal && !inFinale) {
       elTeal.style.display = "none";
+      elTeal.style.clipPath = "none";
       return;
     }
     elTeal.style.display = "flex";
     if (inReveal) {
-      const fadeOut = 1 - OM.sstep(T.b4HomeIn - 0.35, T.b4HomeIn, t);
-      elTeal.style.opacity = String(fadeOut);
-      const m = OM.spring(t - T.b3Drop, 0.65, 19);
-      elTealMark.style.transform = `scale(${OM.lerp(0.58, 1.0, m).toFixed(3)})`;
-      elTealMark.style.opacity = String(Math.min(1, m * 2));
-      const w = OM.wordRise(t, T.wBF - 0.12, { dist: 20, s0: 0.92 });
+      // Smooth upward curtain wipe (ZERO opacity dissolve!)
+      const cp = RAMP_WHIP(OM.seg(t, T.b4CurtainStart, T.b4CurtainEnd));
+      elTeal.style.clipPath = cp > 0.001 ? `inset(0 0 ${(cp * 100).toFixed(2)}% 0)` : "none";
+      // REAL exact logo-mark.svg builds piece by piece!
+      BRAND.animateLogo(elTealMark, t - T.b3Drop);
+      const w = OM.wordRise(t, T.wBF - 0.08, { dist: 20, s0: 0.92 });
       elTealWord.style.opacity = String(w.op);
-      elTealWord.style.transform = `translateY(${w.y.toFixed(1)}px) scale(${w.s.toFixed(3)})`;
+      elTealWord.style.transform = `translateY(${w.y.toFixed(1)}px)`;
       elTealTag.textContent = "AI-assisted · Offline-first civic radar";
       const tg = OM.wordRise(t, T.b4Start + 0.15, { dist: 14, s0: 0.96 });
       elTealTag.style.opacity = String(tg.op);
       elTealTag.style.transform = `translateY(${tg.y.toFixed(1)}px)`;
       elTealCredit.style.display = "none";
     } else {
-      elTeal.style.opacity = "1";
-      const m = OM.spring(t - T.ht2Mid, 0.68, 18);
-      elTealMark.style.transform = `scale(${OM.lerp(0.62, 1.0, m).toFixed(3)})`;
-      elTealMark.style.opacity = String(Math.min(1, m * 2));
-      const w = OM.wordRise(t, T.ht2Mid + 0.12, { dist: 20, s0: 0.92 });
+      elTeal.style.clipPath = "none";
+      BRAND.animateLogo(elTealMark, t - T.iris2End);
+      const w = OM.wordRise(t, T.iris2End + 0.25, { dist: 20, s0: 0.92 });
       elTealWord.style.opacity = String(w.op);
-      elTealWord.style.transform = `translateY(${w.y.toFixed(1)}px) scale(${w.s.toFixed(3)})`;
+      elTealWord.style.transform = `translateY(${w.y.toFixed(1)}px)`;
       elTealTag.textContent = "Clear numbers for every barangay hall.";
       const tg = OM.wordRise(t, T.wClear - 0.08, { dist: 16, s0: 0.95 });
       elTealTag.style.opacity = String(tg.op);
@@ -508,40 +524,38 @@
   }
 
   function renderBento(t) {
-    if (t < T.bentoIn - 0.05 || t > T.b4HomeIn + 0.35) {
+    if (t < T.bentoIn - 0.05 || t > T.b4CurtainEnd) {
       elBentoLayer.style.display = "none";
       return;
     }
     elBentoLayer.style.display = "block";
     const corners = [[-420, -260], [2100, -260], [-420, 1200], [2100, 1180]];
-    const fade = 1 - OM.sstep(T.b4HomeIn - 0.25, T.b4HomeIn + 0.28, t);
+    const wipeOut = RAMP_WHIP(OM.seg(t, T.b4CurtainStart, T.b4CurtainEnd));
     ["bc-1", "bc-2", "bc-3", "bc-4"].forEach((id, i) => {
       const el = $(id);
       const tx = Number(el.dataset.tx), ty = Number(el.dataset.ty);
-      const k = OM.spring(t - (T.bentoIn + i * 0.09), 0.72, 16);
+      const k = OM.spring(t - (T.bentoIn + i * 0.08), 0.72, 16);
       const x = OM.lerp(corners[i][0], tx, k);
-      const y = OM.lerp(corners[i][1], ty, k);
-      const rot = OM.lerp(i % 2 === 0 ? -12 : 12, i % 2 === 0 ? -3 : 3, Math.min(1, k));
+      const y = OM.lerp(corners[i][1], ty, k) - wipeOut * 620;
+      const rot = OM.lerp(i % 2 === 0 ? -10 : 10, i % 2 === 0 ? -2.5 : 2.5, Math.min(1, k));
       el.style.left = `${x.toFixed(1)}px`;
       el.style.top = `${y.toFixed(1)}px`;
-      el.style.opacity = String(Math.min(1, Math.max(0, k * 2.2)) * fade);
       el.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${OM.lerp(0.84, 1.0, k).toFixed(3)})`;
     });
   }
 
   function renderMisprint(t) {
-    if (t < T.wTypo - 0.15 || t > T.b2Start + 0.15) {
+    if (t < T.wTypo - 0.15 || t > T.b2Start + 0.12) {
       elMisprint.style.display = "none";
       return;
     }
     elMisprint.style.display = "block";
-    const enter = OM.ease.expoOut(OM.seg(t, T.wTypo - 0.12, T.wTypo + 0.35));
-    const exit = OM.sstep(T.b2Start - 0.18, T.b2Start + 0.12, t);
-    elMisprint.style.opacity = String(Math.min(1, enter * 2.2) * (1 - exit));
-    elMisprint.style.transform = `translateY(${OM.lerp(280, 0, enter).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, enter).toFixed(3)})`;
+    const enter = RAMP_SILK(OM.seg(t, T.wTypo - 0.15, T.wTypo + 0.42));
+    const exit = RAMP_WHIP(OM.seg(t, T.b2Start - 0.22, T.b2Start + 0.12));
+    elMisprint.style.transform = `translateY(${(OM.lerp(360, 0, enter) - exit * 980).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, enter).toFixed(3)})`;
 
     const [nx, ny, nw, nh] = PAPER_BOXES.summary.misprintRow;
-    const mk = OM.ease.expoOut(OM.seg(t, T.wAudit - 0.15, T.wAudit + 0.25));
+    const mk = RAMP_SILK(OM.seg(t, T.wAudit - 0.15, T.wAudit + 0.28));
     if (mk > 0) {
       elMisprintMarker.style.display = "block";
       elMisprintMarker.style.left = `${(nx * 680 - 6).toFixed(1)}px`;
@@ -555,22 +569,25 @@
   }
 
   function renderCourt(t) {
-    if (t < T.wSnap - 0.08 || t > T.wRA + 0.45) {
+    if (t < T.wSnap - 0.08 || t > T.b6End + 0.12) {
       elCourt.style.display = "none";
       return;
     }
     elCourt.style.display = "block";
     const enter = OM.spring(t - T.wSnap, 0.72, 16);
-    const exit = OM.ease.expoIn(OM.seg(t, T.wRA - 0.05, T.wRA + 0.35));
-    elCourt.style.opacity = String(Math.min(1, enter * 2.5) * (1 - exit));
-    elCourt.style.transform = `translateY(${(OM.lerp(320, 0, enter) - exit * 240).toFixed(1)}px) rotate(${OM.lerp(-5, 0.5, Math.min(1, enter)).toFixed(2)}deg) scale(${(OM.lerp(0.84, 1.0, enter) * OM.lerp(1.0, 0.72, exit)).toFixed(3)})`;
+    // SMOOTH 0.95s speed-ramped dock LEFT into Original side-by-side column!
+    const dock = RAMP_WHIP(OM.seg(t, T.dockStart, T.dockEnd));
+    const x = OM.lerp(0, -345, dock);
+    const y = OM.lerp(340, 0, enter) + OM.lerp(0, -108, dock);
+    const scale = OM.lerp(0.84, 1.0, enter) * OM.lerp(1.0, 0.62, dock);
+    const rot = OM.lerp(-4.5, 0.4, Math.min(1, enter)) * (1 - dock);
+    elCourt.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
 
     // Glowing AI vision scan beam on exact word "reads"
-    const sp = OM.seg(t, T.wReads - 0.1, T.wNames + 0.25);
+    const sp = OM.seg(t, T.wReads - 0.10, T.wNames + 0.25);
     if (sp > 0 && sp < 1) {
       elScanBeam.style.display = "block";
       elScanBeam.style.top = `${(sp * 1102).toFixed(1)}px`;
-      elScanBeam.style.opacity = String(Math.min(1, sp * 6) * Math.min(1, (1 - sp) * 6));
     } else {
       elScanBeam.style.display = "none";
     }
@@ -583,111 +600,208 @@
       const ts = slams[item.id];
       if (t >= ts - 0.04) {
         bar.style.display = "flex";
-        const k = OM.ease.expoOut(OM.seg(t, ts - 0.04, ts + 0.18));
-        bar.style.opacity = String(Math.min(1, k * 2.8));
-        bar.style.transform = `rotate(-2.2deg) scale(${OM.lerp(1.48, 1.0, k).toFixed(3)})`;
+        const k = RAMP_SILK(OM.seg(t, ts - 0.04, ts + 0.20));
+        bar.style.transform = `rotate(-2.2deg) scale(${OM.lerp(1.45, 1.0, k).toFixed(3)})`;
       } else {
         bar.style.display = "none";
       }
     }
 
-    if (t >= T.wNames + 0.25) {
+    if (t >= T.wNames + 0.25 && dock < 0.35) {
       const sk = OM.spring(t - (T.wNames + 0.25), 0.62, 22);
       elRedactBadge.style.display = "block";
-      elRedactBadge.style.opacity = String(Math.min(1, sk * 2));
-      elRedactBadge.style.transform = `translateX(-50%) scale(${OM.lerp(1.3, 1.0, sk).toFixed(3)})`;
+      elRedactBadge.style.transform = `translateX(-50%) scale(${OM.lerp(1.3, 1.0 - dock, sk).toFixed(3)})`;
     } else {
       elRedactBadge.style.display = "none";
     }
   }
 
   function renderPromptPill(t) {
-    if (t < T.b8Start || t > T.b8Start + 1.55) {
+    if (t < T.b8Start || t > T.b8Start + 1.38) {
       elPromptPill.style.display = "none";
       return;
     }
     elPromptPill.style.display = "flex";
     const enter = OM.spring(t - T.b8Start, 0.72, 18);
-    const exit = OM.ease.expoIn(OM.seg(t, T.b8Start + 1.15, T.b8Start + 1.52));
-    elPromptPill.style.opacity = String(Math.min(1, enter * 2.5) * (1 - exit));
-    elPromptPill.style.transform = `translate(-50%, -50%) translateX(${(exit * 420).toFixed(1)}px) scale(${(OM.lerp(0.88, 1.0, enter) * OM.lerp(1.0, 0.9, exit)).toFixed(3)})`;
-    const msg = "Are any vouchers over budget or outdated?";
-    const n = Math.min(msg.length, Math.floor(OM.seg(t, T.b8Start + 0.08, T.b8Start + 1.02) * msg.length));
+    const exit = RAMP_WHIP(OM.seg(t, T.b8Start + 0.95, T.b8Start + 1.38));
+    elPromptPill.style.transform = `translate(-50%, -50%) translateX(${(exit * 1450).toFixed(1)}px) scale(${OM.lerp(0.86, 1.0, enter).toFixed(3)})`;
+    const msg = "Which vouchers are over budget?";
+    const n = Math.min(msg.length, Math.floor(OM.seg(t, T.b8Start + 0.08, T.b8Start + 0.85) * msg.length));
     elPromptTyped.textContent = msg.slice(0, n);
   }
 
   function renderAppPlane(t) {
-    const show = t >= T.b4HomeIn - 0.1 && t < T.b11Start;
+    const show = t >= T.b4CurtainStart - 0.05 && t < T.b11Start;
     if (!show) {
       elAppPlane.style.display = "none";
       elPhone.style.display = "none";
       return;
     }
     elAppPlane.style.display = "block";
-    elAppPlane.style.height = t >= T.b9Start ? "1320px" : "800px";
-    elPlateB.style.opacity = "0";
-    elBudgetCounter.style.display = "none";
+    elAppPlane.style.height = t >= T.b9Start ? "1320px" : (t >= T.b5Start && t < T.b6Start ? "1240px" : "800px");
+    elPlateB.style.clipPath = "inset(0 0 100% 0)";
+    elAmendCard.style.display = "none";
+    elLiveDv.style.display = "none";
+    elPrivacyPanel.style.display = "none";
+    elTamperBanner.style.display = "none";
+    elLiveQ2.style.display = "none";
+    elLangBar.style.display = "none";
+    elChatPanel.style.display = "none";
     elPopCard.style.display = "none";
+    elPhone.style.display = "none";
     ctxFx.clearRect(0, 0, 1280, 1320);
 
     // b4: Home
     if (t < T.b5Start) {
       setPlate(elPlateA, "assets/app/01-home.png", "a");
-      elAppPlane.style.opacity = String(OM.sstep(T.b4HomeIn - 0.05, T.b4HomeIn + 0.30, t));
-      UIK.glowRing(ctxFx, TARGETS.homeCards.budgetCard, t, T.b4HomeIn + 0.35, T.b5Start - 0.25, "#0D5C54", { zoom: 1.2, pad: 6 });
-      UIK.glowRing(ctxFx, TARGETS.homeCards.attentionCard, t, T.b4HomeIn + 0.65, T.b5Start - 0.25, "#BA1A1A", { zoom: 1.2, pad: 6 });
+      UIK.glowRing(ctxFx, TARGETS.homeCards.budgetCard, t, T.b4CurtainEnd + 0.15, T.b5Start - 0.2, "#0D5C54", { zoom: 1.2, pad: 6 });
+      UIK.glowRing(ctxFx, TARGETS.homeCards.attentionCard, t, T.b4CurtainEnd + 0.45, T.b5Start - 0.2, "#BA1A1A", { zoom: 1.2, pad: 6 });
     }
-    // b5: Vouchers cut 80,000 -> 65,000 -> DV-2026-014 Outdated & over
+    // b5: ONE continuous 02-vouchers-full.png sheet + LIVE amend popover + LIVE DV-2026-014 row animation!
     else if (t < T.b6Start) {
-      elAppPlane.style.opacity = "1";
-      if (t < T.wOutdated - 0.18) {
-        setPlate(elPlateA, "assets/app/02-vouchers-before.png", "a");
-        UIK.glowRing(ctxFx, TARGETS.vouchersBefore.editLaptopBtn, t, T.wCut - 0.1, T.wOutdated - 0.2, "#D99B26", { zoom: 2.1, pad: 6 });
-        if (t >= T.w80 - 0.1) {
-          const btn = TARGETS.vouchersBefore.editLaptopBtn;
-          elBudgetCounter.style.display = "flex";
-          elBudgetCounter.style.left = `${(btn.x - 135).toFixed(1)}px`;
-          elBudgetCounter.style.top = `${(btn.y + 44).toFixed(1)}px`;
-          const rk = OM.ease.expoOut(OM.seg(t, T.w80 + 0.12, T.w65 + 0.18));
-          const val = Math.round(OM.lerp(80000, 65000, rk) / 500) * 500;
-          elBudgetVal.textContent = `₱${val.toLocaleString("en-US")}`;
-        }
-      } else {
-        setPlate(elPlateA, "assets/app/03-vouchers-after.png", "a");
-        UIK.glowRing(ctxFx, TARGETS.vouchersAfter.dv014Row, t, T.wOutdated - 0.08, T.b6Start - 0.15, "#BA1A1A", { zoom: 2.0, pad: 6 });
+      setPlate(elPlateA, "assets/app/02-vouchers-full.png", "a");
+      const btn = TARGETS.vouchersFull.editLaptopBtn;
+      UIK.glowRing(ctxFx, btn, t, T.wCut - 0.1, T.amendSave + 0.1, "#D99B26", { zoom: 1.9, pad: 6 });
+
+      // Live Edit Laptop Budget popover visibly typing 80,000 -> 65,000!
+      if (t >= T.wCut + 0.10 && t <= T.amendSave + 0.26) {
+        const popK = OM.spring(t - (T.wCut + 0.10), 0.72, 20);
+        const closeK = RAMP_WHIP(OM.seg(t, T.amendSave + 0.08, T.amendSave + 0.26));
+        elAmendCard.style.display = "block";
+        elAmendCard.style.left = `${(btn.x - 144).toFixed(1)}px`;
+        elAmendCard.style.top = `${(btn.y + 42).toFixed(1)}px`;
+        elAmendCard.style.transform = `scale(${(OM.lerp(0.75, 1.0, popK) * (1 - closeK * 0.25)).toFixed(3)})`;
+        elAmendCard.style.opacity = String(1 - closeK);
+        // Backspace & type sequence driven by Faster-Whisper word times
+        if (t < T.w80 + 0.40) elAmendVal.textContent = "80,000";
+        else if (t < T.w80 + 0.56) elAmendVal.textContent = "80,00";
+        else if (t < T.w80 + 0.72) elAmendVal.textContent = "8,0";
+        else if (t < T.w65 - 0.10) elAmendVal.textContent = "6";
+        else if (t < T.w65 + 0.06) elAmendVal.textContent = "65";
+        else if (t < T.w65 + 0.20) elAmendVal.textContent = "65,0";
+        else elAmendVal.textContent = "65,000";
+        elAmendCaret.style.opacity = Math.floor(t * 4) % 2 === 0 ? "1" : "0.15";
+        elAmendSave.style.transform = t >= T.amendSave - 0.04 && t <= T.amendSave + 0.10 ? "scale(0.93)" : "scale(1)";
       }
+
+      // Live pixel-matched DV-2026-014 row animating in real time on exact word "outdated"!
+      elLiveDv.style.display = "flex";
+      const fk = RAMP_SILK(OM.seg(t, T.wOutdated - 0.18, T.wOutdated + 0.42));
+      elLiveDv.style.background = lerpColor("#FFFFFF", "#FFF1F0", fk);
+      elLiveDv.style.borderTopColor = lerpColor("#E2E6DE", "#F4B4B0", fk);
+      elLiveDv.style.borderBottomColor = lerpColor("#E2E6DE", "#F4B4B0", fk);
+      if (fk > 0.25) {
+        elDvVer.textContent = "v1 to v2";
+        elDvVer.style.background = "#FFDFB0";
+        elDvVer.style.color = "#8B5B00";
+      } else {
+        elDvVer.textContent = "v1 to v1";
+        elDvVer.style.background = "#E9ECE6";
+        elDvVer.style.color = "#3F4946";
+      }
+      const leftVal = Math.round(OM.lerp(0, -15000, fk));
+      elDvLeft.textContent = leftVal < 0 ? `-₱${Math.abs(leftVal).toLocaleString("en-US")}.00` : "₱0.00";
+      elDvLeft.style.color = fk > 0.15 ? "#BA1A1A" : "#171D1B";
+
+      if (fk > 0.30) {
+        const sp = OM.spring(t - (T.wOutdated - 0.02), 0.60, 22);
+        elDvStatus.textContent = "! Outdated & over";
+        elDvStatus.style.background = "#FFDAD6";
+        elDvStatus.style.color = "#BA1A1A";
+        elDvStatus.style.transform = `scale(${OM.lerp(0.75, 1.0, sp).toFixed(3)})`;
+      } else {
+        elDvStatus.textContent = "OK";
+        elDvStatus.style.background = "#B9EFE6";
+        elDvStatus.style.color = "#00201C";
+        elDvStatus.style.transform = "scale(1)";
+      }
+      UIK.glowRing(ctxFx, TARGETS.vouchersFull.dv014Row, t, T.wOutdated - 0.05, T.b6Start - 0.12, "#BA1A1A", { zoom: 1.6, pad: 6 });
     }
-    // b6: Intake empty behind photo scan -> real redacted Privacy check
+    // b6: Intake empty -> smooth 0.95s speed-ramped dock + LIVE unfolding Privacy Check panel!
     else if (t < T.b7Start) {
-      elAppPlane.style.opacity = "1";
-      if (t < T.wRA - 0.02) {
-        setPlate(elPlateA, "assets/app/04-intake-empty.png", "a");
-      } else {
-        setPlate(elPlateA, "assets/app/05-intake-redacted.png", "a");
-        UIK.glowRing(ctxFx, { x: 762, y: 128, w: 468, h: 205 }, t, T.wRA + 0.05, T.b7Start - 0.15, "#0D5C54", { zoom: 1.5, pad: 6 });
+      setPlate(elPlateA, "assets/app/04-intake-empty.png", "a");
+      const dock = RAMP_WHIP(OM.seg(t, T.dockStart, T.dockEnd));
+      if (dock > 0.02) {
+        elPrivacyPanel.style.display = "block";
+        elPrivacyPanel.style.transform = `translateX(${OM.lerp(180, 0, dock).toFixed(1)}px) scale(${OM.lerp(0.86, 1.0, dock).toFixed(3)})`;
+        elPrivacyPanel.style.clipPath = `inset(0 ${((1 - dock) * 100).toFixed(1)}% 0 0)`;
+        ["lp-p1", "lp-p2", "lp-p3", "lp-p4"].forEach((id, i) => {
+          const p = $(id);
+          const pk = OM.spring(t - (T.dockStart + 0.35 + i * 0.11), 0.66, 22);
+          p.style.transform = `scale(${OM.lerp(0.4, 1.0, pk).toFixed(3)})`;
+          p.style.opacity = String(Math.min(1, pk * 2.5));
+        });
       }
     }
-    // b7: Ledger intact -> click Test tamper -> crimson File change detected!
+    // b7: Ledger intact -> LIVE morph banner & live Q2 pill (ZERO image cut!)
     else if (t < T.b8Start) {
-      elAppPlane.style.opacity = "1";
-      if (t < T.wClickTamper + 0.12) {
-        setPlate(elPlateA, "assets/app/06-ledger-intact.png", "a");
-        UIK.glowRing(ctxFx, TARGETS.ledgerIntact.testTamperBtn, t, T.b7Start + 0.3, T.wClickTamper + 0.1, "#D99B26", { zoom: 2.0, pad: 5 });
+      setPlate(elPlateA, "assets/app/06-ledger-intact.png", "a");
+      elTamperBanner.style.display = "flex";
+      elLiveQ2.style.display = "block";
+      const tk = RAMP_SILK(OM.seg(t, T.wClickTamper + 0.08, T.wClickTamper + 0.42));
+      elTamperBanner.style.background = lerpColor("#EDF8F6", "#FFDAD6", tk);
+      elTamperBanner.style.borderColor = lerpColor("#8DD4CA", "#BA1A1A", tk);
+      elLtIcon.style.background = lerpColor("#0D5C54", "#BA1A1A", tk);
+      elLtTitle.style.color = lerpColor("#0D5C54", "#BA1A1A", tk);
+      if (tk > 0.35) {
+        elLtTitle.textContent = "File change detected";
+        elLtSub.textContent = "BFR-A7-2026-Q2 does not match the saved copy.";
+        elLtBtn.textContent = "Restore";
+        elLtBtn.style.background = "#0D5C54";
+        elLtBtn.style.color = "#FFFFFF";
+        elLtBtn.style.borderColor = "#0D5C54";
+        const qp = OM.spring(t - (T.wClickTamper + 0.14), 0.62, 22);
+        elLq2Pill.textContent = "! Changed";
+        elLq2Pill.style.background = "#FFDAD6";
+        elLq2Pill.style.color = "#BA1A1A";
+        elLq2Pill.style.transform = `scale(${OM.lerp(0.75, 1.0, qp).toFixed(3)})`;
       } else {
-        setPlate(elPlateA, "assets/app/07-ledger-tampered.png", "a");
-        UIK.glowRing(ctxFx, { x: 286, y: 150, w: 956, h: 98 }, t, T.wChange - 0.15, T.b8Start - 0.15, "#BA1A1A", { zoom: 1.4, pad: 6 });
-        UIK.glowRing(ctxFx, TARGETS.ledgerTampered.changedRow, t, T.wChange + 0.05, T.b8Start - 0.15, "#BA1A1A", { zoom: 1.4, pad: 5 });
+        elLtTitle.textContent = "All records intact";
+        elLtSub.textContent = "All 11 saved files match their original copy.";
+        elLtBtn.textContent = "Test tamper";
+        elLtBtn.style.background = "#FFFFFF";
+        elLtBtn.style.color = "#171D1B";
+        elLtBtn.style.borderColor = "#BFC9C5";
+        elLq2Pill.textContent = "Intact";
+        elLq2Pill.style.background = "#B9EFE6";
+        elLq2Pill.style.color = "#00201C";
+        elLq2Pill.style.transform = "scale(1)";
       }
+      UIK.glowRing(ctxFx, TARGETS.ledgerIntact.testTamperBtn, t, T.b7Start + 0.25, T.wClickTamper + 0.15, "#D99B26", { zoom: 1.8, pad: 5 });
+      UIK.glowRing(ctxFx, TARGETS.ledgerLive.ledgerQ2Row, t, T.wChange - 0.12, T.b8Start - 0.12, "#BA1A1A", { zoom: 1.3, pad: 4 });
     }
-    // b8: AI Assistant diagonal sweep + Z-depth lifted DV-2026-018 highlight card!
+    // b8: LIVE Trilingual AI Assistant (English / Bisaya / Tagalog!) + lifted DV-2026-018 card!
     else if (t < T.b9Start) {
       setPlate(elPlateA, "assets/app/08-assistant-ask.png", "a");
-      elAppPlane.style.opacity = String(OM.sstep(T.b8Start + 1.15, T.b8Start + 1.45, t));
-      drawMarkerFill({ x: TARGETS.assistant.checkedPill.x - 4, y: TARGETS.assistant.checkedPill.y - 3, w: TARGETS.assistant.checkedPill.w + 8, h: TARGETS.assistant.checkedPill.h + 6 }, t, T.wCheck - 0.08, T.wHighlight - 0.05, "#0D5C54", 0.25);
+      elLangBar.style.display = "flex";
+      elChatPanel.style.display = "flex";
 
-      // Lift DV-2026-018 Over budget card forward in Z-space (Levo 00:10.0!)
+      // Sliding active language pill position across English (0) -> Bisaya (1) -> Tagalog (2)
+      const p1 = RAMP_WHIP(OM.seg(t, T.wBisayaLang - 0.10, T.wBisayaLang + 0.26));
+      const p2 = RAMP_WHIP(OM.seg(t, T.wTagalog - 0.10, T.wTagalog + 0.26));
+      const pos = p1 + p2; // 0 -> 1 -> 2
+      elLangPill.style.left = `${(2 + pos * 70).toFixed(1)}px`;
+      elLangEn.style.color = pos < 0.5 ? "#FFFFFF" : "#3F4946";
+      elLangCeb.style.color = pos >= 0.5 && pos < 1.5 ? "#FFFFFF" : "#3F4946";
+      elLangTl.style.color = pos >= 1.5 ? "#FFFFFF" : "#3F4946";
+
+      if (pos < 0.5) {
+        elChatUser.textContent = "Which vouchers are over budget?";
+        elChatChecked.textContent = "Checked vouchers";
+        elChatBot.innerHTML = `<strong>DV-2026-018</strong> exceeds budget by <strong>PHP 8,500.00</strong> under BL-DEV-03.`;
+      } else if (pos < 1.5) {
+        elChatUser.textContent = "Unsa nga vouchers ang lapas sa budget?";
+        elChatChecked.textContent = "Nasusi ang vouchers";
+        elChatBot.innerHTML = `Ang <strong>DV-2026-018</strong> lapas sa budget ug <strong>PHP 8,500.00</strong> ubos sa BL-DEV-03.`;
+      } else {
+        elChatUser.textContent = "Aling mga voucher ang lagpas sa budget?";
+        elChatChecked.textContent = "Nasuri ang vouchers";
+        elChatBot.innerHTML = `Ang <strong>DV-2026-018</strong> ay lampas sa budget ng <strong>PHP 8,500.00</strong> sa BL-DEV-03.`;
+      }
+
+      // Lifted DV-2026-018 Over budget highlight card in 3D Z-space on word "highlight"
       const hc = TARGETS.assistant.highlightCard;
-      const pk = OM.ease.expoOut(OM.seg(t, T.wHighlight - 0.05, T.wHighlight + 0.35));
+      const pk = RAMP_SILK(OM.seg(t, T.wHighlight - 0.08, T.wHighlight + 0.36));
       if (pk > 0.01) {
         elPopCard.style.display = "block";
         elPopImg.src = "assets/app/08-assistant-ask.png";
@@ -697,38 +811,34 @@
         elPopCard.style.height = `${hc.h}px`;
         elPopImg.style.left = `${-hc.x}px`;
         elPopImg.style.top = `${-hc.y}px`;
-        elPopCard.style.transform = `translateZ(${(pk * 54).toFixed(1)}px) scale(${OM.lerp(1.0, 1.08, pk).toFixed(3)})`;
+        elPopCard.style.transform = `translateZ(${(pk * 56).toFixed(1)}px) scale(${OM.lerp(1.0, 1.09, pk).toFixed(3)})`;
       }
     }
-    // b9 & b10: FULL 1-page A4 Brief diagonal magazine sweep + Bisaya flip + Mobile phone pair!
+    // b9 & b10: FULL 1-page A4 Brief diagonal sweep + crisp clip-path ink wipe to Bisaya + real Mobile phone!
     else {
-      elAppPlane.style.opacity = "1";
       setPlate(elPlateA, "assets/app/09-brief-english-full.png", "a");
-      if (t >= T.wBisaya + 0.14) {
+      if (t >= T.wBisaya + 0.12) {
         setPlate(elPlateB, "assets/app/10-brief-bisaya-full.png", "b");
-        elPlateB.style.opacity = String(OM.seg(t, T.wBisaya + 0.14, T.wBisaya + 0.38));
+        const wk = RAMP_WHIP(OM.seg(t, T.wBisaya + 0.12, T.wBisaya + 0.56));
+        elPlateB.style.clipPath = `inset(0 0 ${((1 - wk) * 100).toFixed(2)}% 0)`;
       }
-      // Exact word-synced left-to-right marker sweeps across ALL 3 questions on the angled A4 sheet!
       drawMarkerFill({ x: 382, y: 470, w: 360, h: 32 }, t, T.wHappening - 0.25, T.wNext - 0.1, "#0D5C54", 0.24);
       drawMarkerFill({ x: 382, y: 648, w: 390, h: 32 }, t, T.wNext - 0.25, T.wNow - 0.1, "#D99B26", 0.30);
       drawMarkerFill({ x: 382, y: 844, w: 380, h: 32 }, t, T.wNow - 0.25, T.wBisaya - 0.2, "#0D5C54", 0.24);
-      UIK.glowRing(ctxFx, TARGETS.briefEn.langBisayaBtn, t, T.wBisaya - 0.18, T.wMobile - 0.25, "#D99B26", { zoom: 1.8, pad: 6 });
+      UIK.glowRing(ctxFx, TARGETS.briefEn.langBisayaBtn, t, T.wBisaya - 0.18, T.wMobile - 0.2, "#D99B26", { zoom: 1.8, pad: 6 });
 
-      // Real mobile phone glides cleanly beside the Bisaya A4 Brief on exact word "mobile"
       if (t >= T.wMobile - 0.25) {
         elPhone.style.display = "block";
         const mp = OM.spring(t - (T.wMobile - 0.25), 0.72, 16);
-        elPhone.style.opacity = String(Math.min(1, mp * 2.2));
-        elPhone.style.transform = `translateX(${OM.lerp(240, 0, mp).toFixed(1)}px) translateZ(36px) scale(${OM.lerp(0.92, 1.0, mp).toFixed(3)})`;
-        elPhoneB.style.opacity = String(OM.seg(t, T.wMobile + 0.65, T.wMobile + 0.92));
-      } else {
-        elPhone.style.display = "none";
+        elPhone.style.transform = `translateX(${OM.lerp(280, 0, mp).toFixed(1)}px) translateZ(36px) scale(${OM.lerp(0.92, 1.0, mp).toFixed(3)})`;
+        const pk = RAMP_WHIP(OM.seg(t, T.wMobile + 0.55, T.wMobile + 0.92));
+        elPhoneB.style.clipPath = `inset(0 0 ${((1 - pk) * 100).toFixed(2)}% 0)`;
       }
     }
 
-    // Dead-center vector cursor (only visible around actual click moments!)
+    // Dead-center vector cursor
     const showCur =
-      (t >= T.b5Start + 0.1 && t <= T.wCut + 0.45) ||
+      (t >= T.b5Start + 0.1 && t <= T.amendSave + 0.25) ||
       (t >= T.b7Start + 0.1 && t <= T.wClickTamper + 0.35) ||
       (t >= T.b10Start + 0.1 && t <= T.wBisaya + 0.38);
 
@@ -758,7 +868,7 @@
   }
 
   function renderMarquee(t) {
-    if (t < T.b11Start || t >= T.ht2Mid) {
+    if (t < T.b11Start || t >= T.iris2End) {
       elMarqueeLayer.style.display = "none";
       return;
     }
@@ -770,8 +880,8 @@
     ];
     const checkSvg = `<svg width="42" height="42" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     elMarqueeTrack.innerHTML = rows.map((row) => {
+      if (t < row.t0) return `<div class="mq-row" style="opacity:0; transform:translateY(38px)"><div class="mq-check">${checkSvg}</div><span>${row.label}</span></div>`;
       const k = OM.spring(t - row.t0, 0.65, 20);
-      if (t < row.t0) return `<div class="mq-row" style="opacity:0; transform:translateY(36px)"><div class="mq-check">${checkSvg}</div><span>${row.label}</span></div>`;
       return `<div class="mq-row" style="opacity:${Math.min(1, k * 2.4).toFixed(3)}; transform:translateY(${OM.lerp(42, 0, k).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, k).toFixed(3)})"><div class="mq-check">${checkSvg}</div><span>${row.label}</span></div>`;
     }).join("");
   }
@@ -790,37 +900,32 @@
     renderPromptPill(t);
     renderMarquee(t);
 
-    // Dual Canvas halftone dot-grid radial wipes (Nexyn 00:10.0 & 00:44.5)
-    let ht = 0;
-    if (t >= T.ht1Start && t <= T.ht1End) {
-      ht = t <= T.ht1Mid
-        ? OM.seg(t, T.ht1Start, T.ht1Mid)
-        : 1 - OM.seg(t, T.ht1Mid, T.ht1End);
-    } else if (t >= T.ht2Start && t <= T.ht2End) {
-      ht = t <= T.ht2Mid
-        ? OM.seg(t, T.ht2Start, T.ht2Mid)
-        : 1 - OM.seg(t, T.ht2Mid, T.ht2End);
+    // Pure flat OneTake circular iris blooms (ZERO opacity cross-fades!)
+    let irisP = 0;
+    if (t >= T.iris1Start && t < T.iris1End) {
+      irisP = OM.seg(t, T.iris1Start, T.iris1End);
+    } else if (t >= T.iris2Start && t < T.iris2End) {
+      irisP = OM.seg(t, T.iris2Start, T.iris2End);
     }
-    drawHalftoneWipe(ht, "#0D5C54");
+    drawIrisBloom(irisP, "#0D5C54");
     return true;
   };
 
   window.__motion = function (t0, t1) {
     const c0 = evalCam3D(t0), c1 = evalCam3D(t1);
-    const camTravel = Math.hypot((c1.fx - c0.fx) * c1.zoom, (c1.fy - c0.fy) * c1.zoom) + Math.abs(c1.ry - c0.ry) * 14 + Math.abs(c1.zoom - c0.zoom) * 320;
-    let m = camTravel;
-    if (t0 < 0.7 || (t0 >= T.b2ZoomOut - 0.2 && t0 <= T.ht1End)) m = Math.max(m, 64);
-    if (t0 >= T.ht2Start && t0 <= T.ht2End) m = Math.max(m, 60);
-    if (t0 >= T.wSnap - 0.05 && t0 <= T.wSnap + 0.45) m = Math.max(m, 48);
-    if (t0 >= T.bentoIn - 0.05 && t0 <= T.b4HomeIn + 0.2) m = Math.max(m, 52);
+    let m = Math.hypot((c1.fx - c0.fx) * c1.zoom, (c1.fy - c0.fy) * c1.zoom) + Math.abs(c1.ry - c0.ry) * 14 + Math.abs(c1.zoom - c0.zoom) * 320;
+    if (t0 < 0.7 || (t0 >= T.iris1Start - 0.1 && t0 <= T.iris1End + 0.1)) m = Math.max(m, 64);
+    if (t0 >= T.b4CurtainStart && t0 <= T.b4CurtainEnd) m = Math.max(m, 60);
+    if (t0 >= T.dockStart && t0 <= T.dockEnd) m = Math.max(m, 52);
+    if (t0 >= T.iris2Start && t0 <= T.iris2End + 0.1) m = Math.max(m, 60);
     return Number.isFinite(m) ? m : 0;
   };
 
   window.VIDEO_CUES = () => CUES;
 
   async function init() {
-    elTypeStar.innerHTML = BRAND.starSvg(58, "#D99B26");
-    elTealMark.innerHTML = BRAND.logoMarkSvg(146);
+    elTypeStar.innerHTML = BRAND.starSvg(56, "#D99B26");
+    elTealMark.innerHTML = BRAND.logoMarkSvg(188, "bf-hero");
     elCursor.innerHTML = BRAND.cursorSvg();
 
     const [linesResp, wordsResp, targetsResp, boxesResp] = await Promise.all([
@@ -832,18 +937,17 @@
 
     LINES = linesResp.lines || [];
     WORDS = wordsResp.words || [];
-    DUR = Number(linesResp.duration || 67.18);
+    DUR = Number(linesResp.duration || 67.69);
     TARGETS = targetsResp;
     PAPER_BOXES = boxesResp;
 
     const imgs = [
-      "assets/app/01-home.png", "assets/app/02-vouchers-before.png",
-      "assets/app/03-vouchers-after.png", "assets/app/04-intake-empty.png",
-      "assets/app/05-intake-redacted.png", "assets/app/06-ledger-intact.png",
-      "assets/app/07-ledger-tampered.png", "assets/app/08-assistant-ask.png",
-      "assets/app/09-brief-english-full.png", "assets/app/10-brief-bisaya-full.png",
-      "assets/app/11-mobile-brief.png", "assets/app/12-mobile-home.png",
-      "assets/papers/summary-misprint.jpg", "assets/papers/court-notice-sample.jpg",
+      "assets/app/01-home.png", "assets/app/02-vouchers-full.png",
+      "assets/app/04-intake-empty.png", "assets/app/06-ledger-intact.png",
+      "assets/app/08-assistant-ask.png", "assets/app/09-brief-english-full.png",
+      "assets/app/10-brief-bisaya-full.png", "assets/app/11-mobile-brief.png",
+      "assets/app/12-mobile-home.png", "assets/papers/summary-misprint.jpg",
+      "assets/papers/court-notice-sample.jpg",
     ];
     await Promise.all([document.fonts.ready, ...imgs.map(preloadImg)]);
 

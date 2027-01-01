@@ -2,19 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>BarangayForesight 16:9 Launch Promo</title>
+  <title>BarangayForesight 16:9 Product Demo</title>
   <meta name="viewport" content="width=1920, initial-scale=1" />
   <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body>
   <div id="stage">
-    <!-- Airy Nexyn/Levo light ground with soft mint & warm gold corner glows -->
+    <!-- Pure flat Material 3 surface (#F6F7F4, ZERO gradients!) -->
     <div id="ground"></div>
     <canvas id="lattice-canvas" width="1920" height="1080"></canvas>
 
-    <!-- Full-stage deep civic teal backdrop used behind halftone wipe & brand reveal -->
+    <!-- Pure flat Material 3 Primary Teal stage (#0D5C54, ZERO gradients!) -->
     <div id="teal-stage">
-      <div id="teal-grain"></div>
       <div id="teal-brand">
         <div id="teal-mark"></div>
         <div id="teal-wordmark">
@@ -25,7 +24,7 @@
       </div>
     </div>
 
-    <!-- True 3D perspective stage for diagonal magazine sweeps & tight macro zooms -->
+    <!-- True 3D perspective stage for diagonal magazine sweeps & smooth speed-ramps -->
     <div id="perspective-root">
       <div id="camera-3d">
         <!-- Real sanitized Summary paper photo (diagonal misprint zoom in b1) -->
@@ -34,23 +33,108 @@
           <div id="misprint-marker"></div>
         </div>
 
-        <!-- Frameless real BarangayForesight app plane (1280px wide, 2x Retina, ZERO fake URLs) -->
+        <!-- Frameless real BarangayForesight 2x Retina app plane (ZERO fake URLs!) -->
         <div id="app-plane">
           <img id="plate-a" class="app-plate" src="assets/app/01-home.png" alt="" />
           <img id="plate-b" class="app-plate" src="assets/app/01-home.png" alt="" />
 
-          <!-- World-space glowing highlight / marker sweep canvas synced inside the tilted plane! -->
+          <!-- World-space flat highlight / marker sweep canvas inside tilted plane -->
           <canvas id="plane-fx" width="1280" height="1320"></canvas>
 
-          <!-- Z-depth lifted card (Levo 00:10.0 pop-out effect during diagonal sweeps) -->
-          <div id="pop-card">
-            <img id="pop-img" src="assets/app/08-assistant-ask.png" alt="" />
+          <!-- LIVE inline Edit Laptop Budget popover (b5: visibly types 80,000 -> 65,000!) -->
+          <div id="live-amend-card">
+            <div class="la-head">Edit laptop budget</div>
+            <div class="la-sub">Capital Outlay · BL-CO-01</div>
+            <div class="la-input-wrap">
+              <span class="la-curr">₱</span>
+              <span id="la-val" class="la-val">80,000</span>
+              <span id="la-caret" class="la-caret"></span>
+            </div>
+            <div id="la-save-btn" class="la-save-btn">Save change</div>
           </div>
 
-          <!-- Inline Nexyn-style rolling counter pill during b5 laptop budget cut -->
-          <div id="budget-counter">
-            <span class="bc-label">Laptop budget</span>
-            <span id="bc-val" class="bc-val">₱80,000</span>
+          <!-- LIVE pixel-matched DV-2026-014 row (b5: animates OK -> Outdated & over in real time!) -->
+          <div id="live-dv014-row">
+            <div class="ld-c1">
+              <div class="ld-ref">DV-2026-014</div>
+            </div>
+            <div class="ld-c2">
+              <div class="ld-title">Procurement of 1 Laptop</div>
+              <div class="ld-sub">Northern Tech Supplies Trading (Mock)</div>
+            </div>
+            <div class="ld-c3">
+              <div class="ld-line">Capital Outlay — Procurement of 1 Laptop</div>
+              <div class="ld-code">1-07-05-030</div>
+            </div>
+            <div class="ld-c4">₱80,000.00</div>
+            <div class="ld-c5"><span id="ld-ver" class="ld-pill-ver">v1 to v1</span></div>
+            <div id="ld-left" class="ld-c6">₱0.00</div>
+            <div class="ld-c7"><span id="ld-status" class="ld-pill-ok">OK</span></div>
+            <div class="ld-c8"><span class="ld-view">View</span></div>
+          </div>
+
+          <!-- LIVE pixel-matched Privacy Check panel (b6: unfolds smoothly beside docked court notice photo!) -->
+          <div id="live-privacy-panel">
+            <div class="lp-pills">
+              <span class="lp-pill" id="lp-p1">1 phone hidden</span>
+              <span class="lp-pill" id="lp-p2">1 email hidden</span>
+              <span class="lp-pill" id="lp-p3">1 case no. hidden</span>
+              <span class="lp-pill" id="lp-p4">1 private item hidden</span>
+            </div>
+            <div class="lp-card">
+              <div class="lp-card-head">Personal info hidden</div>
+              <div class="lp-line">INCOMING NOTICE FOR BARANGAY BULLETIN BOARD POSTING</div>
+              <div class="lp-line">Source: Municipal Trial Court (Synthetic Sample)</div>
+              <div class="lp-line">CRIM CASE NO. <span class="lp-tok" id="lp-t1">[Case no. hidden]</span></div>
+              <div class="lp-line">Respondent: <span class="lp-tok" id="lp-t2">[Name hidden]</span></div>
+              <div class="lp-line">Contact No.: <span class="lp-tok" id="lp-t3">[Phone hidden]</span></div>
+              <div class="lp-line">Email: <span class="lp-tok" id="lp-t4">[Email hidden]</span></div>
+            </div>
+          </div>
+
+          <!-- LIVE Ledger status banner + BFR-A7-2026-Q2 status pill (b7: zero image cut!) -->
+          <div id="live-tamper-banner">
+            <div id="lt-icon" class="lt-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path id="lt-icon-path" d="M12 3l8 4v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7l8-4z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="lt-copy">
+              <div id="lt-title" class="lt-title">All records intact</div>
+              <div id="lt-sub" class="lt-sub">All 11 saved files match their original copy.</div>
+            </div>
+            <div class="lt-actions">
+              <span class="lt-btn-teal">Check all</span>
+              <span id="lt-btn-action" class="lt-btn-out">Test tamper</span>
+            </div>
+          </div>
+          <div id="live-q2-badge">
+            <span id="lq2-pill" class="lq2-ok">Intact</span>
+          </div>
+
+          <!-- LIVE Trilingual Assistant language bar + live chat switcher (b8: English -> Bisaya -> Tagalog!) -->
+          <div id="live-lang-bar">
+            <div id="ll-active-pill"></div>
+            <span class="ll-opt" id="ll-en">English</span>
+            <span class="ll-opt" id="ll-ceb">Bisaya</span>
+            <span class="ll-opt" id="ll-tl">Tagalog</span>
+          </div>
+          <div id="live-chat-panel">
+            <div class="lc-user-row">
+              <div id="lc-user-bubble" class="lc-user-bubble">Which vouchers are over budget?</div>
+            </div>
+            <div class="lc-bot-row">
+              <div class="lc-bot-meta">
+                <span class="lc-tag-muted">Live check</span>
+                <span id="lc-checked-pill" class="lc-tag-ok">Checked vouchers</span>
+              </div>
+              <div id="lc-bot-text" class="lc-bot-text">
+                <strong>DV-2026-018</strong> is over budget by <strong>PHP 8,500.00</strong> under BL-DEV-03.
+              </div>
+            </div>
+          </div>
+
+          <!-- Z-depth lifted DV-2026-018 highlight card (Levo pop-out!) -->
+          <div id="pop-card">
+            <img id="pop-img" src="assets/app/08-assistant-ask.png" alt="" />
           </div>
 
           <!-- Crisp dead-center vector cursor (SVG tip strictly at 0,0) -->
@@ -78,7 +162,7 @@
       </div>
     </div>
 
-    <!-- Nexyn 00:13.0 orbiting real cropped UI cards that fly into the Home dashboard -->
+    <!-- Real cropped bento cards flying into Home dashboard (b4) -->
     <div id="bento-layer">
       <div class="bento-card" id="bc-1"><img src="assets/app/01-home.png" alt="" /></div>
       <div class="bento-card" id="bc-2"><img src="assets/app/01-home.png" alt="" /></div>
@@ -86,7 +170,7 @@
       <div class="bento-card" id="bc-4"><img src="assets/app/01-home.png" alt="" /></div>
     </div>
 
-    <!-- Levo 00:02.5 floating prompt pill that glides right and opens into real AI Assistant -->
+    <!-- Minimal flat floating prompt pill (b8 entry) -->
     <div id="prompt-pill">
       <span id="prompt-typed"></span>
       <span class="prompt-caret"></span>
@@ -97,18 +181,19 @@
       </div>
     </div>
 
-    <!-- Airy kinetic typography layers (b1 zoom-out, b2 zoom-in, b11 vertical checkmark marquee) -->
+    <!-- Airy kinetic typography interludes (b1 zoom-out, b2 zoom-in) -->
     <div id="type-layer">
       <div id="type-star"></div>
       <div id="type-headline"></div>
     </div>
 
+    <!-- Vertical checkmark marquee (b11) -->
     <div id="marquee-layer">
       <div id="marquee-track"></div>
     </div>
 
-    <!-- Nexyn 00:10.0 & 00:44.5 Canvas halftone dot-grid radial wipe -->
-    <canvas id="halftone-canvas" width="1920" height="1080"></canvas>
+    <!-- Flat circular iris + halftone wipe canvas -->
+    <canvas id="wipe-canvas" width="1920" height="1080"></canvas>
   </div>
 
   <script src="src/motion.js"></script>

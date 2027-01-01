@@ -1,31 +1,158 @@
-// Brand SVG marks + exact (0,0) tip-anchored cursor pointer for BarangayForesight 16:9 promo.
+// Exact BarangayForesight logo from public/brand/logo-mark.svg + deterministic f(t) layer-by-layer build animator.
+// Zero fake recreated SVGs: verbatim 512x512 geometry and layer IDs.
 window.BF_BRAND = (function () {
-  function logoMarkSvg(size = 112) {
+  const OM = window.OM;
+
+  function logoMarkSvg(size = 180, uid = "bf") {
     return `
-      <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="4" y="4" width="112" height="112" rx="28" fill="#0B4741" stroke="rgba(185,239,230,0.28)" stroke-width="2.5"/>
-        <!-- Radar arcs -->
-        <path d="M29 45 C44 26, 76 26, 91 45" stroke="#7FE2D2" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
-        <path d="M40 53 C50 40, 70 40, 80 53" stroke="#B9EFE6" stroke-width="3.6" stroke-linecap="round"/>
-        <!-- Four-point compass beacon star -->
-        <path d="M60 15 L63.2 25.4 L73.5 28.5 L63.2 31.6 L60 42 L56.8 31.6 L46.5 28.5 L56.8 25.4 Z" fill="#F0B642"/>
-        <!-- Stepped barangay hall roof -->
-        <rect x="34" y="54" width="52" height="7" rx="3" fill="#B9EFE6"/>
-        <rect x="26" y="61" width="68" height="8" rx="3" fill="#F6F7F4"/>
-        <!-- Hall body -->
-        <rect x="31" y="69" width="58" height="28" rx="4" fill="#F6F7F4"/>
-        <!-- Twin mint pilasters -->
-        <rect x="31" y="69" width="8" height="28" rx="2" fill="#8CD8CC"/>
-        <rect x="81" y="69" width="8" height="28" rx="2" fill="#8CD8CC"/>
-        <!-- Vertical slit windows -->
-        <rect x="44" y="75" width="4.5" height="13" rx="2" fill="#0D5C54"/>
-        <rect x="71.5" y="75" width="4.5" height="13" rx="2" fill="#0D5C54"/>
-        <!-- Open gold civic arch portal -->
-        <path d="M52 97 V82 C52 77.6, 55.6 74, 60 74 C64.4 74, 68 77.6, 68 82 V97 Z" fill="#D99B26"/>
-        <!-- Base plinth -->
-        <rect x="24" y="96" width="72" height="6.5" rx="3" fill="#B9EFE6"/>
+      <svg id="${uid}-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="${size}" height="${size}" role="img" aria-label="BarangayForesight logo mark" style="overflow:visible; display:block;">
+        <defs>
+          <linearGradient id="${uid}-bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0F7066" />
+            <stop offset="100%" stop-color="#073C37" />
+          </linearGradient>
+          <radialGradient id="${uid}-glow-grad" cx="50%" cy="22%" r="48%">
+            <stop offset="0%" stop-color="#B9EFE6" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#B9EFE6" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="${uid}-mint-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#B9EFE6" />
+            <stop offset="100%" stop-color="#6FD0C1" />
+          </linearGradient>
+          <linearGradient id="${uid}-gold-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#F2B94B" />
+            <stop offset="100%" stop-color="#9E6604" />
+          </linearGradient>
+          <clipPath id="${uid}-squircle-clip">
+            <rect x="24" y="24" width="464" height="464" rx="116" />
+          </clipPath>
+        </defs>
+
+        <g class="bf-l-backdrop" style="transform-origin:256px 256px;">
+          <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#${uid}-bg-grad)" />
+          <rect x="24" y="24" width="464" height="464" fill="url(#${uid}-glow-grad)" clip-path="url(#${uid}-squircle-clip)" />
+          <rect x="32" y="32" width="448" height="448" rx="108" fill="none" stroke="#B9EFE6" stroke-opacity="0.30" stroke-width="4" />
+        </g>
+
+        <g class="bf-l-radar" fill="none" stroke-linecap="round">
+          <path class="bf-r-outer" pathLength="100" d="M 176 96 A 94 94 0 0 1 336 96" stroke="#B9EFE6" stroke-opacity="0.55" stroke-width="8" />
+          <path class="bf-r-inner" pathLength="100" d="M 206 120 A 56 56 0 0 1 306 120" stroke="#B9EFE6" stroke-width="11" />
+          <g class="bf-r-dot" style="transform-origin:256px 134px;">
+            <circle cx="256" cy="134" r="14" fill="#FFDFB0" fill-opacity="0.22" />
+            <path d="M 256 116 L 261 129 L 274 134 L 261 139 L 256 152 L 251 139 L 238 134 L 251 129 Z" fill="#F5C156" />
+            <circle cx="256" cy="134" r="3.5" fill="#FFFFFF" />
+          </g>
+        </g>
+
+        <g class="bf-l-base" style="transform-origin:256px 400px;">
+          <rect x="88" y="392" width="336" height="16" rx="8" fill="#B9EFE6" fill-opacity="0.38" />
+          <rect x="212" y="395" width="88" height="10" rx="5" fill="#F2B94B" fill-opacity="0.92" />
+        </g>
+
+        <g class="bf-l-left-wing" style="transform-origin:153px 392px;">
+          <rect x="110" y="250" width="86" height="142" rx="8" fill="#F6F7F4" />
+          <rect x="130" y="280" width="18" height="76" rx="6" fill="#0D5C54" fill-opacity="0.26" />
+          <rect x="158" y="280" width="18" height="76" rx="6" fill="#0D5C54" fill-opacity="0.26" />
+        </g>
+
+        <g class="bf-l-right-wing" style="transform-origin:359px 392px;">
+          <rect x="316" y="250" width="86" height="142" rx="8" fill="#F6F7F4" />
+          <rect x="336" y="280" width="18" height="76" rx="6" fill="#0D5C54" fill-opacity="0.26" />
+          <rect x="364" y="280" width="18" height="76" rx="6" fill="#0D5C54" fill-opacity="0.26" />
+        </g>
+
+        <g class="bf-l-lower-eaves" style="transform-origin:256px 240px;">
+          <rect x="90" y="228" width="114" height="24" rx="7" fill="#FFFFFF" />
+          <rect x="308" y="228" width="114" height="24" rx="7" fill="#FFFFFF" />
+        </g>
+
+        <g class="bf-l-center" style="transform-origin:256px 392px;">
+          <rect x="192" y="200" width="128" height="192" rx="6" fill="#EAF0ED" />
+          <rect x="184" y="196" width="28" height="196" rx="7" fill="url(#${uid}-mint-grad)" />
+          <rect x="300" y="196" width="28" height="196" rx="7" fill="url(#${uid}-mint-grad)" />
+          <rect x="224" y="232" width="64" height="10" rx="5" fill="#0D5C54" fill-opacity="0.82" />
+          <rect x="238" y="250" width="36" height="6" rx="3" fill="#D99B26" />
+        </g>
+
+        <g class="bf-l-upper-roof" style="transform-origin:256px 175px;">
+          <rect x="160" y="176" width="192" height="26" rx="8" fill="#FFFFFF" />
+          <rect x="146" y="162" width="220" height="16" rx="7" fill="#B9EFE6" />
+        </g>
+
+        <g class="bf-l-door" style="transform-origin:256px 392px;">
+          <path d="M 228 392 V 314 A 28 28 0 0 1 284 314 V 392 Z" fill="url(#${uid}-gold-grad)" />
+          <path d="M 237 392 V 318 A 19 19 0 0 1 275 318 V 392 Z" fill="#FFDFB0" fill-opacity="0.3" />
+        </g>
       </svg>
     `;
+  }
+
+  // Deterministic layer-by-layer build of the exact real logo mark as a pure function of localT (0.0 -> 0.95s)
+  function animateLogo(container, localT) {
+    const svg = container.querySelector("svg");
+    if (!svg) return;
+    const silk = OM.bezier(0.22, 1, 0.36, 1);
+
+    const setLayer = (sel, t0, dur, fn) => {
+      const el = svg.querySelector(sel);
+      if (!el) return;
+      const k = OM.seg(localT, t0, t0 + dur);
+      const e = silk(k);
+      fn(el, e, k, OM.spring(localT - t0, 0.66, 20));
+    };
+
+    setLayer(".bf-l-backdrop", 0.00, 0.34, (el, e, k, sp) => {
+      el.style.opacity = String(Math.min(1, k * 2.4));
+      el.style.transform = `scale(${OM.lerp(0.68, 1.0, sp).toFixed(3)})`;
+    });
+    setLayer(".bf-l-base", 0.08, 0.28, (el, e, k) => {
+      el.style.opacity = String(Math.min(1, k * 3));
+      el.style.transform = `scaleX(${OM.lerp(0.15, 1.0, e).toFixed(3)})`;
+    });
+    setLayer(".bf-l-left-wing", 0.14, 0.32, (el, e, k) => {
+      el.style.opacity = String(Math.min(1, k * 3));
+      el.style.transform = `translateY(${OM.lerp(56, 0, e).toFixed(1)}px) scaleY(${OM.lerp(0.3, 1.0, e).toFixed(3)})`;
+    });
+    setLayer(".bf-l-right-wing", 0.18, 0.32, (el, e, k) => {
+      el.style.opacity = String(Math.min(1, k * 3));
+      el.style.transform = `translateY(${OM.lerp(56, 0, e).toFixed(1)}px) scaleY(${OM.lerp(0.3, 1.0, e).toFixed(3)})`;
+    });
+    setLayer(".bf-l-lower-eaves", 0.26, 0.26, (el, e, k) => {
+      el.style.opacity = String(Math.min(1, k * 3));
+      el.style.transform = `translateY(${OM.lerp(-28, 0, e).toFixed(1)}px)`;
+    });
+    setLayer(".bf-l-center", 0.28, 0.34, (el, e, k) => {
+      el.style.opacity = String(Math.min(1, k * 3));
+      el.style.transform = `scaleY(${OM.lerp(0.12, 1.0, e).toFixed(3)})`;
+    });
+    setLayer(".bf-l-upper-roof", 0.38, 0.28, (el, e, k, sp) => {
+      el.style.opacity = String(Math.min(1, k * 3));
+      el.style.transform = `translateY(${OM.lerp(-40, 0, sp).toFixed(1)}px)`;
+    });
+    setLayer(".bf-l-door", 0.44, 0.28, (el, e, k, sp) => {
+      el.style.opacity = String(Math.min(1, k * 3));
+      el.style.transform = `scaleY(${OM.lerp(0.05, 1.0, sp).toFixed(3)})`;
+    });
+
+    // Radar arcs draw on live via stroke-dashoffset
+    const innerArc = svg.querySelector(".bf-r-inner");
+    const outerArc = svg.querySelector(".bf-r-outer");
+    if (innerArc) {
+      const k = silk(OM.seg(localT, 0.50, 0.78));
+      innerArc.style.strokeDasharray = "100";
+      innerArc.style.strokeDashoffset = String((1 - k) * 100);
+      innerArc.style.opacity = k > 0.02 ? "1" : "0";
+    }
+    if (outerArc) {
+      const k = silk(OM.seg(localT, 0.58, 0.88));
+      outerArc.style.strokeDasharray = "100";
+      outerArc.style.strokeDashoffset = String((1 - k) * 100);
+      outerArc.style.opacity = k > 0.02 ? "0.55" : "0";
+    }
+    setLayer(".bf-r-dot", 0.54, 0.36, (el, e, k, sp) => {
+      el.style.opacity = String(Math.min(1, k * 3));
+      el.style.transform = `scale(${OM.lerp(0.1, 1.0, sp).toFixed(3)}) rotate(${OM.lerp(-180, 0, e).toFixed(1)}deg)`;
+    });
   }
 
   function starSvg(size = 44, fill = "#D99B26") {
@@ -46,5 +173,5 @@ window.BF_BRAND = (function () {
     `;
   }
 
-  return { logoMarkSvg, starSvg, cursorSvg };
+  return { logoMarkSvg, animateLogo, starSvg, cursorSvg };
 })();
