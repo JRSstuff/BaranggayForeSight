@@ -1,4 +1,4 @@
-export const APP_VERSION = "v0.6.1-beta";
+export const APP_VERSION = "v0.6.2-beta";
 export const APP_STAGE = "Beta Prototype";
 export const APP_CODENAME = "Barangay 1";
 export const APP_RELEASE_DATE = "2027-01-01";
@@ -19,6 +19,19 @@ export interface RoadmapEntry {
 }
 
 export const RELEASE_HISTORY: ReleaseEntry[] = [
+  {
+    version: "v0.6.2-beta",
+    stage: "Beta",
+    date: "2027-01-01",
+    title: "ChatGPT-style assistant, report highlights, and beta labels",
+    highlights: [
+      "Redesigned the Assistant Ask tab into a full-width ChatGPT-style conversation with a bottom composer, multi-turn history, welcome prompt cards, and collapsible file search.",
+      "Added structured color-coded report highlight cards above assistant replies showing voucher codes, budget status, disaster fund watch, and record integrity.",
+      "Added clear inline pill highlighting for voucher references, budget codes, and status labels plus one-click Copy report.",
+      "Marked Write memo as Beta testing with a clear notice that templates, custom letterheads, council numbering, and approval sign-off blocks are upcoming.",
+      "Added Beta labels on Cloud backup and photo scanning so users know what is still in testing.",
+    ],
+  },
   {
     version: "v0.6.1-beta",
     stage: "Beta",

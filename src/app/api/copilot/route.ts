@@ -18,6 +18,15 @@ const CopilotSchema = z.object({
     .optional(),
   language: z.enum(["en", "ceb", "tl"]).optional(),
   offlineMode: z.boolean().optional(),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        text: z.string().trim().min(1).max(1_500),
+      })
+    )
+    .max(6)
+    .optional(),
 });
 
 export async function POST(request: Request) {

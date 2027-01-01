@@ -71,6 +71,11 @@ describe("Phase 2 Google AI Studio & Workspace Harness", () => {
     expect(toolNames.has("verify_ledger_integrity")).toBe(true);
     expect(enRes.answer).toContain("DV-2026-018");
     expect(enRes.citations.length).toBeGreaterThan(0);
+    expect(enRes.highlights?.length).toBeGreaterThan(0);
+    expect(enRes.highlights?.[0]).toHaveProperty("label");
+    expect(enRes.highlights?.[0]).toHaveProperty("value");
+    expect(enRes.highlights?.[0]).toHaveProperty("detail");
+    expect(enRes.highlights?.[0]).toHaveProperty("tone");
 
     const cebRes = await runBarangayCopilot({
       message: "Pila ang hapit na ma-revert sa BDRRMF?",
@@ -83,6 +88,7 @@ describe("Phase 2 Google AI Studio & Workspace Harness", () => {
       true
     );
     expect(cebRes.answer).toContain("Pahimangno");
+    expect(cebRes.highlights?.some((h) => h.id === "bdrrmf-watch")).toBe(true);
   });
 
   it("drafts Google-Docs-ready HTML and Markdown grounded in live SQLite data", async () => {

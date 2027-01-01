@@ -3,7 +3,7 @@ import "./globals.css";
 import { ClientProviders } from "@/components/ClientProviders";
 
 export const metadata: Metadata = {
-  title: "BarangayForesight v0.6.1-beta, Barangay Budget and Records Helper",
+  title: "BarangayForesight v0.6.2-beta, Barangay Budget and Records Helper",
   description:
     "Advisory budget checker, privacy guard, locked record log, memo assistant, and one-page meeting briefs for Philippine barangays.",
   icons: {

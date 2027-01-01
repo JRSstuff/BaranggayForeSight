@@ -1,19 +1,27 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  AlertTriangle,
   ArrowRight,
   CalendarPlus,
   CheckCircle2,
   ClipboardCopy,
+  Copy,
   Download,
   ExternalLink,
   FileText,
+  FlaskConical,
+  MessageSquarePlus,
   RefreshCw,
   Search,
+  ShieldCheck,
+  Wallet,
+  X,
 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   KubaiCloud,
   KubaiCopy,
@@ -37,6 +45,7 @@ import type {
   ApiResponse,
   BriefLanguage,
   CalendarDeadline,
+  CopilotHighlight,
   CopilotResponse,
   DashboardResponse,
   DraftTemplateType,
@@ -46,6 +55,155 @@ import type {
   OfficialRole,
   SemanticSearchResponse,
 } from "@/lib/types";
+
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  response?: CopilotResponse;
+  timestamp: string;
+}
+
+const HIGHLIGHT_TOKEN_RE =
+  /(\*\*[^*]+\*\*|`[^`\n]+`|STALE_AND_OVERDRAFT|OUTDATED AND OVER|Outdated and over|Over budget|OVERDRAFT|CRITICAL|TAMPER DETECTED|Outdated version|STALE|All intact|VERIFIED|DV-2026-\d+|BL-[A-Z]+-\d+)/gi;
+
+function renderHighlightedText(text: string): React.ReactNode[] {
+  const tokens = text.split(HIGHLIGHT_TOKEN_RE);
+  return tokens.map((part, idx) => {
+    if (!part) return <React.Fragment key={idx} />;
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      const inner = part.slice(2, -2);
+      const isCode = /^(DV-2026-\d+|BL-[A-Z]+-\d+)$/i.test(inner.trim());
+      if (isCode) {
+        return (
+          <span
+            key={idx}
+            className="whitespace-nowrap rounded bg-[var(--md-sys-color-secondary-container)]/75 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[var(--md-sys-color-primary)]"
+          >
+            {inner}
+          </span>
+        );
+      }
+      return (
+        <strong
+          key={idx}
+          className="font-semibold text-[var(--md-sys-color-on-surface)]"
+        >
+          {inner}
+        </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-[var(--md-sys-color-surface-container-high)] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[var(--md-sys-color-on-surface)]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    const upper = part.toUpperCase();
+    if (
+      upper === "STALE_AND_OVERDRAFT" ||
+      upper === "OUTDATED AND OVER" ||
+      upper === "OVER BUDGET" ||
+      upper === "OVERDRAFT" ||
+      upper === "CRITICAL" ||
+      upper === "TAMPER DETECTED"
+    ) {
+      const label =
+        upper === "STALE_AND_OVERDRAFT"
+          ? "Outdated and over"
+          : upper === "OVERDRAFT"
+            ? "Over budget"
+            : part;
+      return (
+        <span
+          key={idx}
+          className="inline-flex items-center rounded-full bg-[var(--md-sys-color-error-container)] px-2 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-error)]"
+        >
+          {label}
+        </span>
+      );
+    }
+    if (upper === "OUTDATED VERSION" || upper === "STALE") {
+      return (
+        <span
+          key={idx}
+          className="inline-flex items-center rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-tertiary)]"
+        >
+          Outdated version
+        </span>
+      );
+    }
+    if (upper === "ALL INTACT" || upper === "VERIFIED") {
+      return (
+        <span
+          key={idx}
+          className="inline-flex items-center rounded-full bg-[var(--md-sys-color-primary-container)] px-2 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-on-primary-container)]"
+        >
+          {part}
+        </span>
+      );
+    }
+    if (/^(DV-2026-\d+|BL-[A-Z]+-\d+)$/i.test(part)) {
+      return (
+        <span
+          key={idx}
+          className="whitespace-nowrap rounded bg-[var(--md-sys-color-secondary-container)]/75 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[var(--md-sys-color-primary)]"
+        >
+          {part}
+        </span>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function getHighlightToneClasses(tone: CopilotHighlight["tone"]): {
+  card: string;
+  value: string;
+} {
+  switch (tone) {
+    case "error":
+      return {
+        card: "border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)]/55",
+        value: "text-[var(--md-sys-color-error)]",
+      };
+    case "warning":
+      return {
+        card: "border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)]/60",
+        value: "text-[var(--md-sys-color-tertiary)]",
+      };
+    case "ok":
+      return {
+        card: "border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)]/60",
+        value: "text-[var(--md-sys-color-primary)]",
+      };
+    default:
+      return {
+        card: "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]",
+        value: "text-[var(--md-sys-color-on-surface)]",
+      };
+  }
+}
+
+function getStarterCards(role: OfficialRole, lang: BriefLanguage) {
+  const prompts = getStarterPrompts(role, lang);
+  const titles =
+    lang === "ceb"
+      ? ["Mga prayoridad", "Vouchers", "Disaster fund", "Saved records"]
+      : lang === "tl"
+        ? ["Mga prayoridad", "Mga voucher", "Disaster fund", "Saved records"]
+        : ["Meeting priorities", "Flagged vouchers", "Disaster fund", "Record safety"];
+  const icons = [AlertTriangle, Wallet, FileText, ShieldCheck];
+  return prompts.slice(0, 4).map((prompt, idx) => ({
+    title: titles[idx] ?? "Quick check",
+    prompt,
+    Icon: icons[idx] ?? AlertTriangle,
+  }));
+}
 
 type AssistantTab = "copilot" | "draft" | "workspace";
 
@@ -212,7 +370,9 @@ function AssistantHubContent() {
   const [question, setQuestion] = useState("");
   const [copilotLoading, setCopilotLoading] = useState(false);
   const [copilotError, setCopilotError] = useState<string | null>(null);
-  const [copilotResult, setCopilotResult] = useState<CopilotResponse | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
@@ -351,10 +511,14 @@ function AssistantHubContent() {
     void loadCalendar();
   }, [loadDashboard, loadCalendar, refreshEpoch]);
 
-  const starterPrompts = useMemo(
-    () => getStarterPrompts(activeRole, briefLanguage),
+  const starterCards = useMemo(
+    () => getStarterCards(activeRole, briefLanguage),
     [activeRole, briefLanguage]
   );
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, copilotLoading]);
 
   const handleAsk = async (promptText?: string) => {
     const finalMsg = (promptText ?? question).trim();
@@ -362,7 +526,21 @@ function AssistantHubContent() {
       notify("Type a question or pick one below.", "warning");
       return;
     }
-    if (promptText) setQuestion(promptText);
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      role: "user",
+      text: finalMsg,
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    };
+    const historyPayload = messages.slice(-4).map((m) => ({
+      role: m.role,
+      text: m.text.slice(0, 600),
+    }));
+    setMessages((prev) => [...prev, userMsg]);
+    setQuestion("");
     setCopilotLoading(true);
     setCopilotError(null);
     try {
@@ -374,13 +552,24 @@ function AssistantHubContent() {
           role: activeRole,
           language: briefLanguage,
           offlineMode,
+          history: historyPayload,
         }),
       });
       const json = (await res.json()) as ApiResponse<CopilotResponse>;
       if (!res.ok || !json.success || !json.data) {
         throw new Error(json.error ?? "Could not get an answer.");
       }
-      setCopilotResult(json.data);
+      const assistantMsg: ChatMessage = {
+        id: `a-${Date.now()}`,
+        role: "assistant",
+        text: json.data.answer,
+        response: json.data,
+        timestamp: new Date().toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+        }),
+      };
+      setMessages((prev) => [...prev, assistantMsg]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Could not get an answer.";
       setCopilotError(msg);
@@ -388,6 +577,30 @@ function AssistantHubContent() {
     } finally {
       setCopilotLoading(false);
     }
+  };
+
+  const handleCopyReport = async (resp: CopilotResponse) => {
+    const highlightLines = (resp.highlights ?? []).map(
+      (h) => `- ${h.label}: ${h.value}. ${h.detail}`
+    );
+    const fullText = [
+      "BarangayForesight Assistant Report",
+      ...(highlightLines.length > 0 ? ["", "Key highlights:", ...highlightLines] : []),
+      "",
+      resp.answer.replace(/###\s*/g, "").replace(/\*\*/g, ""),
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(fullText);
+      notify("Report copied.", "success");
+    } catch {
+      notify("Could not copy report.", "warning");
+    }
+  };
+
+  const handleNewChat = () => {
+    setMessages([]);
+    setCopilotError(null);
+    setQuestion("");
   };
 
   const handleQuickSearch = async (e: React.FormEvent) => {
@@ -575,7 +788,10 @@ function AssistantHubContent() {
           }`}
         >
           <FileText className="h-4 w-4" />
-          Write memo
+          <span>Write memo</span>
+          <span className="rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[10px] font-semibold text-[var(--md-sys-color-tertiary)]">
+            Beta
+          </span>
         </button>
         <button
           type="button"
@@ -591,206 +807,103 @@ function AssistantHubContent() {
         </button>
       </div>
 
-      {/* TAB 1: Ask */}
+      {/* TAB 1: ChatGPT-style Ask Assistant */}
       {tab === "copilot" && (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <section className="space-y-4 xl:col-span-7">
-            <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                  Ask about your budget
-                </h2>
-                <AiModeBadge
-                  mode={offlineMode ? "OFFLINE_DETERMINISTIC" : "GEMINI_FLASH"}
-                />
+        <section className="mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-lowest)] shadow-xs">
+          {/* Chat Header Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)]/70 px-4 py-3 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <BrandLogo size={28} />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-[var(--md-sys-color-on-surface)]">
+                  <span className="sm:hidden">Assistant</span>
+                  <span className="hidden sm:inline">BarangayForesight Assistant</span>
+                </p>
               </div>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {starterPrompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    disabled={copilotLoading}
-                    onClick={() => void handleAsk(prompt)}
-                    className="rounded-full border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-1.5 text-left text-xs font-medium text-[var(--md-sys-color-primary)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary-container)] disabled:opacity-60"
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void handleAsk();
-                }}
-                className="mt-4 flex flex-col gap-2.5 sm:flex-row"
-              >
-                <input
-                  type="text"
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="Type your question here..."
-                  className="h-10 w-full shrink-0 rounded-full border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] px-4 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none sm:w-auto sm:flex-1"
-                />
-                <button
-                  type="submit"
-                  disabled={copilotLoading}
-                  className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
-                >
-                  <KubaiSend size={15} />
-                  {copilotLoading ? "Thinking..." : "Ask"}
-                </button>
-              </form>
+              <AiModeBadge
+                mode={offlineMode ? "OFFLINE_DETERMINISTIC" : "GEMINI_FLASH"}
+              />
             </div>
 
-            {copilotError && <ErrorBanner message={copilotError} />}
-            {copilotLoading && <InlineLoadingCard message="Checking your budget and vouchers..." />}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSearchOpen((v) => !v)}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                  searchOpen
+                    ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                    : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+                }`}
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>Search files</span>
+              </button>
 
-            {!copilotLoading && copilotResult && (
-              <article className="space-y-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-                <div className="flex flex-wrap items-center gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 pb-3">
-                  <AiModeBadge mode={copilotResult.aiMode} />
-                  <CacheBadge status={copilotResult.cacheStatus} />
+              {messages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleNewChat}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container)]"
+                >
+                  <MessageSquarePlus className="h-3.5 w-3.5" />
+                  <span>New chat</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Collapsible Find Records Drawer */}
+          {searchOpen && (
+            <div className="border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-4 py-3.5 sm:px-5">
+              <form
+                onSubmit={handleQuickSearch}
+                className="flex items-center gap-2"
+              >
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Find budgets, vouchers, or papers (ex: disaster fund, laptop)"
+                    className="h-9 w-full rounded-full border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-lowest)] pl-9 pr-4 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
+                  />
                 </div>
-
-                {copilotResult.toolsUsed.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {Array.from(
-                      new Set(copilotResult.toolsUsed.map((t) => formatToolLabel(t.name)))
-                    ).map((label) => (
-                      <span
-                        key={label}
-                        className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-primary-container)]"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {label}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                <div className="space-y-1.5 rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4 text-[13px] leading-relaxed text-[var(--md-sys-color-on-surface)]">
-                  {copilotResult.answer.split(/\r?\n/).map((line, lineIdx) => {
-                    const trimmed = line.trim();
-                    if (!trimmed) {
-                      return <div key={lineIdx} className="h-1.5" />;
-                    }
-                    const isBullet = /^[-*•]\s+/.test(trimmed);
-                    const content = isBullet
-                      ? trimmed.replace(/^[-*•]\s+/, "")
-                      : trimmed;
-                    const parts = content.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g);
-                    const rendered = parts.map((part, pIdx) => {
-                      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
-                        return (
-                          <strong key={pIdx} className="font-semibold text-[var(--md-sys-color-primary)]">
-                            {part.slice(2, -2)}
-                          </strong>
-                        );
-                      }
-                      if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
-                        return (
-                          <em key={pIdx} className="font-medium not-italic text-[var(--md-sys-color-primary)]">
-                            {part.slice(1, -1)}
-                          </em>
-                        );
-                      }
-                      if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
-                        return (
-                          <code
-                            key={pIdx}
-                            className="rounded bg-[var(--md-sys-color-surface-container-high)] px-1.5 py-0.5 font-mono text-xs text-[var(--md-sys-color-on-surface)]"
-                          >
-                            {part.slice(1, -1)}
-                          </code>
-                        );
-                      }
-                      return <React.Fragment key={pIdx}>{part}</React.Fragment>;
-                    });
-                    if (isBullet) {
-                      const indented = /^\s{2,}[-*•]\s+/.test(line);
-                      return (
-                        <div
-                          key={lineIdx}
-                          className={`flex items-start gap-2 ${indented ? "pl-4" : ""}`}
-                        >
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--md-sys-color-primary)]" />
-                          <p className="min-w-0 flex-1">{rendered}</p>
-                        </div>
-                      );
-                    }
-                    return <p key={lineIdx}>{rendered}</p>;
-                  })}
-                </div>
-
-                {copilotResult.suggestedFollowUps.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {copilotResult.suggestedFollowUps.map((f, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => void handleAsk(f)}
-                        className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-low)]"
-                      >
-                        <span>{f}</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </article>
-            )}
-          </section>
-
-          {/* Quick search */}
-          <section className="space-y-4 xl:col-span-5">
-            <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-              <div className="flex items-center gap-2">
-                <Search className="h-4 w-4 text-[var(--md-sys-color-primary)]" />
-                <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
-                  Find records
-                </h2>
-              </div>
-              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                Search budgets, vouchers, or saved papers by keyword.
-              </p>
-
-              <form onSubmit={handleQuickSearch} className="mt-4 flex gap-2">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="disaster fund, laptop, report..."
-                  className="h-10 flex-1 rounded-full border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] px-4 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
-                />
                 <button
                   type="submit"
                   disabled={searchLoading}
-                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex h-9 shrink-0 items-center rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
                 >
                   {searchLoading ? "..." : "Find"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  aria-label="Close search"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-highest)]"
+                >
+                  <X className="h-4 w-4" />
                 </button>
               </form>
 
               {searchLoading && (
-                <div className="mt-4">
+                <div className="mt-3">
                   <InlineLoadingCard message="Searching saved files..." />
                 </div>
               )}
 
               {!searchLoading && searchResult && (
-                <div className="mt-4 space-y-2">
-                  {searchResult.hits.map((hit) => (
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {searchResult.hits.slice(0, 6).map((hit) => (
                     <Link
                       key={`${hit.kind}-${hit.id}`}
                       href={hit.href}
-                      className="block rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3 transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-lowest)]"
+                      className="block rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-2.5 text-xs transition-colors hover:border-[var(--md-sys-color-primary)]"
                     >
-                      <p className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
+                      <p className="truncate font-semibold text-[var(--md-sys-color-on-surface)]">
                         {hit.title}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+                      <p className="mt-0.5 truncate text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                         {hit.subtitle}
                       </p>
                     </Link>
@@ -798,13 +911,281 @@ function AssistantHubContent() {
                 </div>
               )}
             </div>
-          </section>
-        </div>
+          )}
+
+          {/* Scrollable Chat Thread Canvas */}
+          <div className="min-h-[360px] max-h-[480px] flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+            {messages.length === 0 && !copilotLoading ? (
+              <div className="flex h-full min-h-[360px] flex-col items-center justify-center text-center">
+                <BrandLogo size={54} pulse />
+                <h2 className="mt-4 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+                  How can I help your office today?
+                </h2>
+                <p className="mt-1 max-w-md text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+                  Prepared for {activeRole}. Every answer reads your live 2026 budget, pending vouchers, and saved records.
+                </p>
+
+                <div className="mt-6 grid w-full max-w-2xl grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {starterCards.map(({ title, prompt, Icon }) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => void handleAsk(prompt)}
+                      className="group flex items-start gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)]/75 p-3.5 text-left transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary-container)]/50"
+                    >
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-primary)]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
+                          {title}
+                        </p>
+                        <p className="mt-0.5 line-clamp-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                          {prompt}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {messages.map((msg, msgIdx) => {
+                  const isLatestAssistant =
+                    msg.role === "assistant" && msgIdx === messages.length - 1;
+
+                  if (msg.role === "user") {
+                    return (
+                      <div key={msg.id} className="flex justify-end">
+                        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[var(--md-sys-color-primary)] px-4 py-2.5 text-sm leading-relaxed text-white sm:max-w-[75%]">
+                          <p>{msg.text}</p>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  const resp = msg.response;
+                  const checkedLabels = resp
+                    ? Array.from(
+                        new Set(resp.toolsUsed.map((t) => formatToolLabel(t.name)))
+                      )
+                    : [];
+
+                  return (
+                    <div key={msg.id} className="flex items-start gap-3">
+                      <div className="mt-0.5 shrink-0">
+                        <BrandLogo size={30} />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-3">
+                        {/* Meta & checked badges */}
+                        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+                          <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
+                            BarangayForesight
+                          </span>
+                          {resp && <CacheBadge status={resp.cacheStatus} />}
+                          {checkedLabels.map((label) => (
+                            <span
+                              key={label}
+                              className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--md-sys-color-on-primary-container)]"
+                            >
+                              <CheckCircle2 className="h-3 w-3" />
+                              {label}
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Report highlights strip */}
+                        {resp?.highlights && resp.highlights.length > 0 && (
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {resp.highlights.map((item) => {
+                              const toneCls = getHighlightToneClasses(item.tone);
+                              return (
+                                <div
+                                  key={item.id}
+                                  className={`rounded-xl border px-3.5 py-2.5 ${toneCls.card}`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-mono text-[11px] font-semibold text-[var(--md-sys-color-on-surface)]">
+                                      {item.label}
+                                    </span>
+                                    {item.href && (
+                                      <Link
+                                        href={item.href}
+                                        className="text-[11px] font-medium text-[var(--md-sys-color-primary)] hover:underline"
+                                      >
+                                        Open
+                                      </Link>
+                                    )}
+                                  </div>
+                                  <p className={`mt-0.5 text-sm font-bold ${toneCls.value}`}>
+                                    {item.value}
+                                  </p>
+                                  <p className="mt-0.5 text-xs leading-snug text-[var(--md-sys-color-on-surface-variant)]">
+                                    {item.detail}
+                                  </p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {/* Structured reply text */}
+                        <div className="space-y-2 text-[13.5px] leading-6 text-[var(--md-sys-color-on-surface)]">
+                          {msg.text.split(/\r?\n/).map((line, lineIdx) => {
+                            const trimmed = line.trim();
+                            if (!trimmed) {
+                              return <div key={lineIdx} className="h-1" />;
+                            }
+                            if (/^#{1,4}\s+/.test(trimmed)) {
+                              const heading = trimmed.replace(/^#{1,4}\s+/, "");
+                              return (
+                                <h3
+                                  key={lineIdx}
+                                  className="mt-3 flex items-center gap-2 border-b border-[var(--md-sys-color-outline-variant)]/50 pb-1 text-xs font-bold uppercase tracking-wide text-[var(--md-sys-color-primary)] first:mt-0"
+                                >
+                                  {heading}
+                                </h3>
+                              );
+                            }
+                            const isBullet = /^[-*•]\s+/.test(trimmed);
+                            const content = isBullet
+                              ? trimmed.replace(/^[-*•]\s+/, "")
+                              : trimmed;
+                            if (isBullet) {
+                              const indented = /^\s{2,}[-*•]\s+/.test(line);
+                              return (
+                                <div
+                                  key={lineIdx}
+                                  className={`flex items-start gap-2.5 ${indented ? "pl-4" : ""}`}
+                                >
+                                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--md-sys-color-primary)]" />
+                                  <p className="min-w-0 flex-1">
+                                    {renderHighlightedText(content)}
+                                  </p>
+                                </div>
+                              );
+                            }
+                            return (
+                              <p key={lineIdx}>{renderHighlightedText(content)}</p>
+                            );
+                          })}
+                        </div>
+
+                        {/* Action bar */}
+                        {resp && (
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyReport(resp)}
+                              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                              <span>Copy report</span>
+                            </button>
+                            <Link
+                              href="/brief"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 text-xs font-medium text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary-container)]/50"
+                            >
+                              <FileText className="h-3.5 w-3.5" />
+                              <span>Open brief</span>
+                            </Link>
+                          </div>
+                        )}
+
+                        {/* Follow-up suggestions on latest reply */}
+                        {isLatestAssistant && resp && resp.suggestedFollowUps.length > 0 && (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {resp.suggestedFollowUps.map((followUp, fIdx) => (
+                              <button
+                                key={fIdx}
+                                type="button"
+                                disabled={copilotLoading}
+                                onClick={() => void handleAsk(followUp)}
+                                className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-primary)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary-container)]/50 disabled:opacity-60"
+                              >
+                                <span>{followUp}</span>
+                                <ArrowRight className="h-3 w-3" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {copilotLoading && (
+                  <div className="flex items-start gap-3">
+                    <BrandLogo size={30} pulse />
+                    <div className="min-w-0 flex-1 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
+                      <p className="text-xs font-medium text-[var(--md-sys-color-on-surface)]">
+                        Checking your live budget, vouchers, and saved records...
+                      </p>
+                      <div className="mt-2 h-1 w-full max-w-[220px] overflow-hidden rounded-full bg-[var(--md-sys-color-primary-container)]">
+                        <div className="bf-indeterminate-bar h-full w-1/2 rounded-full bg-[var(--md-sys-color-primary)]" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {copilotError && <ErrorBanner message={copilotError} />}
+                <div ref={messagesEndRef} />
+              </div>
+            )}
+          </div>
+
+          {/* Sticky ChatGPT-style Bottom Composer */}
+          <div className="border-t border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-3 sm:p-4">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleAsk();
+              }}
+              className="flex items-end gap-2 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-2 transition-colors focus-within:border-[var(--md-sys-color-primary)] focus-within:bg-[var(--md-sys-color-surface-container-lowest)]"
+            >
+              <textarea
+                rows={1}
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    void handleAsk();
+                  }
+                }}
+                placeholder="Ask about budgets or vouchers..."
+                className="max-h-24 min-h-[38px] w-full flex-1 resize-none overflow-y-hidden bg-transparent py-2 text-sm leading-snug text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={copilotLoading || !question.trim()}
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                <KubaiSend size={15} />
+                <span>{copilotLoading ? "..." : "Send"}</span>
+              </button>
+            </form>
+            <p className="mt-2 text-center text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+              For guidance only. Answers read live barangay records and never block signing.
+            </p>
+          </div>
+        </section>
       )}
 
-      {/* TAB 2: Write memo */}
+      {/* TAB 2: Write memo (Beta testing) */}
       {tab === "draft" && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-4">
+          <div className="flex flex-col gap-2 rounded-2xl border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)]/60 px-4 py-3 sm:flex-row sm:items-center sm:gap-3">
+            <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--md-sys-color-tertiary)] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <FlaskConical className="h-3 w-3" />
+              Beta testing
+            </span>
+            <p className="text-xs leading-relaxed text-[var(--md-sys-color-on-tertiary-container)]">
+              <strong>Memo drafting is not final yet.</strong> Templates are still being tested with barangay offices. Review every figure and wording before printing or submitting. Custom barangay letterheads, council numbering, and approval sign-off blocks are upcoming.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <section className="space-y-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5 lg:col-span-5">
             <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
               Pick a memo
@@ -898,13 +1279,13 @@ function AssistantHubContent() {
             ) : draftResult ? (
               <div className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] px-5 py-3">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
                     <span className="font-mono text-xs font-semibold text-[var(--md-sys-color-primary)]">
                       {draftResult.docCode}
                     </span>
                     <CacheBadge status={draftResult.cacheStatus} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
                     <button
                       type="button"
                       onClick={() => void handleCopyDraft()}
@@ -953,6 +1334,7 @@ function AssistantHubContent() {
             )}
           </section>
         </div>
+        </div>
       )}
 
       {/* TAB 3: Backups */}
@@ -966,10 +1348,14 @@ function AssistantHubContent() {
                   <KubaiCloud size={20} />
                 </div>
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
                     <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                       Cloud backup
                     </h2>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[10px] font-semibold text-[var(--md-sys-color-tertiary)]">
+                      <FlaskConical className="h-3 w-3" />
+                      Beta
+                    </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                         isCloudReady
@@ -981,12 +1367,14 @@ function AssistantHubContent() {
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                    Saves a backup copy of your records and keeps common answers fast.
+                    {isCloudReady
+                      ? "Saves a backup copy of your records and keeps common answers fast."
+                      : "Cloud sync is in beta testing and not final yet. Your files save safely on this PC today while automatic multi-office cloud sync is upcoming."}
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
                 <button
                   type="button"
                   disabled={fbLoading}
@@ -1165,7 +1553,7 @@ function AssistantHubContent() {
                     className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:px-5"
                   >
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
                         <span
                           className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                             dl.priority === "URGENT"

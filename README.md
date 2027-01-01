@@ -8,7 +8,7 @@
   <p><strong>Advisory financial radar, budget cross-checker, privacy guard, and one-page A4 meeting brief for Philippine barangays.</strong></p>
 
   <p>
-    <img alt="Version" src="https://img.shields.io/badge/version-v0.6.1--beta-0D5C54?style=flat-square" />
+    <img alt="Version" src="https://img.shields.io/badge/version-v0.6.2--beta-0D5C54?style=flat-square" />
     <img alt="Design" src="https://img.shields.io/badge/design-Material%20Design%203-0D5C54?style=flat-square" />
     <img alt="Icons" src="https://img.shields.io/badge/icons-kubai--icons--react-48645F?style=flat-square" />
     <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square" />
@@ -28,7 +28,7 @@ BarangayForesight runs beside existing paper workflows. It warns officials befor
 
 ## Prototype status and privacy
 
-This repository holds a beta prototype (`v0.6.1-beta`). All sample records use anonymized names under `Barangay Poblacion Uno (Sample CDO)` with a CY 2026 budget total of PHP 5,118,897.00. No real citizen names, official names, phone numbers, emails, or real court case IDs appear in this repository.
+This repository holds a beta prototype (`v0.6.2-beta`). All sample records use anonymized names under `Barangay Poblacion Uno (Sample CDO)` with a CY 2026 budget total of PHP 5,118,897.00. No real citizen names, official names, phone numbers, emails, or real court case IDs appear in this repository.
 
 See [CHANGELOG.md](./CHANGELOG.md) for the release history and [docs/MARKETING_AND_VIDEO_SCRIPT.md](./docs/MARKETING_AND_VIDEO_SCRIPT.md) for the brand rules and 75-second SaaS video script.
 
@@ -85,13 +85,13 @@ Shows whether every saved file matches its original copy. Staff can check all fi
 
 ### Assistant, Ask tab (`/assistant`)
 
-Answers budget questions using live records and shows plain check badges (`Checked vouchers`, `Checked budget`) with a Find records box beside it.
+Provides a ChatGPT-style chat workspace grounded in live records with color-coded report highlight cards, plain check badges (`Checked vouchers`, `Checked budget`), inline code and status highlights, `Copy report`, multi-turn history, and a collapsible `Search files` bar.
 
 ![Assistant ask tab](docs/screenshots/05-ai-copilot-workspace.png)
 
-### Assistant, Write memo tab (`/assistant?tab=draft`)
+### Assistant, Write memo tab (`/assistant?tab=draft`, beta testing)
 
-Drafts five types of barangay memos from live records with short Copy, Google Docs, and Download actions.
+Drafts five types of barangay memos from live records with short Copy, Google Docs, and Download actions. Clearly marked as beta testing while custom letterheads, council numbering, and approval sign-off blocks are upcoming.
 
 ![Write memo tab](docs/screenshots/06-docs-drafter.png)
 
@@ -247,7 +247,8 @@ npm run build
 | `v0.4.0-beta` | Done | Material Design 3 palette, navigation rail, High contrast toggle, Roboto |
 | `v0.5.0-beta` | Done | Kubai animated line icons, layout fixes, plain-language copy pass, 8 screenshots |
 | `v0.6.0-beta` | Done | Plain-language barangay UI, short buttons, loading bar/cards, collapsed technical details |
-| `v0.6.1-beta` | Current | Refined brand logo identity, light/dark lockups, mobile bottom nav and cards, brand board, 14 desktop and mobile screenshots, SaaS video script |
+| `v0.6.1-beta` | Done | Refined brand logo identity, light/dark lockups, mobile bottom nav and cards, brand board, 14 desktop and mobile screenshots, SaaS video script |
+| `v0.6.2-beta` | Current | ChatGPT-style Assistant Ask chat with report highlights, inline code/status pills, Copy report, and beta-testing notices on Write memo, Cloud backup, and photo scanning |
 | `v0.7.0-beta` | Months 1 to 2 | One-barangay shadow pilot in Cagayan de Oro with Apps Script CSV sync |
 | `v0.8.0-beta` | Months 3 to 6 | USTP CDObites TBI incubation, OAuth Drive backup, weekly digest emails |
 | `v1.0.0` | Months 7 to 12 | Clustered deployment across 80 Cagayan de Oro barangays |

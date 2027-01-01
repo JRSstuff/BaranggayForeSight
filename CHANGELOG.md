@@ -2,6 +2,16 @@
 
 This file lists updates for BarangayForesight. The project uses pre-release version numbers (`v0.x.y-beta`) during hackathon testing and pilot preparation.
 
+## v0.6.2-beta (2027-01-01)
+
+Current testing build.
+
+- Redesigned the `/assistant` Ask tab into a ChatGPT-style chat window with a welcome screen, 2x2 starter prompt cards, multi-turn conversation thread, sticky bottom composer, collapsible `Search files` drawer, and `New chat` button.
+- Added structured `highlights` (`CopilotHighlight[]`) from live SQLite records so every assistant answer surfaces color-coded cards for flagged vouchers, active alerts, disaster fund watch, and record integrity.
+- Upgraded inline response formatting with clear section headings, code pills, status highlight pills, and a `Copy report` button.
+- Marked `Write memo` with a `Beta` tab badge and a clear beta-testing notice stating that templates are not final yet and that custom letterheads, council numbering, and approval sign-off blocks are upcoming.
+- Added `Beta` notices to `Cloud backup` and `/intake` photo scanning.
+
 ## v0.6.1-beta (2027-01-01)
 
 Current testing build.

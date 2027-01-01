@@ -205,6 +205,15 @@ export interface CopilotToolTrace {
   summary: string;
 }
 
+export interface CopilotHighlight {
+  id: string;
+  label: string;
+  value: string;
+  detail: string;
+  tone: "error" | "warning" | "ok" | "info";
+  href?: string;
+}
+
 export interface CopilotResponse {
   answer: string;
   role: OfficialRole;
@@ -217,6 +226,7 @@ export interface CopilotResponse {
   toolsUsed: CopilotToolTrace[];
   citations: string[];
   suggestedFollowUps: string[];
+  highlights?: CopilotHighlight[];
 }
 
 export type DraftTemplateType =

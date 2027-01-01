@@ -26,6 +26,7 @@ import {
 import { BARANGAY_NAME, BASE_ORDINANCE_REF, FISCAL_YEAR } from "./seed";
 import type {
   BriefLanguage,
+  CopilotHighlight,
   CopilotResponse,
   CopilotToolTrace,
   DashboardResponse,
@@ -1103,6 +1104,129 @@ function executeCopilotTool(
   }
 }
 
+function formatVoucherStatusPlain(status?: string): string {
+  switch (status) {
+    case "STALE_AND_OVERDRAFT":
+      return "Outdated and over";
+    case "OVERDRAFT":
+      return "Over budget";
+    case "STALE":
+      return "Outdated version";
+    default:
+      return "Within budget";
+  }
+}
+
+export function buildCopilotHighlights(
+  toolNames: Set<string>
+): CopilotHighlight[] {
+  const dash = loadLiveDashboardSnapshot();
+  const highlights: CopilotHighlight[] = [];
+  const includeAll = toolNames.size === 0;
+
+  if (includeAll || toolNames.has("get_voucher_checks")) {
+    const lines = getBudgetLines();
+    const byId = new Map(lines.map((l) => [l.id, l]));
+    const evaluated = getVouchers().map((v) =>
+      evaluateVoucher(v, byId.get(v.budgetLineId))
+    );
+    const flagged = evaluated.filter((v) => v.checkStatus !== "PASS");
+    if (flagged.length > 0) {
+      for (const v of flagged.slice(0, 2)) {
+        const shortfall =
+          typeof v.remainingAfter === "number" && v.remainingAfter < 0
+            ? `Short by PHP ${Math.abs(v.remainingAfter).toLocaleString("en-PH", {
+                minimumFractionDigits: 2,
+              })}.`
+            : `PHP ${v.amount.toLocaleString("en-PH", {
+                minimumFractionDigits: 2,
+              })} on ${v.budgetLineCode ?? v.budgetLineId}.`;
+        highlights.push({
+          id: `voucher-${v.refNo}`,
+          label: v.refNo,
+          value: formatVoucherStatusPlain(v.checkStatus),
+          detail: `${v.title}. ${shortfall}`,
+          tone:
+            v.checkStatus === "STALE" ? "warning" : "error",
+          href: "/vouchers",
+        });
+      }
+    } else {
+      highlights.push({
+        id: "vouchers-ok",
+        label: "Pending vouchers",
+        value: "All within budget",
+        detail: `${evaluated.length} pending vouchers checked against active lines.`,
+        tone: "ok",
+        href: "/vouchers",
+      });
+    }
+  }
+
+  if (includeAll || toolNames.has("get_active_alerts")) {
+    highlights.push({
+      id: "alerts-summary",
+      label: "Items to report",
+      value: `${dash.kpis.criticalAlerts} urgent, ${dash.kpis.highAlerts} high`,
+      detail: dash.alerts[0]?.title ?? "No urgent alerts found.",
+      tone: dash.kpis.criticalAlerts > 0 ? "error" : "warning",
+      href: "/",
+    });
+  }
+
+  if (includeAll || toolNames.has("get_bdrrmf_and_bfdp_status")) {
+    highlights.push({
+      id: "bdrrmf-watch",
+      label: "Disaster fund",
+      value: `${dash.bdrrmfSummary.utilizationPct}% used`,
+      detail: `PHP ${dash.bdrrmfSummary.year5ExpiringAmount.toLocaleString("en-PH")} expiring (${dash.bdrrmfSummary.year5Label}). ${dash.bdrrmfSummary.pendingDeliverables.length} plans pending.`,
+      tone: "warning",
+      href: "/brief",
+    });
+  }
+
+  if (includeAll || toolNames.has("verify_ledger_integrity")) {
+    const verification = verifyLedgerChain(getLedgerDocuments());
+    highlights.push({
+      id: "ledger-integrity",
+      label: "Saved records",
+      value: verification.chainValid
+        ? `${verification.verifiedCount}/${verification.totalCount} intact`
+        : "Change detected",
+      detail: verification.chainValid
+        ? "Every saved file matches its original copy."
+        : "Open Records to inspect or restore the changed file.",
+      tone: verification.chainValid ? "ok" : "error",
+      href: "/ledger",
+    });
+  }
+
+  if (includeAll || toolNames.has("get_budget_summary")) {
+    const allLines = getBudgetLines();
+    highlights.push({
+      id: "budget-total",
+      label: "Annual budget",
+      value: `PHP ${dash.kpis.totalBudget.toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+      })}`,
+      detail: `Spent PHP ${dash.kpis.totalSpent.toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+      })} across ${allLines.length} lines.`,
+      tone: "info",
+      href: "/vouchers",
+    });
+  }
+
+  const seen = new Set<string>();
+  return highlights
+    .filter((h) => {
+      if (seen.has(h.id)) return false;
+      seen.add(h.id);
+      return true;
+    })
+    .slice(0, 4);
+}
+
 function buildOfflineCopilotResponse(params: {
   message: string;
   role: OfficialRole;
@@ -1133,7 +1257,7 @@ function buildOfflineCopilotResponse(params: {
     const d = res.data as { totalBudget: number; totalSpent: number; ordinanceRef: string };
     citations.push(d.ordinanceRef);
     snippets.push(
-      `CY 2026 Budget: PHP ${d.totalBudget.toLocaleString("en-PH", { minimumFractionDigits: 2 })} allocated, PHP ${d.totalSpent.toLocaleString("en-PH", { minimumFractionDigits: 2 })} spent.`
+      `**Annual budget:** **PHP ${d.totalBudget.toLocaleString("en-PH", { minimumFractionDigits: 2 })}** allocated, **PHP ${d.totalSpent.toLocaleString("en-PH", { minimumFractionDigits: 2 })}** spent so far.`
     );
   }
   if (wantVoucher || callAll) {
@@ -1146,16 +1270,17 @@ function buildOfflineCopilotResponse(params: {
     const flagged = d.vouchers.filter((v) => v.checkStatus !== "PASS");
     citations.push("COA Cir. 2012-001 / PD 1445");
     if (flagged.length > 0) {
-      snippets.push(
-        `Flagged Vouchers (${flagged.length}): ${flagged
-          .map(
-            (v) =>
-              `${v.refNo} [${v.checkStatus}] — PHP ${v.amount.toLocaleString("en-PH")}, balance after: PHP ${v.remainingAfter.toLocaleString("en-PH")}`
-          )
-          .join("; ")}.`
-      );
+      for (const v of flagged) {
+        const shortfall =
+          v.remainingAfter < 0
+            ? `short by **PHP ${Math.abs(v.remainingAfter).toLocaleString("en-PH", { minimumFractionDigits: 2 })}**`
+            : `balance left **PHP ${v.remainingAfter.toLocaleString("en-PH", { minimumFractionDigits: 2 })}**`;
+        snippets.push(
+          `**${v.refNo}** (${formatVoucherStatusPlain(v.checkStatus)}): requests **PHP ${v.amount.toLocaleString("en-PH", { minimumFractionDigits: 2 })}**, ${shortfall}.`
+        );
+      }
     } else {
-      snippets.push("All pending disbursement vouchers currently pass active budget checks.");
+      snippets.push("All pending vouchers currently pass active budget checks.");
     }
   }
   if (wantAlerts || callAll) {
@@ -1169,10 +1294,7 @@ function buildOfflineCopilotResponse(params: {
     };
     citations.push("BarangayForesight Radar Engine");
     snippets.push(
-      `Active Radar Alerts: ${d.totalAlerts} total (${d.criticalCount} Critical, ${d.highCount} High). Top items: ${d.alerts
-        .slice(0, 3)
-        .map((a) => `[${a.severity}] ${a.title}`)
-        .join(" | ")}.`
+      `**Active alerts:** **${d.totalAlerts}** total (**${d.criticalCount} urgent**, **${d.highCount} high**). Top item: ${d.alerts[0]?.title ?? "None"}.`
     );
   }
   if (wantIntegrity || callAll) {
@@ -1186,7 +1308,7 @@ function buildOfflineCopilotResponse(params: {
     };
     citations.push(`SHA-256 Head: ${d.latestLedgerHash}...`);
     snippets.push(
-      `Ledger Chain: ${d.chainValid ? "VERIFIED" : "TAMPER DETECTED"} (${d.verifiedCount}/${d.totalCount} documents intact).`
+      `**Saved records:** **${d.chainValid ? "All intact" : "Change detected"}** (${d.verifiedCount} of ${d.totalCount} files match original copies).`
     );
   }
   if (wantBdrrmf || callAll) {
@@ -1199,43 +1321,61 @@ function buildOfflineCopilotResponse(params: {
     };
     citations.push("RA 10121 / DILG MC 2019-149");
     snippets.push(
-      `BDRRMF: ${d.bdrrmf.utilizationPct}% utilized; PHP ${d.bdrrmf.year5ExpiringAmount.toLocaleString("en-PH")} (${d.bdrrmf.year5Label}) at reversion risk; pending ${d.bdrrmf.pendingDeliverables.join(", ")}. BFDP Q3: ${d.bfdpPostedCount}/${d.bfdpTotalCount} posted.`
+      `**Disaster fund:** **${d.bdrrmf.utilizationPct}%** used, **PHP ${d.bdrrmf.year5ExpiringAmount.toLocaleString("en-PH")}** expiring (${d.bdrrmf.year5Label}). Pending: ${d.bdrrmf.pendingDeliverables.join(", ")}. Disclosure posted: ${d.bfdpPostedCount}/${d.bfdpTotalCount}.`
     );
   }
 
-  const prefix =
+  const bottomLine =
     params.language === "ceb"
-      ? `Advisory para sa ${params.role} (Offline Local Engine):`
+      ? `Mao ni ang live nga summary para sa **${params.role}** gikan sa saved records.`
       : params.language === "tl"
-        ? `Advisory para sa ${params.role} (Offline Local Engine):`
-        : `Advisory summary for ${params.role} (Offline Local Engine):`;
+        ? `Ito ang live na buod para sa **${params.role}** mula sa mga naka-save na record.`
+        : `Here is the live status check for **${params.role}** from your saved records.`;
 
-  const footer =
+  const headingFindings =
     params.language === "ceb"
-      ? "Pahimangno: Kini advisory lang — dili kini awtomatikong mopugong o mo-aproba sa pirma."
+      ? "### Key findings"
       : params.language === "tl"
-        ? "Paalala: Ito ay advisory lamang at hindi pumipigil o nag-aapruba ng lagda."
-        : "Note: Advisory only — BarangayForesight never blocks or auto-approves desk signing.";
+        ? "### Key findings"
+        : "### Key findings";
+
+  const headingNext = "### Next steps";
+
+  const nextSteps =
+    params.language === "ceb"
+      ? "- Review ang mga gi-flag nga item sa dili pa mopirma ug ibutang sa meeting brief.\n- Pahimangno: Kini advisory lang ug dili mopugong sa pirma."
+      : params.language === "tl"
+        ? "- Suriin ang mga na-flag na item bago pumirma at ilagay sa meeting brief.\n- Paalala: Ito ay advisory lamang at hindi pumipigil sa lagda."
+        : "- Review flagged items with the Treasurer before signing and add them to the meeting brief.\n- For guidance only. This tool never blocks desk signing.";
+
+  const toolNames = new Set(traces.map((t) => t.name));
 
   return {
-    answer: [prefix, ...snippets.map((s) => `• ${s}`), footer].join("\n\n"),
+    answer: [
+      bottomLine,
+      headingFindings,
+      ...snippets.map((s) => `- ${s}`),
+      headingNext,
+      nextSteps,
+    ].join("\n\n"),
     role: params.role,
     language: params.language,
     aiMode: "OFFLINE_DETERMINISTIC",
     modelUsed: "offline-deterministic",
     toolsUsed: traces,
     citations: Array.from(new Set(citations)),
+    highlights: buildCopilotHighlights(toolNames),
     suggestedFollowUps:
       params.language === "ceb"
         ? [
             "Unsa nga mga voucher ang angay i-hold usa?",
-            "Verified ba ang SHA-256 ledger chain?",
-            "Pila ang hapit na ma-revert sa BDRRMF?",
+            "Intact ba ang atong saved records?",
+            "Pila ang hapit na ma-expire sa disaster fund?",
           ]
         : [
-            "Which vouchers should be held before signing?",
-            "Is the SHA-256 ledger chain intact right now?",
-            "What BDRRMF deliverables and funds are at risk?",
+            "Which vouchers need attention before signing?",
+            "Are all saved records intact right now?",
+            "How much disaster fund is expiring soon?",
           ],
   };
 }
@@ -1245,12 +1385,24 @@ export async function runBarangayCopilot(params: {
   role?: OfficialRole;
   language?: BriefLanguage;
   offlineMode?: boolean;
+  history?: { role: "user" | "assistant"; text: string }[];
 }): Promise<CopilotResponse> {
   const startedAt = Date.now();
   const role: OfficialRole = params.role ?? "Punong Barangay";
   const language: BriefLanguage = params.language ?? "en";
   const { redactedText } = redactPii(params.message.trim());
   const safeQuestion = redactedText || "Summarize current barangay fiscal risks.";
+  const trimmedHistory = (params.history ?? [])
+    .slice(-4)
+    .map((h) => ({
+      role: h.role,
+      text: redactPii(h.text.slice(0, 600)).redactedText,
+    }))
+    .filter((h) => h.text.length > 0);
+  const historyKey = trimmedHistory
+    .map((h) => `${h.role}:${h.text.slice(0, 48)}`)
+    .join("|");
+
   const docs = getLedgerDocuments();
   const ledgerHash =
     docs.length > 0 ? docs[docs.length - 1].contentHash : "0".repeat(64);
@@ -1261,7 +1413,7 @@ export async function runBarangayCopilot(params: {
     ledgerHash,
     role,
     language,
-    query: `${offlineMode ? "offline" : "live"}:${safeQuestion}`,
+    query: `${offlineMode ? "offline" : "live"}:${historyKey}:${safeQuestion}`,
   });
 
   const cached = await readHybridAiCache<CopilotResponse>({
@@ -1270,8 +1422,13 @@ export async function runBarangayCopilot(params: {
     offlineMode,
   });
   if (cached) {
+    const cachedToolNames = new Set(cached.data.toolsUsed.map((t) => t.name));
     return {
       ...cached.data,
+      highlights:
+        cached.data.highlights && cached.data.highlights.length > 0
+          ? cached.data.highlights
+          : buildCopilotHighlights(cachedToolNames),
       cacheStatus: cached.status,
       latencyMs: Date.now() - startedAt,
       cacheKey,
@@ -1306,19 +1463,30 @@ export async function runBarangayCopilot(params: {
     const toolsUsed: CopilotToolTrace[] = [];
 
     const systemInstruction = [
-      `You are BarangayForesight Copilot, an advisory governance assistant for the ${role} of ${BARANGAY_NAME} (CY ${FISCAL_YEAR}).`,
+      `You are BarangayForesight Assistant, a clear, plain-language desk assistant for the ${role} of ${BARANGAY_NAME} (CY ${FISCAL_YEAR}).`,
       languageInstruction(language),
-      "STRICT RULES:",
-      "1. Always call the provided SQLite tools to ground every number, voucher status, alert, or hash. Never invent figures.",
+      "RESPONSE STYLE:",
+      "1. Start immediately with one direct sentence giving the bottom line. Do not start with filler like 'Yes, cross-checking...'.",
+      "2. Use short markdown headings: '### What needs attention' and '### Next steps'.",
+      "3. Under each heading, use concise scannable bullet points (1 to 2 lines each).",
+      "4. Put key voucher codes (DV-2026-014), budget codes (BL-CO-01), peso amounts (PHP 80,000.00), and counts in **bold**.",
+      "5. Use plain status labels like 'Over budget', 'Outdated and over', or 'Outdated version' instead of raw uppercase enum strings like STALE_AND_OVERDRAFT.",
+      "6. No em dashes, no decorative emojis, no invented figures, zero PII.",
+      "STRICT GROUNDING:",
+      "1. Always call the provided SQLite tools to ground every number, voucher status, alert, or record status.",
       "2. Advisory only: never claim to approve, block, or stop official signing.",
-      "3. Zero PII: never output personal names, phone numbers, or criminal case IDs.",
-      "4. Keep responses concise, structured with bullet points, and directly actionable for the official's desk.",
     ].join("\n");
+
+    const priorTurns: Content[] = trimmedHistory.map((item) => ({
+      role: item.role === "assistant" ? "model" : "user",
+      parts: [{ text: item.text }],
+    }));
 
     const { result: finalResult, modelUsed } = await callGeminiCascade(
       ai,
       async (model) => {
         const contents: Content[] = [
+          ...priorTurns,
           { role: "user", parts: [{ text: safeQuestion }] },
         ];
         let latestText = "";
@@ -1355,7 +1523,6 @@ export async function runBarangayCopilot(params: {
             break;
           }
 
-          // Preserve exact model content parts including any thoughtSignature.
           contents.push(modelContent);
 
           const responseParts: Part[] = [];
@@ -1392,6 +1559,8 @@ export async function runBarangayCopilot(params: {
       if (t.name === "verify_ledger_integrity") citations.add("SHA-256 Ledger Chain");
     }
 
+    const toolNames = new Set(toolsUsed.map((t) => t.name));
+
     const copilotResult: CopilotResponse = {
       answer: finalResult,
       role,
@@ -1403,17 +1572,18 @@ export async function runBarangayCopilot(params: {
       cacheKey,
       toolsUsed,
       citations: Array.from(citations),
+      highlights: buildCopilotHighlights(toolNames),
       suggestedFollowUps:
         language === "ceb"
           ? [
-              "Unsa nga dokumento ang angay i-draft para sa Google Docs?",
               "Pila ang nahabilin sa BL-CO-01 ug BL-DEV-03?",
-              "Kumusta ang status sa BDRRMF ug BFDP?",
+              "Kumusta ang disaster fund ug public postings?",
+              "Intact ba ang atong saved records?",
             ]
           : [
-              "Draft a corrective memo for the highest critical alert.",
               "Check remaining balances on BL-CO-01 and BL-DEV-03.",
-              "Verify if any ledger document was tampered with.",
+              "Summarize disaster fund risks for the brief.",
+              "Verify if any saved record was changed.",
             ],
     };
     writeHybridAiCache({
