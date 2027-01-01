@@ -30,17 +30,20 @@ html, body {
 #ground { position: absolute; inset: 0; background: var(--surface); z-index: 1; }
 #bg-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 2; }
 
-/* Flat #0D5C54 Brand Stage */
+/* Unified Dark Civic Charcoal Brand Stage (NO harsh sudden green wall!) */
 #teal-stage {
   position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
-  background: var(--primary); z-index: 30;
+  background: transparent; z-index: 30;
 }
-#teal-brand { display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center; }
-#teal-mark { width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; }
-#teal-wordmark-mask { overflow: hidden; padding: 4px 12px; }
-#teal-wordmark { font-size: 102px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.04; }
-#teal-wordmark .bf-b { color: #FFFFFF; }
-#teal-wordmark .bf-f { color: #8DD4CA; }
+#teal-stage.finale-bg {
+  background: #0E1715;
+}
+#teal-brand { display: flex; flex-direction: column; align-items: center; gap: 30px; text-align: center; }
+#teal-mark { width: 224px; height: 224px; display: flex; align-items: center; justify-content: center; }
+#teal-wordmark-mask { overflow: visible; padding: 4px 12px; }
+#teal-wordmark { font-size: 108px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.04; display: flex; align-items: baseline; justify-content: center; }
+#teal-wordmark .bf-b { color: #FFFFFF; display: inline-block; }
+#teal-wordmark .bf-f { color: #8DD4CA; display: inline-block; }
 #teal-tagline { font-size: 34px; font-weight: 600; color: var(--primary-container); letter-spacing: -0.015em; }
 #teal-credit {
   font-family: var(--font-mono); font-size: 19px; font-weight: 700; letter-spacing: 0.08em;
