@@ -151,7 +151,7 @@ On phones (390 by 844 pixels), BarangayForesight switches to a compact single-ro
 | Node 24 SQLite | Primary offline ledger and SHA-256 hash chain | Works with zero internet connection |
 | Google AI Studio (`gemini-3.5-flash-lite` and `gemini-embedding-001`) | Extracts photo and TSV fields, runs five SQLite function-calling tools, searches by meaning, writes briefs in English, Bisaya, and Tagalog | Grounded strictly in local SQLite records with no open web search |
 | Cloud Firestore | Mirrors anonymized snapshots and caches AI outputs under the active SHA-256 ledger hash | Repeat brief reads dropped from 5,120ms to 1ms with zero tokens used; budget edits invalidate stale cache entries automatically |
-| Firebase Storage | Stores clean administrative scan files with binary SHA-256 checksums, with local disk fallback | Blocks raw images containing citizen PII (`BLOCKED_RA10173`) |
+| Firebase Storage | Stores clean administrative scan files with binary SHA-256 checksums, with local disk fallback | Keeps unconfirmed images/PDFs local until the user confirms no citizen PII; blocks any scan with detected PII (`BLOCKED_RA10173`) |
 | Firebase Analytics | Records anonymous workflow counts (`role_switched`, `demo_reset`, `firebase_sync_attempted`) | Collects zero citizen personal data |
 
 Security rules for Firestore and Storage sit in [firebase/firestore.rules](./firebase/firestore.rules) and [firebase/storage.rules](./firebase/storage.rules). If Firestore or Storage is not turned on yet in Firebase Console, the app runs on the local SQLite AI cache and local scan vault without failing.

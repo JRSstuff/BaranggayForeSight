@@ -17,7 +17,7 @@ import {
   readHybridAiCache,
   writeHybridAiCache,
 } from "./ai-cache";
-import { redactPii } from "./privacy";
+import { redactDeep, redactPii } from "./privacy";
 import {
   buildDashboardResponse,
   evaluateVoucher,
@@ -387,6 +387,7 @@ export interface ExtractDocumentInput {
   fileName?: string;
   mimeType?: string;
   base64Data?: string;
+  attestedNoPii?: boolean;
   offlineMode?: boolean;
 }
 
@@ -395,18 +396,37 @@ export async function extractDocumentWithGemini(
 ): Promise<OcrExtractionResult> {
   const preset = input.sampleId ? SAMPLE_PRESETS[input.sampleId] : undefined;
   const sourceText = (input.rawText?.trim() || preset?.rawText || "").trim();
-  const { redactedText, findings, wasRedacted } = redactPii(sourceText);
+  const { redactedText, findings, wasRedacted: textRedacted } =
+    redactPii(sourceText);
+  const fileNameCheck = redactPii(input.fileName ?? "");
   const fallbackExtracted = parseDeterministicExtraction(
     redactedText,
     input.sampleId,
-    input.fileName
+    fileNameCheck.redactedText || undefined
   );
 
+  const hasImage = Boolean(input.base64Data && input.mimeType);
+  const canAttachImage = hasImage && Boolean(input.attestedNoPii) && !textRedacted;
+  const baseWasRedacted = textRedacted || fileNameCheck.wasRedacted;
+
   const apiKey = process.env.GEMINI_API_KEY;
+  if (hasImage && !redactedText && !canAttachImage) {
+    return {
+      aiMode: "OFFLINE_DETERMINISTIC",
+      rawTextPreview: sourceText.slice(0, 420),
+      redactedTextPreview: redactedText.slice(0, 420),
+      piiFindings: findings,
+      wasRedacted: baseWasRedacted,
+      extracted: fallbackExtracted,
+      warning:
+        "Image/PDF was not sent to Gemini because it was not confirmed free of citizen personal data.",
+    };
+  }
+
   const shouldCallGemini =
     !input.offlineMode &&
     Boolean(apiKey) &&
-    (Boolean(redactedText) || Boolean(input.base64Data));
+    (Boolean(redactedText) || canAttachImage);
 
   if (!shouldCallGemini) {
     return {
@@ -414,7 +434,7 @@ export async function extractDocumentWithGemini(
       rawTextPreview: sourceText.slice(0, 420),
       redactedTextPreview: redactedText.slice(0, 420),
       piiFindings: findings,
-      wasRedacted,
+      wasRedacted: baseWasRedacted,
       extracted: fallbackExtracted,
       warning: !apiKey
         ? "GEMINI_API_KEY not configured — using offline deterministic extractor."
@@ -435,7 +455,7 @@ export async function extractDocumentWithGemini(
     ].join("\n\n");
 
     const parts: Part[] = [{ text: promptText }];
-    if (input.base64Data && input.mimeType) {
+    if (canAttachImage && input.base64Data && input.mimeType) {
       parts.push({
         inlineData: {
           mimeType: input.mimeType,
@@ -492,7 +512,7 @@ export async function extractDocumentWithGemini(
     );
 
     const parsed = JSON.parse(response.text || "{}") as Partial<OcrExtractedData>;
-    const merged: OcrExtractedData = {
+    const rawMerged: OcrExtractedData = {
       title: parsed.title || fallbackExtracted.title,
       docType: (parsed.docType as DocType) || fallbackExtracted.docType,
       office: parsed.office || fallbackExtracted.office,
@@ -514,13 +534,15 @@ export async function extractDocumentWithGemini(
       lineItems: fallbackExtracted.lineItems,
       reportedTotalAppropriation: fallbackExtracted.reportedTotalAppropriation,
     };
+    const { value: merged, wasRedacted: outputRedacted } =
+      redactDeep(rawMerged);
 
     return {
       aiMode: "GEMINI_FLASH",
       rawTextPreview: sourceText.slice(0, 420),
       redactedTextPreview: redactedText.slice(0, 420),
       piiFindings: findings,
-      wasRedacted,
+      wasRedacted: baseWasRedacted || outputRedacted,
       extracted: merged,
     };
   } catch (err) {
@@ -529,7 +551,7 @@ export async function extractDocumentWithGemini(
       rawTextPreview: sourceText.slice(0, 420),
       redactedTextPreview: redactedText.slice(0, 420),
       piiFindings: findings,
-      wasRedacted,
+      wasRedacted: baseWasRedacted,
       extracted: fallbackExtracted,
       warning: `Gemini fallback triggered: ${err instanceof Error ? err.message : "Unknown error"}`,
     };

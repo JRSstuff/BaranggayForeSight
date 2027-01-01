@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addLedgerDocument } from "@/lib/db";
 import { uploadEvidenceScan } from "@/lib/firebase-server";
-import { redactPii } from "@/lib/privacy";
+import { redactDeep, redactPii } from "@/lib/privacy";
 import type {
   ApiResponse,
   EvidenceStorageMode,
@@ -41,35 +41,9 @@ const CreateDocumentSchema = z.object({
   fileName: z.string().max(180).optional(),
   mimeType: z.string().max(120).optional(),
   base64Data: z.string().max(12_000_000).optional(),
+  attestedNoPii: z.boolean().optional(),
   offlineMode: z.boolean().optional(),
 });
-
-function sanitizeRecordStrings(obj: Record<string, unknown>): {
-  sanitized: Record<string, unknown>;
-  wasRedacted: boolean;
-} {
-  let wasRedacted = false;
-  const sanitized: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    if (typeof value === "string") {
-      const res = redactPii(value);
-      sanitized[key] = res.redactedText;
-      if (res.wasRedacted) wasRedacted = true;
-    } else if (Array.isArray(value)) {
-      sanitized[key] = value.map((item) => {
-        if (typeof item === "string") {
-          const res = redactPii(item);
-          if (res.wasRedacted) wasRedacted = true;
-          return res.redactedText;
-        }
-        return item;
-      });
-    } else {
-      sanitized[key] = value;
-    }
-  }
-  return { sanitized, wasRedacted };
-}
 
 export async function POST(request: Request) {
   try {
@@ -84,7 +58,17 @@ export async function POST(request: Request) {
       return NextResponse.json(body, { status: 400 });
     }
 
+    const docCodeCheck = redactPii(parsed.data.docCode);
     const titleCheck = redactPii(parsed.data.title);
+    const officeCheck = redactPii(parsed.data.office);
+    const preparedByCheck = redactPii(parsed.data.preparedByRole);
+    const approvedByCheck = redactPii(
+      parsed.data.approvedByRole ?? "Punong Barangay"
+    );
+    const periodCheck = redactPii(parsed.data.period);
+    const fileNameCheck = redactPii(
+      parsed.data.fileName ?? `${docCodeCheck.redactedText}.jpg`
+    );
     const notesCheck = redactPii(parsed.data.notes ?? "");
     const basePayload: Record<string, unknown> = {
       ...(parsed.data.payloadObj ?? parsed.data.payload ?? {}),
@@ -93,12 +77,18 @@ export async function POST(request: Request) {
         ? { notes: notesCheck.redactedText }
         : {}),
     };
-    const { sanitized, wasRedacted: payloadRedacted } =
-      sanitizeRecordStrings(basePayload);
+    const { value: sanitized, wasRedacted: payloadRedacted } =
+      redactDeep(basePayload);
 
     const wasRedacted =
       Boolean(parsed.data.piiRedacted) ||
+      docCodeCheck.wasRedacted ||
       titleCheck.wasRedacted ||
+      officeCheck.wasRedacted ||
+      preparedByCheck.wasRedacted ||
+      approvedByCheck.wasRedacted ||
+      periodCheck.wasRedacted ||
+      (parsed.data.fileName !== undefined && fileNameCheck.wasRedacted) ||
       notesCheck.wasRedacted ||
       payloadRedacted;
 
@@ -109,11 +99,12 @@ export async function POST(request: Request) {
 
     if (parsed.data.base64Data && parsed.data.mimeType) {
       const uploadRes = await uploadEvidenceScan({
-        docCode: parsed.data.docCode,
-        fileName: parsed.data.fileName ?? `${parsed.data.docCode}.jpg`,
+        docCode: docCodeCheck.redactedText,
+        fileName: fileNameCheck.redactedText,
         mimeType: parsed.data.mimeType,
         base64Data: parsed.data.base64Data,
         wasRedacted,
+        cloudAllowed: Boolean(parsed.data.attestedNoPii),
         offlineMode: Boolean(parsed.data.offlineMode),
       });
       evidenceUrl = uploadRes.url;
@@ -123,13 +114,13 @@ export async function POST(request: Request) {
     }
 
     const doc = addLedgerDocument({
-      docCode: parsed.data.docCode,
+      docCode: docCodeCheck.redactedText,
       title: titleCheck.redactedText,
       docType: parsed.data.docType,
-      office: parsed.data.office,
-      preparedByRole: parsed.data.preparedByRole,
-      approvedByRole: parsed.data.approvedByRole ?? "Punong Barangay",
-      period: parsed.data.period,
+      office: officeCheck.redactedText,
+      preparedByRole: preparedByCheck.redactedText,
+      approvedByRole: approvedByCheck.redactedText,
+      period: periodCheck.redactedText,
       version: parsed.data.version ?? 1,
       parentId: parsed.data.parentId ?? null,
       payload: sanitized,

@@ -12,6 +12,7 @@ const OcrSchema = z.object({
   fileName: z.string().trim().max(200).optional(),
   mimeType: z.string().trim().max(80).optional(),
   base64Data: z.string().max(8_000_000).optional(),
+  attestedNoPii: z.boolean().optional(),
   offlineMode: z.boolean().optional(),
 });
 

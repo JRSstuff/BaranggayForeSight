@@ -304,6 +304,7 @@ export interface UploadEvidenceInput {
   mimeType: string;
   base64Data: string;
   wasRedacted: boolean;
+  cloudAllowed: boolean;
   offlineMode?: boolean;
 }
 
@@ -353,8 +354,9 @@ export async function uploadEvidenceScan(
     };
   }
 
-  // Try Firebase Storage when online & configured
-  const services = !input.offlineMode ? getFirebaseServices() : null;
+  // Try Firebase Storage only when online, confirmed clean, & configured
+  const services =
+    !input.offlineMode && input.cloudAllowed ? getFirebaseServices() : null;
   if (services) {
     try {
       const ext = safeFileExtension(input.fileName, input.mimeType);
@@ -431,7 +433,9 @@ export async function uploadEvidenceScan(
     sizeBytes: buffer.byteLength,
     note: input.offlineMode
       ? "Offline-First mode — scan stored in local Evidence Vault with binary SHA-256."
-      : "Stored in local Evidence Vault with binary SHA-256 (enable Firebase Storage to mirror to cloud).",
+      : !input.cloudAllowed
+        ? "File not confirmed free of citizen personal data — kept in local Evidence Vault with binary SHA-256."
+        : "Stored in local Evidence Vault with binary SHA-256 (enable Firebase Storage to mirror to cloud).",
   };
 }
 

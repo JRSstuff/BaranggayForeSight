@@ -152,3 +152,36 @@ export function redactPii(input: string): RedactionResult {
     wasRedacted: findings.length > 0,
   };
 }
+
+export function redactDeep<T>(value: T): { value: T; wasRedacted: boolean } {
+  if (typeof value === "string") {
+    const res = redactPii(value);
+    return {
+      value: res.redactedText as T,
+      wasRedacted: res.wasRedacted,
+    };
+  }
+
+  if (Array.isArray(value)) {
+    let wasRedacted = false;
+    const next = value.map((item) => {
+      const res = redactDeep(item);
+      if (res.wasRedacted) wasRedacted = true;
+      return res.value;
+    });
+    return { value: next as T, wasRedacted };
+  }
+
+  if (value !== null && typeof value === "object") {
+    let wasRedacted = false;
+    const next: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value)) {
+      const res = redactDeep(entry);
+      if (res.wasRedacted) wasRedacted = true;
+      next[key] = res.value;
+    }
+    return { value: next as T, wasRedacted };
+  }
+
+  return { value, wasRedacted: false };
+}

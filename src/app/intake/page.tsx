@@ -93,6 +93,7 @@ export default function IntakePage() {
   const [mimeType, setMimeType] = useState<string | null>(null);
   const [base64Data, setBase64Data] = useState<string | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [attestedNoPii, setAttestedNoPii] = useState<boolean>(false);
   const [dragActive, setDragActive] = useState<boolean>(false);
 
   const [extracting, setExtracting] = useState<boolean>(false);
@@ -139,6 +140,7 @@ export default function IntakePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...payload,
+          attestedNoPii,
           offlineMode,
         }),
       });
@@ -167,12 +169,14 @@ export default function IntakePage() {
     setMimeType(null);
     setBase64Data(null);
     setImagePreviewUrl(null);
+    setAttestedNoPii(false);
     await runExtraction({ sampleId });
   };
 
   const processFile = (file: File) => {
     setFileName(file.name);
     setMimeType(file.type || "text/plain");
+    setAttestedNoPii(false);
     setError(null);
     setRegisteredDoc(null);
 
@@ -264,6 +268,7 @@ export default function IntakePage() {
                 fileName: fileName ?? `${editRefNo.trim() || "scan"}.jpg`,
                 mimeType,
                 base64Data,
+                attestedNoPii,
                 offlineMode,
               }
             : {}),
@@ -385,6 +390,24 @@ export default function IntakePage() {
           >
             Browse
           </button>
+
+          {base64Data &&
+            mimeType &&
+            (mimeType.startsWith("image/") ||
+              mimeType === "application/pdf") && (
+              <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3 text-left text-xs text-[var(--md-sys-color-on-surface)]">
+                <input
+                  type="checkbox"
+                  checked={attestedNoPii}
+                  onChange={(e) => setAttestedNoPii(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--md-sys-color-outline)] accent-[var(--md-sys-color-primary)]"
+                />
+                <span>
+                  I checked this file. It has no citizen names, numbers, emails
+                  or case IDs.
+                </span>
+              </label>
+            )}
         </div>
 
         <div className="flex flex-col rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5 lg:col-span-7">

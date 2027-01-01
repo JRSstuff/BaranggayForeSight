@@ -88,6 +88,7 @@ describe("Hybrid Firebase AI Cache & RA 10173 Evidence Vault", () => {
       mimeType: "image/png",
       base64Data: fakePng,
       wasRedacted: true,
+      cloudAllowed: true,
       offlineMode: false,
     });
 
@@ -104,6 +105,7 @@ describe("Hybrid Firebase AI Cache & RA 10173 Evidence Vault", () => {
       mimeType: "image/png",
       base64Data: cleanBytes.toString("base64"),
       wasRedacted: false,
+      cloudAllowed: false,
       offlineMode: true,
     });
 

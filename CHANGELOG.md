@@ -6,6 +6,7 @@ This file lists updates for BarangayForesight. The project uses pre-release vers
 
 Current testing build.
 
+- Hardened RA 10173 privacy checks in document intake: added recursive `redactDeep` redaction for nested objects and arrays (such as `lineItems`), redacted document metadata fields (`docCode`, `office`, `preparedByRole`, `approvedByRole`, `period`, `fileName`), redacted Gemini extraction output strings, and gated image/PDF Gemini calls and Firebase Storage uploads behind explicit user confirmation (`attestedNoPii`) with detected PII always blocked from cloud (`BLOCKED_RA10173`).
 - Redesigned the `/assistant` Ask tab into a ChatGPT-style chat window with a welcome screen, 2x2 starter prompt cards, multi-turn conversation thread, sticky bottom composer, collapsible `Search files` drawer, and `New chat` button.
 - Added structured `highlights` (`CopilotHighlight[]`) from live SQLite records so every assistant answer surfaces color-coded cards for flagged vouchers, active alerts, disaster fund watch, and record integrity.
 - Upgraded inline response formatting with clear section headings, code pills, status highlight pills, and a `Copy report` button.
