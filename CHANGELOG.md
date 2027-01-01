@@ -2,6 +2,17 @@
 
 This file lists updates for BarangayForesight. The project uses pre-release version numbers (`v0.x.y-beta`) during hackathon testing and pilot preparation.
 
+## v0.6.1-beta (2027-01-01)
+
+Current testing build.
+
+- Refined the BarangayForesight logo mark with a compass star foresight beacon, symmetrical vertical slit windows, twin mint pilasters, and an open gold arch portal.
+- Added light and dark horizontal SVG/PNG lockups and regenerated all icons (`favicon.ico`, `icon.svg`, `apple-icon.png`, and `brand/logo/png/`).
+- Added a Material 3 mobile bottom navigation bar (`Home`, `Budget`, `Add`, `Records`, `Ask`, `Brief`) and single-row mobile top bar in `src/components/AppShell.tsx`.
+- Added mobile card views for pending vouchers, budget lines (`/vouchers`), and saved records (`/ledger`).
+- Added `docs/brand-identity-board.png` and `docs/MARKETING_AND_VIDEO_SCRIPT.md` for hackathon marketing and SaaS video production.
+- Refreshed all eight desktop screenshots and added six mobile screenshots for the GitHub showcase.
+
 ## v0.6.0-beta (2026-12-31)
 
 Current testing build.

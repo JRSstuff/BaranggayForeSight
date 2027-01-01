@@ -177,6 +177,7 @@ def main() -> None:
     trans_svg = os.path.join(SVG_DIR, "barangayforesight-mark-transparent.svg")
     dark_svg = os.path.join(SVG_DIR, "barangayforesight-mark-dark.svg")
     horiz_svg = os.path.join(SVG_DIR, "barangayforesight-horizontal.svg")
+    horiz_dark_svg = os.path.join(SVG_DIR, "barangayforesight-horizontal-dark.svg")
     stack_svg = os.path.join(SVG_DIR, "barangayforesight-stacked.svg")
 
     mark_1024 = os.path.join(PNG_DIR, "logo-mark-1024.png")
@@ -213,6 +214,13 @@ def main() -> None:
         master_horiz.resize((w, h), Image.Resampling.LANCZOS).save(
             os.path.join(PNG_DIR, name), "PNG", optimize=True
         )
+
+    horiz_dark_2400 = os.path.join(PNG_DIR, "logo-horizontal-dark-2400x640.png")
+    render_svg_png(browser, horiz_dark_svg, horiz_dark_2400, 2400, 640)
+    master_horiz_dark = Image.open(horiz_dark_2400).convert("RGBA")
+    master_horiz_dark.resize((1200, 320), Image.Resampling.LANCZOS).save(
+        os.path.join(PNG_DIR, "logo-horizontal-dark-1200x320.png"), "PNG", optimize=True
+    )
 
     stack_1600 = os.path.join(PNG_DIR, "logo-stacked-1600.png")
     render_svg_png(browser, stack_svg, stack_1600, 1600, 1600)

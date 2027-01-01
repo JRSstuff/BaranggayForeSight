@@ -357,7 +357,91 @@ export default function LedgerPage() {
           </h2>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="divide-y divide-[var(--md-sys-color-outline-variant)]/50 md:hidden">
+          {data.documents.map((doc) => {
+            const res = verificationMap.get(doc.id);
+            const valid = res ? res.valid : doc.chainValid ?? true;
+            return (
+              <div
+                key={doc.id}
+                className={`space-y-2.5 p-4 ${
+                  valid ? "" : "bg-[var(--md-sys-color-error-container)]/35"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
+                        {doc.docCode}
+                      </span>
+                      <span className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+                        {DOC_TYPE_LABELS[doc.docType] ?? doc.docType}
+                      </span>
+                      <span className="rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+                        v{doc.version}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-semibold leading-snug text-[var(--md-sys-color-on-surface)]">
+                      {doc.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                      {doc.office}, {doc.period}
+                    </p>
+                  </div>
+                  <div className="shrink-0">
+                    <ChainStatusBadge valid={valid} />
+                  </div>
+                </div>
+
+                {(doc.piiRedacted ||
+                  doc.evidenceUrl ||
+                  doc.evidenceStorage === "BLOCKED_RA10173") && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {doc.piiRedacted && (
+                      <span className="rounded-full bg-[var(--md-sys-color-primary-container)] px-2 py-0.5 text-[10px] font-medium text-[var(--md-sys-color-on-primary-container)]">
+                        Private info hidden
+                      </span>
+                    )}
+                    {doc.evidenceUrl && (
+                      <span className="rounded-full bg-[var(--md-sys-color-info-container)] px-2 py-0.5 text-[10px] font-medium text-[var(--md-sys-color-on-info-container)]">
+                        Photo attached
+                      </span>
+                    )}
+                    {doc.evidenceStorage === "BLOCKED_RA10173" && (
+                      <span className="rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[10px] font-medium text-[var(--md-sys-color-on-tertiary-container)]">
+                        Photo kept private
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleVerifyChain(doc.id)}
+                    className="h-9 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 text-xs font-medium text-[var(--md-sys-color-primary)]"
+                  >
+                    Check
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (doc.parentId || doc.docType === "SUPPLEMENTAL_BUDGET") {
+                        setDiffDocId(doc.id);
+                      }
+                      setInspectedDocId(doc.id);
+                    }}
+                    className="h-9 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 text-xs font-medium text-[var(--md-sys-color-on-surface)]"
+                  >
+                    Open
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] font-medium text-[var(--md-sys-color-on-surface-variant)]">

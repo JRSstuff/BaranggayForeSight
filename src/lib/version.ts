@@ -1,7 +1,7 @@
-export const APP_VERSION = "v0.6.0-beta";
+export const APP_VERSION = "v0.6.1-beta";
 export const APP_STAGE = "Beta Prototype";
 export const APP_CODENAME = "Barangay 1";
-export const APP_RELEASE_DATE = "2026-12-31";
+export const APP_RELEASE_DATE = "2027-01-01";
 
 export interface ReleaseEntry {
   version: string;
@@ -19,6 +19,19 @@ export interface RoadmapEntry {
 }
 
 export const RELEASE_HISTORY: ReleaseEntry[] = [
+  {
+    version: "v0.6.1-beta",
+    stage: "Beta",
+    date: "2027-01-01",
+    title: "Refined brand identity, mobile UI, and marketing kit",
+    highlights: [
+      "Refined the Barangay Hall logo mark with a compass star beacon, sleek slit windows, and an open gold arch portal across all app icons and lockups.",
+      "Added light and dark horizontal lockups, favicon sizes, and a brand identity and color palette board.",
+      "Added a Material 3 mobile bottom navigation bar and compact single-row mobile top bar.",
+      "Added touch-friendly card layouts for pending vouchers, budget lines, and saved records on phone screens.",
+      "Refreshed all eight desktop screenshots, added six mobile screenshots, and added a 75-second SaaS video script.",
+    ],
+  },
   {
     version: "v0.6.0-beta",
     stage: "Beta",

@@ -57,6 +57,15 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/brief", label: "Brief", icon: KubaiFileText },
 ];
 
+const MOBILE_SHORT_LABELS: Record<string, string> = {
+  "/": "Home",
+  "/vouchers": "Budget",
+  "/intake": "Add",
+  "/ledger": "Records",
+  "/assistant": "Ask",
+  "/brief": "Brief",
+};
+
 const DEMO_STEPS = [
   {
     step: 1,
@@ -197,6 +206,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           For guidance only. Never blocks signing.
         </p>
 
+        <button
+          type="button"
+          onClick={() => {
+            toggleHighContrast();
+            notify(
+              highContrast ? "Standard contrast on." : "High contrast on.",
+              "info"
+            );
+          }}
+          aria-pressed={highContrast}
+          className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors sm:hidden ${
+            highContrast
+              ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
+              : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface-variant)]"
+          }`}
+        >
+          <KubaiContrast size={14} />
+          <span>{highContrast ? "Standard contrast" : "High contrast"}</span>
+        </button>
+
         <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
           <button
             type="button"
@@ -256,27 +285,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <div className="print-only-expand flex min-h-screen flex-col lg:pl-64">
+      <div className="print-only-expand flex min-h-screen flex-col overflow-x-clip lg:pl-64">
         <header className="no-print sticky top-0 z-20 border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface)]/95 backdrop-blur-md">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
-            <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-2.5">
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] lg:hidden"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] lg:hidden"
                 aria-label="Open menu"
               >
                 <KubaiMenu size={20} />
               </button>
 
-              <span className="text-sm font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface)]">
+              <Link
+                href="/"
+                className="flex shrink-0 items-center gap-2 lg:hidden"
+                aria-label="BarangayForesight home"
+              >
+                <BrandLogo size={30} />
+                <span className="hidden text-sm font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:inline">
+                  Barangay<span className="text-[var(--md-sys-color-primary)]">Foresight</span>
+                </span>
+              </Link>
+
+              <span className="hidden text-sm font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface)] lg:inline">
                 Barangay 1, 2026
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-              <div className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3">
-                <KubaiUserCheck size={15} className="shrink-0 text-[var(--md-sys-color-primary)]" />
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <div className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 sm:gap-1.5 sm:px-3">
+                <KubaiUserCheck size={14} className="shrink-0 text-[var(--md-sys-color-primary)]" />
                 <label htmlFor="topbar-role-select" className="sr-only">
                   Your role
                 </label>
@@ -289,7 +329,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     trackCivicEvent("role_switched", { role: nextRole });
                     notify(`Switched view to ${nextRole}.`, "info");
                   }}
-                  className="bg-transparent text-xs font-medium text-[var(--md-sys-color-on-surface)] focus:outline-none"
+                  className="max-w-[118px] truncate bg-transparent text-xs font-medium text-[var(--md-sys-color-on-surface)] focus:outline-none sm:max-w-none"
                 >
                   {OFFICIAL_ROLES.map((role) => (
                     <option key={role} value={role}>
@@ -310,7 +350,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     setOfflineMode(false);
                     notify("Online mode on.", "info");
                   }}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                  aria-label="Online mode"
+                  title="Online"
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors sm:px-3 ${
                     !offlineMode
                       ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
                       : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
@@ -325,7 +367,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     setOfflineMode(true);
                     notify("Offline mode on. Your saved records still work.", "warning");
                   }}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                  aria-label="Offline mode"
+                  title="Offline"
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors sm:px-3 ${
                     offlineMode
                       ? "bg-[var(--md-sys-color-tertiary)] text-[var(--md-sys-color-on-tertiary)]"
                       : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
@@ -347,7 +391,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 }}
                 aria-pressed={highContrast}
                 title="High contrast"
-                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`hidden h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors sm:inline-flex ${
                   highContrast
                     ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
                     : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
@@ -361,20 +405,61 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={handleResetDemo}
                 disabled={resetting}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] disabled:opacity-60"
+                aria-label="Reset sample data"
+                title="Reset"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 text-xs font-medium whitespace-nowrap text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] disabled:opacity-60 sm:px-3"
               >
                 <RotateCcw className={`h-3.5 w-3.5 ${resetting ? "animate-spin" : ""}`} />
-                <span>{resetting ? "Resetting" : "Reset"}</span>
+                <span className="hidden sm:inline">{resetting ? "Resetting" : "Reset"}</span>
               </button>
             </div>
           </div>
         </header>
 
-        <main className="print-only-expand mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="print-only-expand mx-auto w-full max-w-[1320px] flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:py-6">
           <div key={pathname} className="bf-page-enter">
             {children}
           </div>
         </main>
+
+        <nav
+          aria-label="Bottom navigation"
+          className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        >
+          <div className="mx-auto grid max-w-lg grid-cols-6 px-1 py-1.5">
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-[10px] font-medium transition-colors"
+                >
+                  <span
+                    className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
+                      isActive
+                        ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                        : "text-[var(--md-sys-color-on-surface-variant)]"
+                    }`}
+                  >
+                    <Icon size={17} />
+                  </span>
+                  <span
+                    className={`truncate ${
+                      isActive
+                        ? "font-semibold text-[var(--md-sys-color-on-surface)]"
+                        : "text-[var(--md-sys-color-on-surface-variant)]"
+                    }`}
+                  >
+                    {MOBILE_SHORT_LABELS[item.href] ?? item.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
       </div>
 
       <Modal

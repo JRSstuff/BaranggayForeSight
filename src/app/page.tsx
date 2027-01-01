@@ -273,22 +273,22 @@ export default function RadarOverviewPage() {
       {error && <ErrorBanner message={error} onRetry={() => void fetchDashboard()} />}
 
       {/* 4 KPI Cards */}
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-          <div className="flex items-center justify-between">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
               Annual budget
             </span>
-            <span className="rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-1.5 text-[var(--md-sys-color-primary)]">
+            <span className="shrink-0 rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-1.5 text-[var(--md-sys-color-primary)]">
               <Wallet className="h-4 w-4" />
             </span>
           </div>
-          <p className="font-mono tabular-nums mt-3 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+          <p className="font-mono tabular-nums mt-3 text-[15px] font-bold tracking-tight whitespace-nowrap text-[var(--md-sys-color-on-surface)] sm:text-xl">
             {formatPHP(kpis.totalBudget)}
           </p>
           <div className="mt-3">
-            <div className="flex items-center justify-between text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
-              <span>Spent {formatPHP(kpis.totalSpent)}</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+              <span className="truncate">Spent {formatPHP(kpis.totalSpent)}</span>
               <span className="font-mono tabular-nums font-semibold">{spentPct}%</span>
             </div>
             <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-high)]">
@@ -300,8 +300,8 @@ export default function RadarOverviewPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-          <div className="flex items-center justify-between">
+        <div className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
               Needs attention
             </span>
@@ -330,7 +330,7 @@ export default function RadarOverviewPage() {
 
         <Link
           href="/ledger"
-          className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5 transition-colors hover:border-[var(--md-sys-color-primary)]/40"
+          className="group min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4 transition-colors hover:border-[var(--md-sys-color-primary)]/40 sm:p-5"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
@@ -362,8 +362,8 @@ export default function RadarOverviewPage() {
           </p>
         </Link>
 
-        <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-5">
-          <div className="flex items-center justify-between">
+        <div className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
               Full disclosure
             </span>

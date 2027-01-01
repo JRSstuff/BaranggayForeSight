@@ -376,7 +376,128 @@ export default function VouchersPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="divide-y divide-[var(--md-sys-color-outline-variant)]/50 md:hidden">
+          {data.vouchers.map((voucher) => {
+            const isExpanded = expandedVoucherId === voucher.id;
+            const isFlagged = voucher.checkStatus && voucher.checkStatus !== "PASS";
+            const isStale =
+              voucher.currentBudgetVersion !== undefined &&
+              voucher.citedBudgetVersion !== voucher.currentBudgetVersion;
+            const remaining = voucher.remainingAfter ?? 0;
+
+            return (
+              <div
+                key={voucher.id}
+                className={`p-4 ${
+                  isFlagged ? "bg-[var(--md-sys-color-error-container)]/30" : ""
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setExpandedVoucherId(isExpanded ? null : voucher.id)}
+                  className="w-full text-left"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
+                        {voucher.refNo}
+                      </p>
+                      <p className="mt-0.5 text-sm font-semibold leading-snug text-[var(--md-sys-color-on-surface)]">
+                        {voucher.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                        {voucher.payeeLabel}
+                      </p>
+                    </div>
+                    <div className="shrink-0">
+                      <VoucherStatusPill status={voucher.checkStatus} />
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-3 py-2 text-xs">
+                    <div>
+                      <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
+                        Amount
+                      </p>
+                      <p className="font-mono tabular-nums font-semibold text-[var(--md-sys-color-on-surface)]">
+                        {formatPHP(voucher.amount)}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
+                        Left
+                      </p>
+                      <p
+                        className={`font-mono tabular-nums font-semibold ${
+                          remaining < 0
+                            ? "text-[var(--md-sys-color-error)]"
+                            : "text-[var(--md-sys-color-primary)]"
+                        }`}
+                      >
+                        {formatPHP(remaining)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+                    <span className="truncate">
+                      {voucher.budgetLineName ?? voucher.budgetLineCode}
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1.5">
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                          isStale
+                            ? "bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-tertiary)]"
+                            : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+                        }`}
+                      >
+                        v{voucher.citedBudgetVersion} to v
+                        {voucher.currentBudgetVersion ?? voucher.citedBudgetVersion}
+                      </span>
+                      <span className="font-medium text-[var(--md-sys-color-primary)]">
+                        {isExpanded ? "Hide" : "View"}
+                      </span>
+                    </span>
+                  </div>
+                </button>
+
+                {isExpanded && (
+                  <div className="mt-3 space-y-2 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-lowest)] p-3 text-xs">
+                    <p className="font-semibold text-[var(--md-sys-color-on-surface)]">
+                      Why this voucher got this status
+                    </p>
+                    <ul className="space-y-1 text-[var(--md-sys-color-on-surface-variant)]">
+                      {(
+                        voucher.checkReasons ?? [
+                          "This voucher matches the current approved budget.",
+                        ]
+                      ).map((reason, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <span
+                            className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                              isFlagged
+                                ? "bg-[var(--md-sys-color-error)]"
+                                : "bg-[var(--md-sys-color-primary)]"
+                            }`}
+                          />
+                          <span>{reason}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-[var(--md-sys-color-on-surface-variant)]">
+                      Submitted by{" "}
+                      <strong className="text-[var(--md-sys-color-on-surface)]">
+                        {voucher.submittedByRole}
+                      </strong>
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] font-medium text-[var(--md-sys-color-on-surface-variant)]">
@@ -555,7 +676,92 @@ export default function VouchersPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="divide-y divide-[var(--md-sys-color-outline-variant)]/50 md:hidden">
+          {data.budgetLines.map((line) => {
+            const changed = line.allocatedAmount !== line.originalAmount;
+            const usedPct =
+              line.allocatedAmount > 0
+                ? Math.min(100, Math.round((line.spentAmount / line.allocatedAmount) * 100))
+                : 0;
+            return (
+              <div
+                key={line.id}
+                className={`space-y-2.5 p-4 ${
+                  line.id === "BL-CO-01" || line.code === "BL-CO-01"
+                    ? "bg-[var(--md-sys-color-info-container)]/25"
+                    : ""
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-[11px] font-semibold text-[var(--md-sys-color-primary)]">
+                        {line.code}
+                      </span>
+                      <CategoryTag category={line.category} />
+                      <span className="rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+                        v{line.version}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-semibold leading-snug text-[var(--md-sys-color-on-surface)]">
+                      {line.name}
+                    </p>
+                    <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+                      {line.ordinanceRef}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openAmendModal(line)}
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 text-xs font-medium text-[var(--md-sys-color-primary)]"
+                  >
+                    <Edit3 className="h-3 w-3" />
+                    Edit
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
+                      Budget
+                    </span>
+                    <p
+                      className={`font-mono tabular-nums font-bold ${
+                        changed
+                          ? "text-[var(--md-sys-color-tertiary)]"
+                          : "text-[var(--md-sys-color-on-surface)]"
+                      }`}
+                    >
+                      {formatPHP(line.allocatedAmount)}
+                    </p>
+                    {changed && (
+                      <p className="font-mono text-[10px] text-[var(--md-sys-color-on-surface-variant)] line-through">
+                        {formatPHP(line.originalAmount)}
+                      </p>
+                    )}
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
+                      Spent ({usedPct}%)
+                    </span>
+                    <p className="font-mono tabular-nums font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+                      {formatPHP(line.spentAmount)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-high)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--md-sys-color-primary)]"
+                    style={{ width: `${usedPct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] font-medium text-[var(--md-sys-color-on-surface-variant)]">

@@ -1,16 +1,24 @@
-# BarangayForesight (v0.6.0-beta)
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-horizontal-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="public/brand/logo-horizontal.svg" />
+    <img alt="BarangayForesight logo" src="public/brand/logo-horizontal.svg" width="540" />
+  </picture>
 
-BarangayForesight is an advisory financial radar for Philippine barangays. It checks pending vouchers against active budget hashes, scrubs personal data under RA 10173, logs document versions in a SHA-256 chain, and drafts council summaries in English, Bisaya, and Tagalog.
+  <p><strong>Advisory financial radar, budget cross-checker, privacy guard, and one-page A4 meeting brief for Philippine barangays.</strong></p>
 
-Team Pew Pew built this beta prototype for INNOVATEHACK+ 2.0 under the Sustainability category (UN SDG 16).
+  <p>
+    <img alt="Version" src="https://img.shields.io/badge/version-v0.6.1--beta-0D5C54?style=flat-square" />
+    <img alt="Design" src="https://img.shields.io/badge/design-Material%20Design%203-0D5C54?style=flat-square" />
+    <img alt="Icons" src="https://img.shields.io/badge/icons-kubai--icons--react-48645F?style=flat-square" />
+    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square" />
+    <img alt="SQLite" src="https://img.shields.io/badge/SQLite-Node%2024-0D5C54?style=flat-square" />
+    <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Firestore%20%7C%20Storage%20%7C%20Analytics-FFCA28?style=flat-square" />
+    <img alt="Gemini" src="https://img.shields.io/badge/Google%20AI-gemini--3.5--flash--lite-4285F4?style=flat-square" />
+  </p>
+</div>
 
-![Version](https://img.shields.io/badge/version-v0.6.0--beta-0D5C54?style=flat-square)
-![Design](https://img.shields.io/badge/design-Material%20Design%203-0D5C54?style=flat-square)
-![Icons](https://img.shields.io/badge/icons-kubai--icons--react-48645F?style=flat-square)
-![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square)
-![SQLite](https://img.shields.io/badge/SQLite-Node%2024-0D5C54?style=flat-square)
-![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%7C%20Storage%20%7C%20Analytics-FFCA28?style=flat-square)
-![Gemini](https://img.shields.io/badge/Google%20AI-gemini--3.5--flash--lite-4285F4?style=flat-square)
+BarangayForesight checks pending vouchers against active budget hashes, scrubs personal data under RA 10173, logs document versions in a SHA-256 chain, and drafts council summaries in English, Bisaya, and Tagalog. Team Pew Pew built this beta prototype for INNOVATEHACK+ 2.0 under the Sustainability category (UN SDG 16).
 
 ## What this app does
 
@@ -20,26 +28,36 @@ BarangayForesight runs beside existing paper workflows. It warns officials befor
 
 ## Prototype status and privacy
 
-This repository holds a beta prototype (`v0.6.0-beta`). All sample records use anonymized names under `Barangay Poblacion Uno (Sample CDO)` with a CY 2026 budget total of PHP 5,118,897.00. No real citizen names, official names, phone numbers, emails, or real court case IDs appear in this repository.
+This repository holds a beta prototype (`v0.6.1-beta`). All sample records use anonymized names under `Barangay Poblacion Uno (Sample CDO)` with a CY 2026 budget total of PHP 5,118,897.00. No real citizen names, official names, phone numbers, emails, or real court case IDs appear in this repository.
 
-See [CHANGELOG.md](./CHANGELOG.md) for the release history.
+See [CHANGELOG.md](./CHANGELOG.md) for the release history and [docs/MARKETING_AND_VIDEO_SCRIPT.md](./docs/MARKETING_AND_VIDEO_SCRIPT.md) for the brand rules and 75-second SaaS video script.
 
-## Color palette and icons
+## Brand identity and color palette
 
-The interface uses Material Design 3 CSS variables in `src/app/globals.css`, Roboto and JetBrains Mono fonts, a High contrast toggle in the top bar, and animated line icons from `kubai-icons-react/line`.
+The refined logo models a stepped-roof barangay hall with twin mint pilasters, sleek vertical slit windows, an open gold civic arch portal, and a compass beacon star under two radar arcs. Light and dark horizontal lockups, favicon sizes, a 3D `.glb` hall model, and vector animation layers live in `brand/`.
+
+![BarangayForesight brand identity and color palette](docs/brand-identity-board.png)
 
 | Token | Hex | Use |
 | --- | --- | --- |
 | `--md-sys-color-primary` | `#0D5C54` | Primary buttons, active icons, verified borders |
-| `--md-sys-color-primary-container` | `#B9EFE6` | Scan document button, Pass and Verified badges |
-| `--md-sys-color-secondary-container` | `#CBEAE4` | Active navigation pill |
-| `--md-sys-color-tertiary` and container | `#8B5B00`, `#FFDFB0` | Stale warnings, offline mode, pending review |
+| `--md-sys-color-primary-container` | `#B9EFE6` | Add paper button, intact and verified badges |
+| `--md-sys-color-secondary-container` | `#CBEAE4` | Active navigation pill on desktop and mobile |
+| `--md-sys-color-tertiary` and container | `#D99B26` / `#8B5B00`, `#FFDFB0` | Portal arch, beacon star, stale warnings, offline mode |
 | `--md-sys-color-error` and container | `#BA1A1A`, `#FFDAD6` | Overdrafts and tampered SHA-256 hashes |
 | `--md-sys-color-surface` and container | `#F6F7F4`, `#E9ECE6` | Page background and navigation rail |
+| `--md-sys-color-on-surface` | `#171D1B` | Primary headings and body text |
 
-## Screenshot tour
+### Brand and video kit
 
-All eight screenshots were taken from the running app at 1280 by 800 pixels.
+- [Light horizontal logo (SVG)](public/brand/logo-horizontal.svg) and [Dark horizontal logo (SVG)](public/brand/logo-horizontal-dark.svg)
+- [Logo mark (SVG)](public/brand/logo-mark.svg) and [Transparent print emblem](brand/logo/svg/barangayforesight-mark-transparent.svg)
+- [3D Barangay Hall model (GLB)](brand/3d/barangay-hall.glb) and [Interactive animation studio](brand/animation-kit/preview.html)
+- [75-second SaaS promo video script and storyboard](docs/MARKETING_AND_VIDEO_SCRIPT.md)
+
+## Desktop UI showcase
+
+All eight desktop screenshots were captured from the running app at 1280 by 800 pixels.
 
 ### Home (`/`)
 
@@ -88,6 +106,41 @@ Groups backups into three plain cards: Cloud backup (with Refresh, Clear cache, 
 Formats a one-page A4 meeting brief answering what is happening, what might happen next, and what each office should do now. Supports English, Bisaya, and Tagalog with Refresh, Copy, Print, and Save PDF.
 
 ![Meeting brief page in Bisaya](docs/screenshots/08-session-brief-bisaya.png)
+
+## Mobile UI showcase
+
+On phones (390 by 844 pixels), BarangayForesight switches to a compact single-row top bar, a Material 3 bottom navigation bar (`Home`, `Budget`, `Add`, `Records`, `Ask`, `Brief`), and touch-friendly card lists for vouchers, budget lines, and saved records with zero horizontal scrolling.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile/01-mobile-home.png" alt="Mobile Home screen" width="250" /><br />
+      <sub><strong>Home</strong> (<code>/</code>)</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile/02-mobile-vouchers.png" alt="Mobile Budget and vouchers screen" width="250" /><br />
+      <sub><strong>Budget</strong> (<code>/vouchers</code>)</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile/03-mobile-intake.png" alt="Mobile Add paper screen" width="250" /><br />
+      <sub><strong>Add paper</strong> (<code>/intake</code>)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile/04-mobile-ledger.png" alt="Mobile Saved records screen" width="250" /><br />
+      <sub><strong>Records</strong> (<code>/ledger</code>)</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile/05-mobile-assistant.png" alt="Mobile Assistant screen" width="250" /><br />
+      <sub><strong>Assistant</strong> (<code>/assistant</code>)</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile/06-mobile-brief.png" alt="Mobile Meeting brief screen" width="250" /><br />
+      <sub><strong>Brief</strong> (<code>/brief</code>)</sub>
+    </td>
+  </tr>
+</table>
 
 ## Why each Google service is in the stack
 
@@ -178,10 +231,10 @@ npm run build
 
 1. Open `/`, switch the role selector between Punong Barangay and Barangay Treasurer, and search `calamity expiring`.
 2. Open `/vouchers`, amend `BL-CO-01` from PHP 80,000 to PHP 65,000, and check `DV-2026-014` flipping to Stale and overdraft.
-3. Open `/intake`, load the bulletin board photo sample to show RA 10173 redaction, then load the Google Sheets TSV sample.
+3. Open `/intake`, load the court notice sample to show RA 10173 redaction, then load the spreadsheet paste sample.
 4. Open `/ledger`, inspect the `v1` versus `v2` ordinance diff, simulate an unlogged tamper, then restore the record.
-5. Open `/assistant`, run a Bisaya voucher query to show the `get_voucher_checks` badge, generate a memo on tab 2, and check cache counts on tab 3.
-6. Open `/brief`, switch to Bisaya, reload to show a 1ms cache hit, copy for Google Docs, and download the PDF.
+5. Open `/assistant`, run a Bisaya voucher query to show the `Checked vouchers` badge, generate a memo on tab 2, and check backup counts on tab 3.
+6. Open `/brief`, switch to Bisaya, reload to show a 1ms cached copy, copy for Google Docs, and save the one-page A4 PDF.
 7. Select Reset in the top bar to restore baseline data.
 
 ## Version history and roadmap
@@ -193,7 +246,8 @@ npm run build
 | `v0.3.0-beta` | Done | Firebase AI cache, RA 10173 scan vault, Firestore mirror, Analytics, security rules |
 | `v0.4.0-beta` | Done | Material Design 3 palette, navigation rail, High contrast toggle, Roboto |
 | `v0.5.0-beta` | Done | Kubai animated line icons, layout fixes, plain-language copy pass, 8 screenshots |
-| `v0.6.0-beta` | Current | Plain-language barangay UI, short buttons, loading bar/cards, collapsed technical details |
+| `v0.6.0-beta` | Done | Plain-language barangay UI, short buttons, loading bar/cards, collapsed technical details |
+| `v0.6.1-beta` | Current | Refined brand logo identity, light/dark lockups, mobile bottom nav and cards, brand board, 14 desktop and mobile screenshots, SaaS video script |
 | `v0.7.0-beta` | Months 1 to 2 | One-barangay shadow pilot in Cagayan de Oro with Apps Script CSV sync |
 | `v0.8.0-beta` | Months 3 to 6 | USTP CDObites TBI incubation, OAuth Drive backup, weekly digest emails |
 | `v1.0.0` | Months 7 to 12 | Clustered deployment across 80 Cagayan de Oro barangays |
