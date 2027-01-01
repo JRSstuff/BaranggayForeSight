@@ -113,7 +113,7 @@ export default function IntakePage() {
   const [editTitle, setEditTitle] = useState("");
   const [editDocType, setEditDocType] = useState<DocType>("CANVASS_PR");
   const [editOffice, setEditOffice] = useState("BAC / Procurement");
-  const [editPeriod, setEditPeriod] = useState("CY 2026 Q3");
+  const [editPeriod, setEditPeriod] = useState("");
   const [editRefNo, setEditRefNo] = useState("");
   const [editAmount, setEditAmount] = useState<string>("0");
   const [editSignatory, setEditSignatory] = useState("Barangay Treasurer");
@@ -308,6 +308,13 @@ export default function IntakePage() {
 
   const handleRegisterDocument = async () => {
     if (!result) return;
+    const trimmedPeriod = editPeriod.trim();
+    if (trimmedPeriod.length < 2) {
+      const msg = "Enter the period this paper covers.";
+      setError(msg);
+      notify(msg, "error");
+      return;
+    }
     const seq = requestSeqRef.current;
     setRegistering(true);
     setError(null);
@@ -316,18 +323,20 @@ export default function IntakePage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          docCode: editRefNo.trim() || `DOC-2026-${Math.floor(100 + Math.random() * 899)}`,
+          docCode:
+            editRefNo.trim() ||
+            `DOC-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 899)}`,
           title: editTitle.trim() || "Untitled paper",
           docType: editDocType,
           office: editOffice.trim() || "Barangay Secretary",
           preparedByRole: editSignatory.trim() || "Barangay Treasurer",
           approvedByRole: "Punong Barangay",
-          period: editPeriod.trim() || "CY 2026",
+          period: trimmedPeriod,
           payloadObj: {
             title: editTitle.trim(),
             refNo: editRefNo.trim(),
             amount: Number(editAmount) || 0,
-            period: editPeriod.trim(),
+            period: trimmedPeriod,
             office: editOffice.trim(),
             notes: editNotes.trim(),
             redactedTextPreview: result.redactedTextPreview,
@@ -721,6 +730,7 @@ export default function IntakePage() {
                   type="text"
                   value={editPeriod}
                   onChange={(e) => setEditPeriod(e.target.value)}
+                  placeholder="e.g. CY 2027"
                   className="mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)]/60 px-3 py-2 text-xs text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:outline-none"
                 />
               </div>

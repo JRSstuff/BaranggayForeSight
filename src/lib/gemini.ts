@@ -358,7 +358,7 @@ function parseDeterministicExtraction(
         : firstLine.slice(0, 90),
     docType,
     office,
-    period: periodMatch ? periodMatch[1].toUpperCase() : "CY 2026",
+    period: periodMatch ? periodMatch[1].toUpperCase() : "",
     refNo: refMatch
       ? refMatch[1].toUpperCase()
       : `DOC-${Date.now().toString().slice(-5)}`,
@@ -449,6 +449,7 @@ export async function extractDocumentWithGemini(
     const promptText = [
       "You are extracting structured metadata from a Philippine barangay governance document.",
       "Do NOT include any personal names, phone numbers, emails, or criminal case IDs. Preserve [REDACTED_*] tokens.",
+      'For "period", return an empty string "" if the document does not state a period or year. Do not guess or invent a year.',
       redactedText
         ? `Redacted text:\n${redactedText}`
         : "Extract from the attached image.",
@@ -512,11 +513,21 @@ export async function extractDocumentWithGemini(
     );
 
     const parsed = JSON.parse(response.text || "{}") as Partial<OcrExtractedData>;
+    const geminiPeriod = typeof parsed.period === "string" ? parsed.period.trim() : "";
+    let resolvedPeriod = geminiPeriod || fallbackExtracted.period;
+    if (redactedText) {
+      const yearMatch = geminiPeriod.match(/\b(20\d{2})\b/);
+      if (yearMatch && redactedText.includes(yearMatch[1])) {
+        resolvedPeriod = geminiPeriod;
+      } else {
+        resolvedPeriod = fallbackExtracted.period;
+      }
+    }
     const rawMerged: OcrExtractedData = {
       title: parsed.title || fallbackExtracted.title,
       docType: (parsed.docType as DocType) || fallbackExtracted.docType,
       office: parsed.office || fallbackExtracted.office,
-      period: parsed.period || fallbackExtracted.period,
+      period: resolvedPeriod,
       refNo:
         parsed.refNo && !parsed.refNo.includes("[REDACTED")
           ? parsed.refNo

@@ -298,4 +298,72 @@ describe("RA 10173 intake privacy gaps", () => {
     expect(parts.some((part) => "inlineData" in part)).toBe(false);
     expect(result.aiMode).toBe("GEMINI_FLASH");
   });
+
+  it("returns empty period offline when text contains no period", async () => {
+    const result = await extractDocumentWithGemini({
+      rawText: "Generic memo with no year or quarter stated.",
+      offlineMode: true,
+    });
+
+    expect(result.aiMode).toBe("OFFLINE_DETERMINISTIC");
+    expect(result.extracted.period).toBe("");
+  });
+
+  it("returns CY 2027 offline when text contains CY 2027", async () => {
+    const result = await extractDocumentWithGemini({
+      rawText: "Annual budget summary for CY 2027.",
+      offlineMode: true,
+    });
+
+    expect(result.aiMode).toBe("OFFLINE_DETERMINISTIC");
+    expect(result.extracted.period).toBe("CY 2027");
+  });
+
+  it("drops Gemini period CY 2026 when redacted text contains no year", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        title: "Clean Memo",
+        docType: "INCOMING_MEMO",
+        office: "Barangay Secretary",
+        period: "CY 2026",
+        refNo: "MEMO-01",
+        amount: 0,
+        signatoryRole: "Barangay Secretary",
+        notes: "No year in text.",
+      }),
+    });
+
+    const result = await extractDocumentWithGemini({
+      rawText: "Generic memo with no year stated.",
+      offlineMode: false,
+    });
+
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(result.aiMode).toBe("GEMINI_FLASH");
+    expect(result.extracted.period).toBe("");
+  });
+
+  it("keeps Gemini period CY 2027 when redacted text states 2027", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        title: "Budget Memo",
+        docType: "INCOMING_MEMO",
+        office: "Barangay Treasurer",
+        period: "CY 2027",
+        refNo: "MEMO-02",
+        amount: 0,
+        signatoryRole: "Barangay Treasurer",
+        notes: "Mentions 2027.",
+      }),
+    });
+
+    const result = await extractDocumentWithGemini({
+      rawText: "Updated budget memo for 2027 planning.",
+      offlineMode: false,
+    });
+
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(result.aiMode).toBe("GEMINI_FLASH");
+    expect(result.extracted.period).toBe("CY 2027");
+  });
 });
