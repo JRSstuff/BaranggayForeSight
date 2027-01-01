@@ -12,83 +12,81 @@
     <div id="ground"></div>
     <canvas id="lattice-canvas" width="1920" height="1080"></canvas>
 
-    <!-- Pure flat Material 3 Primary Teal stage (#0D5C54, generous spacing, exact real logo-mark.svg) -->
+    <!-- Pure flat Material 3 Primary Teal stage (#0D5C54) with diagonal wipe (NO dead circle, NO empty frames!) -->
     <div id="teal-stage">
       <div id="teal-brand">
         <div id="teal-mark"></div>
-        <div id="teal-wordmark">
-          <span class="bf-b">Barangay</span><span class="bf-f">Foresight</span>
+        <div id="teal-wordmark-mask">
+          <div id="teal-wordmark">
+            <span class="bf-b">Barangay</span><span class="bf-f">Foresight</span>
+          </div>
         </div>
         <div id="teal-tagline"></div>
         <div id="teal-credit">Team Pew Pew · INNOVATEHACK+ 2.0 · UN SDG 16</div>
       </div>
     </div>
 
-    <!-- True 3D perspective stage alternating LEFT / RIGHT / CENTER every beat -->
+    <!-- True 3D perspective camera root -->
     <div id="perspective-root">
       <div id="camera-3d">
 
-        <!-- v1: Real sanitized Summary paper photo (angled RIGHT) -->
+        <!-- REAL WEBSITE WINDOW (A) with zero-parallax cursor & spotlight mounted directly on the 1280x800 page plane! -->
+        <div id="app-shell-frame" class="app-win">
+          <div id="app-shell-viewport">
+            <img id="app-plate-a" class="app-plate" src="assets/app/01-home.png" alt="" />
+            <img id="app-plate-b" class="app-plate" src="assets/app/01-home.png" alt="" />
+          </div>
+          <div id="app-shell-scrim"></div>
+          <div id="app-spot-ring"></div>
+          <div id="app-highlight-bar"></div>
+          <div id="app-cursor" class="page-cursor"></div>
+          <div id="app-ripple" class="page-ripple"></div>
+        </div>
+
+        <!-- SECOND REAL WEBSITE WINDOW (B) for true OneTake continuous lateral slide transitions (ZERO hard cuts!) -->
+        <div id="app-shell-next" class="app-win">
+          <img id="app-plate-next" class="app-plate" src="assets/app/02-vouchers-full.png" alt="" />
+        </div>
+
+        <!-- v3 -> v4 Carry: 3 hero metric cards fanning out of the logo into Home (Nexyn 00:13 -> 00:15 style!) -->
+        <div id="fan-cards">
+          <div class="fan-card" id="fc-1">
+            <div class="fc-lbl">Annual budget</div>
+            <div class="fc-val">₱5,118,897</div>
+            <div class="fc-sub">21% spent · Live</div>
+          </div>
+          <div class="fan-card fc-warn" id="fc-2">
+            <div class="fc-lbl">Needs attention</div>
+            <div class="fc-val">8 flags</div>
+            <div class="fc-sub">1 urgent · 3 high</div>
+          </div>
+          <div class="fan-card fc-ok" id="fc-3">
+            <div class="fc-lbl">Saved records</div>
+            <div class="fc-val">10 / 10</div>
+            <div class="fc-sub">All seals intact</div>
+          </div>
+        </div>
+
+        <!-- v1: Real sanitized Summary paper photo (Right 2/3 Rule-of-Thirds macro sweep) -->
         <div id="paper-misprint-wrap" class="paper-3d">
           <img src="assets/papers/summary-misprint.jpg" alt="" />
+          <div id="misprint-scan"></div>
           <div id="misprint-marker"></div>
+          <div id="misprint-callout">₱80,000 ≠ ₱5,118,897</div>
         </div>
 
-        <!-- v4: PURE-CODE Offline-First Visualization (angled LEFT) -->
-        <div id="offline-stage" class="viz-stage">
-          <div class="viz-head-row">
-            <div class="viz-kicker">Works anywhere</div>
-            <div id="wifi-pill" class="wifi-pill online">
-              <svg id="wifi-svg" width="28" height="28" viewBox="0 0 28 28" fill="none">
-                <path id="wf-3" d="M3 10.5C9.5 4.8 18.5 4.8 25 10.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-                <path id="wf-2" d="M7.2 14.8C11.2 11.2 16.8 11.2 20.8 14.8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-                <path id="wf-1" d="M11.3 19C12.9 17.6 15.1 17.6 16.7 19" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-                <circle id="wf-dot" cx="14" cy="22.5" r="2.1" fill="currentColor"/>
-                <line id="wf-slash" x1="4" y1="24" x2="24" y2="4" stroke="#BA1A1A" stroke-width="3.2" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
-              </svg>
-              <span id="wifi-label">Online</span>
-            </div>
-          </div>
-          <div id="offline-title" class="viz-title">Keeps working even offline.</div>
-          <div class="offline-grid">
-            <div class="local-card" id="lc-1">
-              <div class="local-check">✓</div>
-              <div class="local-name">Local ledger</div>
-              <div class="local-desc">Saved right on this computer</div>
-              <div class="local-badge">Active</div>
-            </div>
-            <div class="local-card" id="lc-2">
-              <div class="local-check">✓</div>
-              <div class="local-name">Budget checks</div>
-              <div class="local-desc">Runs with zero internet</div>
-              <div class="local-badge">Running</div>
-            </div>
-            <div class="local-card" id="lc-3">
-              <div class="local-check">✓</div>
-              <div class="local-name">Privacy guard</div>
-              <div class="local-desc">Hides names before saving</div>
-              <div class="local-badge">Ready</div>
-            </div>
-          </div>
-          <div class="offline-bar-wrap">
-            <div class="offline-bar-label">
-              <span>Local check running without Wi-Fi</span>
-              <span id="offline-pct">0%</span>
-            </div>
-            <div class="offline-bar-track">
-              <div id="offline-bar-fill"></div>
-            </div>
-          </div>
+        <!-- v2 -> v3 Carry: Radar reticle morphing directly into the teal logo squircle! -->
+        <div id="morph-squircle">
+          <div id="morph-inner-star"></div>
         </div>
 
-        <!-- v5: PURE-CODE Live Cause-and-Effect Budget Flow (angled RIGHT) -->
+        <!-- v5: Pop-out Centered Live Budget Flow emerging over REAL 02-vouchers-full.png -->
         <div id="budget-flow-stage" class="viz-stage">
           <div class="viz-head-row">
             <div class="viz-kicker">Live budget impact</div>
             <div id="bf-banner-pill" class="bf-banner-pill">Monitoring pending checks</div>
           </div>
           <div class="bf-diagram">
-            <!-- Left node: Equipment budget slider -->
             <div id="bf-left-card" class="bf-node">
               <div class="bf-node-tag">Approved budget</div>
               <div class="bf-node-title">Laptop equipment line</div>
@@ -100,18 +98,16 @@
               <div class="bf-slider-scale"><span>₱50,000</span><span>₱80,000</span></div>
             </div>
 
-            <!-- Live SVG connector pulse -->
             <div class="bf-connector">
-              <svg width="160" height="80" viewBox="0 0 160 80" fill="none">
-                <path d="M 4 40 H 146" stroke="#BFC9C5" stroke-width="5" stroke-linecap="round"/>
-                <path id="bf-sig-line" d="M 4 40 H 146" pathLength="100" stroke="#BA1A1A" stroke-width="6" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>
-                <path id="bf-arrow" d="M 134 28 L 148 40 L 134 52" stroke="#BFC9C5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <svg width="150" height="80" viewBox="0 0 150 80" fill="none">
+                <path d="M 4 40 H 136" stroke="#BFC9C5" stroke-width="5" stroke-linecap="round"/>
+                <path id="bf-sig-line" d="M 4 40 H 136" pathLength="100" stroke="#BA1A1A" stroke-width="6" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>
+                <path id="bf-arrow" d="M 124 28 L 138 40 L 124 52" stroke="#BFC9C5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
                 <circle id="bf-pulse" cx="4" cy="40" r="10" fill="#BA1A1A" opacity="0"/>
               </svg>
-              <div id="bf-sig-label" class="bf-sig-label">Re-checking</div>
+              <div id="bf-sig-label" class="bf-sig-label">Linked</div>
             </div>
 
-            <!-- Right node: Pending laptop request -->
             <div id="bf-right-card" class="bf-node">
               <div class="bf-node-tag">Pending check</div>
               <div class="bf-node-title">Laptop purchase request</div>
@@ -128,25 +124,21 @@
           </div>
         </div>
 
-        <!-- v6: Real sanitized Court Notice photo + fast time-remap redaction burst -->
+        <!-- v6: Real sanitized Court Notice photo emerging directly from the drop zone -->
         <div id="paper-court-wrap" class="paper-3d">
           <img src="assets/papers/court-notice-sample.jpg" alt="" />
           <div id="scan-beam"></div>
           <div id="redact-layer"></div>
           <div id="redact-badge">REDACTED</div>
         </div>
-        <div id="redacted-saved-pill">
-          <span class="rs-check">✓</span>
-          <span>Private details redacted · Ready to save</span>
-        </div>
 
-        <!-- v7: PURE-CODE Locked Digital Seal Chain (angled LEFT) -->
+        <!-- v7: Pop-out Centered Locked Digital Seal Chain emerging over REAL 06-ledger-intact.png -->
         <div id="seal-chain-stage" class="viz-stage">
           <div class="viz-head-row">
             <div class="viz-kicker">Locked record history</div>
-            <div id="sc-check-btn" class="sc-check-btn">Check all</div>
+            <div id="sc-check-btn" class="sc-check-btn">Digital seal</div>
           </div>
-          <div id="sc-headline" class="viz-title">Every file has a locked seal.</div>
+          <div id="sc-headline" class="viz-title">Every file carries a locked seal.</div>
           <div class="sc-row">
             <div class="sc-card" id="sc-c1">
               <div class="sc-top">
@@ -190,7 +182,7 @@
           </div>
         </div>
 
-        <!-- v8: PURE-CODE Live Trilingual AI Assistant (angled RIGHT, zero codenames!) -->
+        <!-- v8: Pop-out Centered Trilingual AI Assistant emerging over REAL 08-assistant-ask.png -->
         <div id="ai-chat-stage" class="viz-stage">
           <div class="viz-head-row">
             <div class="viz-kicker">AI assistant</div>
@@ -207,10 +199,10 @@
             </div>
             <div class="ai-bot-row">
               <div class="ai-bot-meta">
-                <span id="ai-bot-badge" class="ai-badge-ok">Checked live records</span>
+                <span id="ai-bot-badge" class="ai-badge-ok">Checked live spending</span>
               </div>
               <div id="ai-bot-text" class="ai-bot-text">
-                Multipurpose outpost materials exceed budget by <strong>₱8,500</strong>. Hold approval until updated.
+                Multipurpose outpost materials exceed budget by <strong>₱8,500</strong>.
               </div>
             </div>
             <div id="ai-flag-card" class="ai-flag-card">
@@ -223,11 +215,13 @@
           </div>
         </div>
 
-        <!-- v9: REAL 2x Retina 1-page A4 Brief (English -> Bisaya ink wipe) + REAL Mobile Phone! -->
+        <!-- v9: REAL 2x Retina 1-page A4 Brief (English -> Bisaya ink wipe) + zero-parallax brief cursor + Mobile Phone -->
         <div id="brief-stage">
           <img id="brief-en" class="brief-plate" src="assets/app/09-brief-english-full.png" alt="" />
           <img id="brief-ceb" class="brief-plate" src="assets/app/10-brief-bisaya-full.png" alt="" />
           <canvas id="brief-fx" width="1280" height="1320"></canvas>
+          <div id="brief-cursor" class="page-cursor"></div>
+          <div id="brief-ripple" class="page-ripple"></div>
         </div>
 
         <div id="phone-frame">
@@ -239,20 +233,28 @@
           <div class="phone-home-bar"></div>
         </div>
 
-        <!-- Crisp dead-center vector cursor (SVG tip strictly at 0,0) -->
-        <div id="cursor-wrap"></div>
-        <div id="click-ripple"></div>
       </div>
     </div>
 
-    <!-- Airy kinetic typography interludes (v1 opening, v2 question — ZERO blank gaps!) -->
+    <!-- Rule-of-Thirds clean editorial split typography (NO boxes, NO borders — Nexyn 00:08 / 00:20 style!) -->
+    <div id="split-type-layer">
+      <div id="split-headline"></div>
+    </div>
+
+    <!-- Full-bleed kinetic typography whip-bridges (Levo 00:12 / 00:20 style — zero pauses!) -->
+    <div id="bridge-layer">
+      <div id="bridge-text"></div>
+    </div>
+
+    <!-- Opening kinetic typography (v1) -->
     <div id="type-layer">
       <div id="type-star"></div>
       <div id="type-headline"></div>
     </div>
 
-    <!-- Flat circular iris wipe canvas -->
-    <canvas id="wipe-canvas" width="1920" height="1080"></canvas>
+    <!-- High-contrast 2-frame impact flash + radial shock ring -->
+    <div id="impact-flash"></div>
+    <div id="impact-ring"></div>
   </div>
 
   <script src="src/motion.js"></script>

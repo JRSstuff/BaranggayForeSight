@@ -7,21 +7,28 @@
   const W = 1920;
   const H = 1080;
 
-  // True After Effects-style speed-ramp curves
+  // After Effects-style speed-ramp curves
   const RAMP_WHIP = OM.bezier(0.83, 0, 0.17, 1);
   const RAMP_SILK = OM.bezier(0.22, 1, 0.36, 1);
   const RAMP_GLIDE = OM.bezier(0.65, 0, 0.35, 1);
+
+  // Exact verified pixel centers on the z=0 1280x800 page plane (ZERO parallax error!)
+  const POS_NAV_BUDGET = [127.5, 226];
+  const POS_NAV_RECORDS = [127.5, 330];
+  const POS_EDIT_LAPTOP = [1149.8, 291.8];
+  const POS_DROP_ZONE = [482, 418];
+  const POS_CHECK_ALL = [1041.2, 200.8];
+  const POS_BRIEF_BISAYA = [1118.4, 120];
 
   let LINES = [];
   let WORDS = [];
   let TARGETS = null;
   let PAPER_BOXES = null;
-  let DUR = 60.04;
+  let DUR = 62.04;
   let T = {};
   let CUES = [];
   let CAM3D = [];
-  let HAND_KNOTS = [];
-  let CLICKS = [];
+  let IMPACTS = [];
 
   const $ = (id) => document.getElementById(id);
   const elLattice = $("lattice-canvas");
@@ -33,16 +40,26 @@
   const elTealCredit = $("teal-credit");
   const elCam3D = $("camera-3d");
 
-  const elMisprint = $("paper-misprint-wrap");
-  const elMisprintMarker = $("misprint-marker");
+  const elAppFrame = $("app-shell-frame");
+  const elAppNext = $("app-shell-next");
+  const elAppViewport = $("app-shell-viewport");
+  const elPlateA = $("app-plate-a");
+  const elPlateB = $("app-plate-b");
+  const elPlateNext = $("app-plate-next");
+  const elAppScrim = $("app-shell-scrim");
+  const elSpotRing = $("app-spot-ring");
+  const elHighBar = $("app-highlight-bar");
+  const elAppCursor = $("app-cursor");
+  const elAppRipple = $("app-ripple");
 
-  const elOffline = $("offline-stage");
-  const elWifiPill = $("wifi-pill");
-  const elWifiLabel = $("wifi-label");
-  const elWfSlash = $("wf-slash");
-  const elWf1 = $("wf-1"), elWf2 = $("wf-2"), elWf3 = $("wf-3");
-  const elOfflineFill = $("offline-bar-fill");
-  const elOfflinePct = $("offline-pct");
+  const elFanCards = $("fan-cards");
+  const elMorph = $("morph-squircle");
+  const elMorphStar = $("morph-inner-star");
+
+  const elMisprint = $("paper-misprint-wrap");
+  const elMisprintScan = $("misprint-scan");
+  const elMisprintMarker = $("misprint-marker");
+  const elMisprintCallout = $("misprint-callout");
 
   const elBudget = $("budget-flow-stage");
   const elBfBanner = $("bf-banner-pill");
@@ -63,10 +80,8 @@
   const elScanBeam = $("scan-beam");
   const elRedactLayer = $("redact-layer");
   const elRedactBadge = $("redact-badge");
-  const elSavedPill = $("redacted-saved-pill");
 
   const elSeal = $("seal-chain-stage");
-  const elScBtn = $("sc-check-btn");
   const elScC2 = $("sc-c2");
   const elScP2 = $("sc-p2");
   const elScV2 = $("sc-v2");
@@ -90,16 +105,28 @@
   const elBriefCeb = $("brief-ceb");
   const elBriefFx = $("brief-fx");
   const ctxBriefFx = elBriefFx.getContext("2d");
+  const elBriefCursor = $("brief-cursor");
+  const elBriefRipple = $("brief-ripple");
   const elPhone = $("phone-frame");
   const elPhoneB = $("phone-b");
 
-  const elCursor = $("cursor-wrap");
-  const elRipple = $("click-ripple");
+  const elSplitLayer = $("split-type-layer");
+  const elSplitHead = $("split-headline");
+  const elBridgeLayer = $("bridge-layer");
+  const elBridgeText = $("bridge-text");
   const elTypeLayer = $("type-layer");
   const elTypeStar = $("type-star");
   const elTypeHead = $("type-headline");
-  const elWipe = $("wipe-canvas");
-  const ctxWipe = elWipe.getContext("2d");
+  const elImpact = $("impact-flash");
+  const elImpactRing = $("impact-ring");
+
+  const srcCache = new WeakMap();
+  function setImg(el, src) {
+    if (srcCache.get(el) !== src) {
+      el.src = src;
+      srcCache.set(el, src);
+    }
+  }
 
   function preloadImg(src) {
     return new Promise((res) => {
@@ -123,6 +150,16 @@
     return `rgb(${Math.round(OM.lerp(pa(hexA, 1), pa(hexB, 1), t))}, ${Math.round(OM.lerp(pa(hexA, 3), pa(hexB, 3), t))}, ${Math.round(OM.lerp(pa(hexA, 5), pa(hexB, 5), t))})`;
   }
 
+  function findCurveTime(t0, t1, targetK, curveFn) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 18; i++) {
+      const mid = (lo + hi) * 0.5;
+      if (curveFn(mid) < targetK) lo = mid;
+      else hi = mid;
+    }
+    return t0 + ((lo + hi) * 0.5) * (t1 - t0);
+  }
+
   function evalCam3D(t) {
     if (!CAM3D.length) return { fx: 640, fy: 400, zoom: 1, rx: 0, ry: 0, rz: 0, ox: 0, oy: 0 };
     if (t <= CAM3D[0].t) return { ...CAM3D[0] };
@@ -144,9 +181,23 @@
     };
   }
 
-  function applyCam3D(c) {
-    const tx = (640 - c.fx) * c.zoom + c.ox;
-    const ty = (400 - c.fy) * c.zoom + c.oy;
+  function impactShake(t) {
+    let sx = 0, sy = 0;
+    for (const imp of IMPACTS) {
+      const dt = t - imp.t;
+      if (dt >= 0 && dt <= 0.22) {
+        const amp = (imp.amp || 7) * Math.exp(-19 * dt);
+        sx += Math.sin(dt * 120) * amp;
+        sy += Math.cos(dt * 145) * amp * 0.7;
+      }
+    }
+    return { sx, sy };
+  }
+
+  function applyCam3D(c, t) {
+    const sh = impactShake(t);
+    const tx = (640 - c.fx) * c.zoom + c.ox + sh.sx;
+    const ty = (400 - c.fy) * c.zoom + c.oy + sh.sy;
     elCam3D.style.transform =
       `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0px) ` +
       `rotateZ(${c.rz.toFixed(3)}deg) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg) ` +
@@ -163,16 +214,6 @@
         ctxLat.fill();
       }
     }
-  }
-
-  function drawIrisBloom(progress, color = "#0D5C54") {
-    ctxWipe.clearRect(0, 0, W, H);
-    if (progress <= 0.001 || progress >= 0.999) return;
-    const r = Math.hypot(W / 2, H / 2) * 1.06 * RAMP_WHIP(progress);
-    ctxWipe.fillStyle = color;
-    ctxWipe.beginPath();
-    ctxWipe.arc(W / 2, H / 2, r, 0, Math.PI * 2);
-    ctxWipe.fill();
   }
 
   function buildRedactBars() {
@@ -213,172 +254,471 @@
 
     T = {
       v1Start: 0.0,
-      wWrong: wordAt(/logbooks|spreadsheets/i, v1.start, 2.3),
+      wWrong: wordAt(/logbooks|spreadsheets/i, v1.start, 2.2),
+      wOneWrong: wordAt(/\bone\b|wrong/i, v1.start + 2.5, 3.6),
       wAudit: wordAt(/audit/i, v1.start, 5.5),
 
       v2Start: v2.start,
       wCatch: wordAt(/catch/i, v2.start, 7.6),
-      iris1Start: v2.end - 0.34,
-      iris1End: v3.start + 0.06,
-
+      wSigns: wordAt(/signs/i, v2.start, 9.1),
+      v3WipeStart: v3.start - 0.30,
       v3Drop: v3.start,
       wBF: wordAt(/foresight|barang|bering/i, v3.start, 10.2),
 
-      v4Start: v4.start - 0.12,
-      curtainEnd: v4.start + 0.42,
-      wWifi: wordAt(/wi-?fi|drop/i, v4.start, 15.0),
-      v4End: v5.start - 0.10,
+      // v4: Logo fans out into REAL Home Radar -> macro sweeps over real alerts (NO offline fluff!)
+      v4Start: v4.start - 0.15,
+      v4FanEnd: v4.start + 0.90,
+      wVouchers: wordAt(/over-?budget|vouchers/i, v4.start, 13.0),
+      wExpiring: wordAt(/expiring|funds/i, v4.start, 14.7),
+      wErrors: wordAt(/spreadsheet|errors/i, v4.start, 16.0),
 
-      v5Start: v5.start - 0.10,
-      wLower: wordAt(/lower/i, v5.start, 16.8),
-      wUpdates: wordAt(/updates|live/i, v5.start, 19.6),
-      wOver: wordAt(/over/i, v5.start, 21.8),
-      v5End: v6.start - 0.10,
+      // v4 -> v5 OneTake Sidebar Carry: click real Budget link -> lateral slide to 02-vouchers-full!
+      v5NavStart: v5.start - 0.55,
+      v5NavClick: v5.start - 0.08,
+      v5PageSlideIn: v5.start + 0.02,
+      v5PageSlideEnd: v5.start + 0.44,
+      v5ClickEdit: v5.start + 1.48,
+      v5PopIn: v5.start + 1.66,
+      v5SliderStart: v5.start + 1.82,
+      v5SliderEnd: v5.start + 3.82,
+      wUpdates: wordAt(/updates|live/i, v5.start, 22.4),
+      wOver: wordAt(/over/i, v5.start, 23.8),
+      v5ReturnSite: v5.start + 5.75,
 
-      v6Start: v6.start - 0.10,
-      wSnap: wordAt(/snap/i, v6.start, 25.0),
-      wReads: wordAt(/reads/i, v6.start, 27.1),
-      wRedacts: wordAt(/redacts|redact/i, v6.start, 28.4),
-      wMoves: wordAt(/moves|straight/i, v6.start, 29.8),
-      v6End: v7.start - 0.10,
+      // v5 -> v6: Crisp 0.46s kinetic whip-bridge "Snap. Redact." -> macro zoom onto real dropZone!
+      v6BridgeStart: v6.start - 0.34,
+      v6BridgeEnd: v6.start + 0.14,
+      v6ClickDrop: v6.start + 0.72,
+      wSnap: v6.start + 0.84,
+      wReads: wordAt(/reads/i, v6.start, 29.1),
+      wRedacts: wordAt(/redacts|redact/i, v6.start, 30.3),
+      wMoves: wordAt(/moves|straight/i, v6.start, 31.7),
 
-      v7Start: v7.start - 0.10,
-      wChange: wordAt(/change/i, v7.start, 34.0),
-      wClickSeal: wordAt(/click/i, v7.start, 36.2),
-      v7End: v8.start - 0.10,
+      // v6 -> v7 OneTake Sidebar Carry (FIXES 0:31 hard cut!): whip to sidebar -> click Records -> lateral slide!
+      v7NavStart: v7.start - 0.58,
+      v7NavClick: v7.start - 0.10,
+      v7SlideIn: v7.start + 0.02,
+      v7SlideEnd: v7.start + 0.44,
+      v7PopIn: v7.start + 1.38,
+      wChange: wordAt(/change/i, v7.start, 35.8),
+      v7ReturnSite: v7.start + 3.85,
+      wClickSeal: wordAt(/click/i, v7.start, 38.2),
 
-      v8Start: v8.start - 0.10,
-      wEn: wordAt(/english/i, v8.start, 39.2),
-      wCeb: wordAt(/bisia|bisaya/i, v8.start, 40.0),
-      wTl: wordAt(/tagalog/i, v8.start, 40.8),
-      wFlag: wordAt(/flag|problem/i, v8.start, 42.6),
-      v8End: v9.start - 0.10,
+      // v7 -> v8: Crisp 0.46s kinetic whip-bridge "English · Bisaya · Tagalog" -> real Assistant -> centered trilingual!
+      v8BridgeStart: v8.start - 0.34,
+      v8BridgeEnd: v8.start + 0.14,
+      v8PopIn: v8.start + 1.15,
+      wEn: wordAt(/english/i, v8.start, 41.2),
+      wCeb: wordAt(/bisia|bisaya/i, v8.start, 42.0),
+      wTl: wordAt(/tagalog/i, v8.start, 42.8),
+      wFlag: wordAt(/flag|problem/i, v8.start, 44.6),
 
-      v9Start: v9.start - 0.10,
-      wHappening: wordAt(/happening/i, v9.start, 48.0),
-      wNext: wordAt(/next/i, v9.start, 49.1),
-      wNow: wordAt(/\bnow\b|\bdo\b/i, v9.start + 3.5, 50.0),
-      wSwitch: wordAt(/switch/i, v9.start, 51.0),
-      wPhone: wordAt(/phone/i, v9.start, 52.8),
-      v9End: v10.start - 0.10,
+      // v8 -> v9: Crisp 0.46s kinetic whip-bridge "1-page council brief." -> diagonal macro reading sweep + Phone!
+      v9BridgeStart: v9.start - 0.34,
+      v9BridgeEnd: v9.start + 0.14,
+      wHappening: wordAt(/happening/i, v9.start, 50.0),
+      wNext: wordAt(/next/i, v9.start, 51.1),
+      wNow: wordAt(/\bnow\b|\bdo\b/i, v9.start + 3.5, 52.0),
+      wSwitch: wordAt(/switch/i, v9.start, 53.0),
+      wPhone: wordAt(/phone/i, v9.start, 54.8),
 
-      iris2Start: v10.start - 0.34,
-      iris2End: v10.start + 0.08,
-      wClear: wordAt(/clear/i, v10.start, 55.6),
+      // v10: Diagonal teal brand wipe (ZERO blank teal!)
+      v10WipeStart: v10.start - 0.32,
+      v10Drop: v10.start,
+      wClear: wordAt(/clear/i, v10.start, 57.6),
       end: DUR,
     };
 
-    // ALTERNATING 3D CAMERA ANGLES: RIGHT -> CENTER -> LEFT -> RIGHT -> CENTER/RIGHT -> LEFT -> RIGHT -> LEFT -> RIGHT!
+    // 8 Punchy Impact Frames (flash + expanding shock ring + damped camera micro-shake!)
+    IMPACTS = [
+      { t: T.wAudit, color: "#BA1A1A", alpha: 0.24, amp: 7, ring: true },
+      { t: T.v3Drop, color: "#B9EFE6", alpha: 0.26, amp: 6, ring: true },
+      { t: T.wVouchers, color: "#BA1A1A", alpha: 0.20, amp: 5, ring: false },
+      { t: T.wOver - 0.02, color: "#BA1A1A", alpha: 0.28, amp: 9, ring: true },
+      { t: T.wSnap, color: "#FFFFFF", alpha: 0.55, amp: 5, ring: false }, // crisp camera flash!
+      { t: T.wRedacts + 0.32, color: "#BA1A1A", alpha: 0.30, amp: 8, ring: true },
+      { t: T.wChange + 0.04, color: "#BA1A1A", alpha: 0.26, amp: 8, ring: true },
+      { t: T.wClickSeal + 0.04, color: "#BA1A1A", alpha: 0.22, amp: 6, ring: false },
+      { t: T.wFlag, color: "#BA1A1A", alpha: 0.22, amp: 6, ring: true },
+    ];
+
+    // MACRO-ZOOM + RULE-OF-THIRDS + ALTERNATING ANGLES CAMERA RIG (Nexyn & Levo scale!)
     CAM3D = [
-      // v1: paper misprint angled RIGHT (+14deg)
-      { t: 0.0, fx: 640, fy: 440, zoom: 1.0, rx: 8, ry: 13, rz: 2.4 },
-      { t: T.wWrong, fx: 640, fy: 540, zoom: 1.24, rx: 9, ry: 14, rz: 2.6, curve: RAMP_GLIDE },
-      { t: T.wAudit + 0.25, fx: 620, fy: 605, zoom: 1.88, rx: 7, ry: 11, rz: 2.0, curve: RAMP_SILK },
-      { t: v2.start, fx: 620, fy: 605, zoom: 1.92, rx: 7, ry: 11, rz: 2.0 },
+      // v1: Right 2/3 real paper macro sweep (leaves Left 1/3 clean for editorial split typography!)
+      { t: 0.0, fx: 640, fy: 440, zoom: 1.0, rx: 6, ry: 12, rz: 2.0 },
+      { t: T.wWrong, fx: 640, fy: 460, zoom: 1.32, rx: 7, ry: 12, rz: 2.2, curve: RAMP_GLIDE },
+      { t: T.wOneWrong, fx: 680, fy: 540, zoom: 1.62, rx: 6, ry: 10, rz: 1.8, curve: RAMP_GLIDE },
+      { t: T.wAudit + 0.15, fx: 720, fy: 625, zoom: 2.15, rx: 5, ry: 8, rz: 1.4, curve: RAMP_WHIP },
+      { t: T.v2Start, fx: 720, fy: 625, zoom: 2.20, rx: 5, ry: 8, rz: 1.4 },
+      // v2 -> v3: Pull smoothly to center as radar squircle morphs into logo!
+      { t: T.v3WipeStart, fx: 640, fy: 400, zoom: 1.0, rx: 0, ry: 0, rz: 0, curve: RAMP_WHIP },
 
-      // v4: PURE-CODE Offline-First angled LEFT (-12deg)
-      { t: T.v4Start, fx: 640, fy: 400, zoom: 0.98, rx: 6, ry: -12, rz: -2.0 },
-      { t: T.wWifi + 0.25, fx: 680, fy: 390, zoom: 1.12, rx: 7, ry: -14, rz: -2.2, curve: RAMP_WHIP },
-      { t: T.v4End, fx: 660, fy: 410, zoom: 1.06, rx: 6, ry: -10, rz: -1.6, curve: RAMP_GLIDE },
+      // v4: Logo fans out into REAL Home Radar -> MACRO GLIDE across real urgent alerts!
+      { t: T.v4Start, fx: 640, fy: 400, zoom: 1.12, rx: 5, ry: -10, rz: -1.6 },
+      { t: T.v4FanEnd, fx: 640, fy: 360, zoom: 1.24, rx: 5, ry: -9, rz: -1.4, curve: RAMP_SILK },
+      { t: T.wVouchers, fx: 580, fy: 530, zoom: 2.15, rx: 4, ry: -7, rz: -1.0, curve: RAMP_WHIP },
+      { t: T.wExpiring, fx: 1040, fy: 695, zoom: 2.20, rx: 4, ry: -8, rz: -1.2, curve: RAMP_WHIP },
+      { t: T.wErrors, fx: 580, fy: 735, zoom: 2.15, rx: 4, ry: -6, rz: -0.9, curve: RAMP_WHIP },
 
-      // v5: PURE-CODE Live Budget Flow angled RIGHT (+12deg, sweeping left -> right!)
-      { t: T.v5Start + 0.35, fx: 460, fy: 410, zoom: 1.18, rx: 6, ry: 13, rz: 2.2, curve: RAMP_WHIP },
-      { t: T.wUpdates + 0.15, fx: 640, fy: 400, zoom: 1.02, rx: 5, ry: 10, rz: 1.6, curve: RAMP_GLIDE },
-      { t: T.wOver + 0.25, fx: 840, fy: 405, zoom: 1.24, rx: 6, ry: 14, rz: 2.4, curve: RAMP_WHIP },
-      { t: T.v5End, fx: 840, fy: 405, zoom: 1.26, rx: 6, ry: 14, rz: 2.4 },
+      // v4 -> v5 OneTake Sidebar Carry: whip LEFT to sidebar at 2.45x macro zoom -> click Budget!
+      { t: T.v5NavStart + 0.10, fx: 185, fy: 235, zoom: 2.40, rx: 2, ry: -4, rz: -0.5, curve: RAMP_WHIP },
+      { t: T.v5NavClick + 0.08, fx: 185, fy: 226, zoom: 2.45, rx: 2, ry: -4, rz: -0.5 },
 
-      // v6: Real court notice photo fast time-remap (centered -> subtle RIGHT whip!)
-      { t: T.v6Start + 0.30, fx: 640, fy: 320, zoom: 1.06, rx: 4, ry: -6, rz: -1.0, curve: RAMP_WHIP },
-      { t: T.wReads, fx: 640, fy: 260, zoom: 1.48, rx: 3, ry: 4, rz: 0.8, curve: RAMP_GLIDE },
-      { t: T.wRedacts + 0.45, fx: 640, fy: 260, zoom: 1.56, rx: 3, ry: 6, rz: 1.2, curve: RAMP_SILK },
-      { t: T.v6End, fx: 640, fy: 400, zoom: 1.08, rx: 0, ry: 0, rz: 0, curve: RAMP_WHIP },
+      // v5: REAL 02-vouchers-full slides in -> diagonal sweep -> 2.55x MACRO ZOOM on Edit laptop budget!
+      { t: T.v5PageSlideEnd, fx: 640, fy: 360, zoom: 1.18, rx: 5, ry: 10, rz: 1.5, curve: RAMP_WHIP },
+      { t: T.v5ClickEdit - 0.12, fx: 1065, fy: 292, zoom: 2.48, rx: 3, ry: 6, rz: 0.8, curve: RAMP_WHIP },
+      { t: T.v5ClickEdit + 0.10, fx: 1065, fy: 292, zoom: 2.52, rx: 3, ry: 6, rz: 0.8 },
+      // Centered Pop-Out Slider (DEAD-CENTER, generous margins, ZERO edge clipping!)
+      { t: T.v5PopIn + 0.24, fx: 640, fy: 400, zoom: 1.14, rx: 3, ry: 6, rz: 0.9, curve: RAMP_WHIP },
+      { t: T.wOver + 0.12, fx: 645, fy: 400, zoom: 1.18, rx: 3, ry: 7, rz: 1.0, curve: RAMP_SILK },
+      // Carry back down into REAL 03-vouchers-after.png at 2.05x MACRO ZOOM on flagged crimson laptop row!
+      { t: T.v5ReturnSite + 0.34, fx: 755, fy: 690, zoom: 2.02, rx: 4, ry: 7, rz: 1.0, curve: RAMP_WHIP },
+      { t: T.v6BridgeStart, fx: 770, fy: 690, zoom: 2.10, rx: 4, ry: 7, rz: 1.0, curve: RAMP_GLIDE },
 
-      // v7: PURE-CODE Locked Digital Seal Chain angled LEFT (-13deg)
-      { t: T.v7Start + 0.35, fx: 640, fy: 400, zoom: 1.02, rx: 6, ry: -13, rz: -2.2, curve: RAMP_WHIP },
-      { t: T.wChange + 0.2, fx: 640, fy: 410, zoom: 1.18, rx: 7, ry: -14, rz: -2.4, curve: RAMP_WHIP },
-      { t: T.v7End, fx: 640, fy: 410, zoom: 1.10, rx: 6, ry: -11, rz: -1.8, curve: RAMP_GLIDE },
+      // v6: REAL 04-intake-empty.png at 2.05x MACRO ZOOM on dropZone -> paper rises & zooms 2.10x -> REAL 05-intake-redacted!
+      { t: T.v6BridgeEnd, fx: 520, fy: 418, zoom: 1.98, rx: 3, ry: -5, rz: -0.7 },
+      { t: T.v6ClickDrop, fx: 490, fy: 418, zoom: 2.12, rx: 2, ry: -4, rz: -0.5, curve: RAMP_SILK },
+      { t: T.wSnap + 0.25, fx: 640, fy: 310, zoom: 1.48, rx: 3, ry: -2, rz: -0.3, curve: RAMP_WHIP },
+      { t: T.wReads, fx: 640, fy: 255, zoom: 2.00, rx: 2, ry: 4, rz: 0.6, curve: RAMP_GLIDE },
+      { t: T.wRedacts + 0.38, fx: 640, fy: 255, zoom: 2.12, rx: 2, ry: 5, rz: 0.8, curve: RAMP_SILK },
+      { t: T.wMoves + 0.32, fx: 815, fy: 295, zoom: 1.85, rx: 3, ry: -5, rz: -0.8, curve: RAMP_WHIP },
+      { t: T.v7NavStart - 0.08, fx: 825, fy: 295, zoom: 1.92, rx: 3, ry: -5, rz: -0.8, curve: RAMP_GLIDE },
 
-      // v8: PURE-CODE Live Trilingual AI Assistant angled RIGHT (+12deg)
-      { t: T.v8Start + 0.35, fx: 640, fy: 395, zoom: 1.04, rx: 6, ry: 12, rz: 2.0, curve: RAMP_WHIP },
-      { t: T.wTl + 0.15, fx: 650, fy: 380, zoom: 1.12, rx: 7, ry: 13, rz: 2.2, curve: RAMP_GLIDE },
-      { t: T.wFlag + 0.25, fx: 640, fy: 470, zoom: 1.18, rx: 6, ry: 11, rz: 1.8, curve: RAMP_WHIP },
-      { t: T.v8End, fx: 640, fy: 470, zoom: 1.20, rx: 6, ry: 11, rz: 1.8 },
+      // v6 -> v7 OneTake Sidebar Carry (FIXES 0:31!): whip LEFT to sidebar at 2.45x -> click Records!
+      { t: T.v7NavStart + 0.14, fx: 185, fy: 330, zoom: 2.42, rx: 2, ry: -4, rz: -0.5, curve: RAMP_WHIP },
+      { t: T.v7NavClick + 0.08, fx: 185, fy: 330, zoom: 2.46, rx: 2, ry: -4, rz: -0.5 },
 
-      // v9: Real 1-page A4 Brief (LEFT -15deg diagonal reading sweep -> pivots cleanly to RIGHT +7deg with phone!)
-      { t: T.v9Start + 0.40, fx: 750, fy: 390, zoom: 1.18, rx: 12, ry: -15, rz: -3.2, curve: RAMP_WHIP },
-      { t: T.wHappening, fx: 750, fy: 530, zoom: 1.66, rx: 12, ry: -15, rz: -3.2, curve: RAMP_GLIDE },
-      { t: T.wNext, fx: 755, fy: 735, zoom: 1.68, rx: 11, ry: -14, rz: -2.8, curve: RAMP_GLIDE },
-      { t: T.wNow, fx: 755, fy: 935, zoom: 1.64, rx: 10, ry: -13, rz: -2.4, curve: RAMP_GLIDE },
-      { t: T.wSwitch + 0.05, fx: 1060, fy: 165, zoom: 1.62, rx: 6, ry: -9, rz: -1.4, curve: RAMP_WHIP },
-      { t: T.wPhone + 0.10, fx: 960, fy: 495, zoom: 0.88, rx: 5, ry: 7, rz: 1.4, curve: RAMP_WHIP },
-      { t: T.v9End, fx: 980, fy: 505, zoom: 0.90, rx: 5, ry: 8, rz: 1.5, curve: RAMP_SILK },
+      // v7: REAL 06-ledger-intact slides in -> diagonal sweep -> centered Seal Chain -> 2.45x MACRO Check all -> REAL tampered!
+      { t: T.v7SlideEnd, fx: 640, fy: 390, zoom: 1.22, rx: 5, ry: -10, rz: -1.5, curve: RAMP_WHIP },
+      { t: T.v7PopIn + 0.24, fx: 640, fy: 400, zoom: 1.14, rx: 3, ry: -6, rz: -0.9, curve: RAMP_WHIP },
+      { t: T.wChange + 0.12, fx: 640, fy: 402, zoom: 1.18, rx: 3, ry: -7, rz: -1.0, curve: RAMP_WHIP },
+      { t: T.v7ReturnSite + 0.28, fx: 990, fy: 205, zoom: 2.38, rx: 2, ry: -5, rz: -0.6, curve: RAMP_WHIP },
+      { t: T.wClickSeal + 0.06, fx: 990, fy: 205, zoom: 2.44, rx: 2, ry: -5, rz: -0.6 },
+      { t: T.wClickSeal + 0.42, fx: 720, fy: 355, zoom: 1.62, rx: 4, ry: -7, rz: -1.0, curve: RAMP_WHIP },
+      { t: T.v8BridgeStart, fx: 720, fy: 365, zoom: 1.68, rx: 4, ry: -7, rz: -1.0, curve: RAMP_GLIDE },
+
+      // v8: REAL 08-assistant-ask establishing macro -> centered Trilingual Switch + Flag!
+      { t: T.v8BridgeEnd, fx: 680, fy: 375, zoom: 1.34, rx: 5, ry: 9, rz: 1.4 },
+      { t: T.v8PopIn + 0.26, fx: 640, fy: 400, zoom: 1.14, rx: 3, ry: 6, rz: 0.9, curve: RAMP_WHIP },
+      { t: T.wTl + 0.12, fx: 642, fy: 398, zoom: 1.16, rx: 3, ry: 7, rz: 1.0, curve: RAMP_GLIDE },
+      { t: T.wFlag + 0.20, fx: 640, fy: 420, zoom: 1.19, rx: 3, ry: 6, rz: 0.8, curve: RAMP_WHIP },
+      { t: T.v9BridgeStart, fx: 640, fy: 424, zoom: 1.20, rx: 3, ry: 6, rz: 0.8 },
+
+      // v9: Real 1-page A4 Brief diagonal macro reading sweep -> 2.40x MACRO Bisaya click -> Mobile Phone!
+      { t: T.v9BridgeEnd, fx: 750, fy: 395, zoom: 1.32, rx: 10, ry: -13, rz: -2.8 },
+      { t: T.wHappening, fx: 750, fy: 530, zoom: 1.78, rx: 10, ry: -13, rz: -2.8, curve: RAMP_GLIDE },
+      { t: T.wNext, fx: 755, fy: 735, zoom: 1.82, rx: 9, ry: -12, rz: -2.4, curve: RAMP_GLIDE },
+      { t: T.wNow, fx: 755, fy: 935, zoom: 1.78, rx: 8, ry: -11, rz: -2.0, curve: RAMP_GLIDE },
+      { t: T.wSwitch + 0.04, fx: 1085, fy: 145, zoom: 1.88, rx: 4, ry: -7, rz: -1.0, curve: RAMP_WHIP },
+      { t: T.wPhone + 0.12, fx: 960, fy: 495, zoom: 0.90, rx: 5, ry: 7, rz: 1.4, curve: RAMP_WHIP },
+      { t: T.v10WipeStart, fx: 980, fy: 505, zoom: 0.94, rx: 5, ry: 8, rz: 1.5, curve: RAMP_SILK },
     ];
 
-    const cCheckAll = [1108, 160];
-    const cBisaya = [TARGETS.briefEn.langBisayaBtn.x + 31, TARGETS.briefEn.langBisayaBtn.y + 12];
-    HAND_KNOTS = [
-      { t: T.v7Start + 1.2, x: 950, y: 270 },
-      { t: T.wClickSeal - 0.02, x: cCheckAll[0], y: cCheckAll[1] },
-      { t: T.wClickSeal + 0.25, x: cCheckAll[0], y: cCheckAll[1] },
-      { t: T.wSwitch - 0.45, x: 960, y: 260 },
-      { t: T.wSwitch + 0.08, x: cBisaya[0], y: cBisaya[1] },
-      { t: T.wSwitch + 0.35, x: cBisaya[0], y: cBisaya[1] },
-    ];
-    CLICKS = [T.wClickSeal, T.wSwitch + 0.08];
-
-    // Energetic 120 BPM SFX locked to exact Faster-Whisper beats + FAST 4-snap time-remap burst!
+    // Dense, exact frame-locked SFX cues mapped to la-sfx-skill presets & recipes!
     CUES = [
-      { t: 0.08, type: "whoosh" },
-      { t: T.wWrong, type: "whoosh" },
-      { t: T.wAudit, type: "alert" },
+      // v1 & v2
+      { t: 0.24, type: "whoosh", dur: 0.42 },
+      { t: 0.08, type: "pop" },
+      { t: 0.34, type: "pop" },
+      { t: 0.56, type: "pop" },
+      { t: T.wWrong - 0.04, type: "paper_slide" },
+      { t: T.wOneWrong, type: "scan", dur: 0.80 },
+      { t: T.wAudit, type: "impact_warn" },
+      { t: T.wAudit + 0.04, type: "alert" },
       { t: T.v2Start, type: "pop" },
-      { t: T.iris1Start, type: "riser", dur: 0.40 },
+      { t: T.wCatch, type: "swish_pop" },
+      // v3 morph drop
+      { t: T.v3Drop, type: "riser_hit", lead: 0.65 },
+      { t: T.v3Drop, type: "logo_sting" },
       { t: T.v3Drop, type: "drop" },
-      { t: T.v4Start, type: "whoosh" },
-      { t: T.wWifi, type: "alert" },
-      { t: T.v5Start, type: "whoosh" },
-      { t: T.wLower, type: "tick" },
-      { t: T.wUpdates, type: "scan", dur: 0.45 },
-      { t: T.wOver, type: "alert" },
-      { t: T.wSnap, type: "snap" },
-      { t: T.wReads, type: "scan", dur: 0.42 },
-      // RAPID TIME-REMAP 4-SNAP REDACTION BURST (0.09s spacing!)
-      { t: T.wRedacts + 0.00, type: "snap" },
-      { t: T.wRedacts + 0.09, type: "snap" },
-      { t: T.wRedacts + 0.18, type: "snap" },
-      { t: T.wRedacts + 0.27, type: "snap" },
-      { t: T.wRedacts + 0.38, type: "chime" },
-      { t: T.wMoves, type: "whoosh" },
-      { t: T.v7Start, type: "whoosh" },
-      { t: T.wChange, type: "alert" },
+      // v4 Home Radar fan-out + alert sweep
+      { t: T.v4Start + 0.10, type: "panel_in" },
+      { t: T.v4Start + 0.22, type: "pop" },
+      { t: T.v4Start + 0.34, type: "pop" },
+      { t: T.v4Start + 0.46, type: "pop" },
+      { t: T.wVouchers, type: "impact_warn" },
+      { t: T.wExpiring, type: "whoosh", dur: 0.38 },
+      { t: T.wErrors, type: "alert" },
+      // v5 Sidebar click -> lateral slide -> Edit laptop budget -> 15 slider ticks -> impact -> real After!
+      { t: T.v5NavStart, type: "whoosh", dur: 0.36 },
+      { t: T.v5NavClick, type: "click" },
+      { t: T.v5PageSlideIn, type: "swipe_up" },
+      { t: T.v5ClickEdit, type: "click" },
+      { t: T.v5PopIn, type: "swish_pop" },
+      { t: T.v5SliderEnd + 0.02, type: "signal_swoop" },
+      { t: T.wOver - 0.02, type: "impact_warn" },
+      { t: T.wOver + 0.02, type: "alert" },
+      { t: T.v5ReturnSite, type: "panel_in" },
+      // v6 Bridge -> macro dropZone click -> DSLR flash -> scan -> 4-snap REDACTED -> real Redacted!
+      { t: T.v6BridgeStart, type: "whoosh", dur: 0.38 },
+      { t: T.v6BridgeStart + 0.08, type: "pop" },
+      { t: T.v6ClickDrop, type: "click" },
+      { t: T.wSnap, type: "camera_shutter" },
+      { t: T.wReads - 0.04, type: "scan", dur: 0.80 },
+      { t: T.wRedacts + 0.00, type: "redact_snap" },
+      { t: T.wRedacts + 0.09, type: "redact_snap" },
+      { t: T.wRedacts + 0.18, type: "redact_snap" },
+      { t: T.wRedacts + 0.27, type: "redact_snap" },
+      { t: T.wRedacts + 0.32, type: "impact_stamp" },
+      { t: T.wMoves, type: "swipe_up" },
+      { t: T.wMoves + 0.22, type: "success" },
+      // v7 Sidebar click Records -> lateral slide -> seal chain -> tamper -> Check all -> real Tampered!
+      { t: T.v7NavStart, type: "whoosh", dur: 0.36 },
+      { t: T.v7NavClick, type: "click" },
+      { t: T.v7SlideIn, type: "swipe_up" },
+      { t: T.v7PopIn, type: "lock_seal" },
+      { t: T.wChange, type: "seal_break" },
+      { t: T.wChange + 0.04, type: "impact_warn" },
+      { t: T.v7ReturnSite, type: "panel_in" },
       { t: T.wClickSeal, type: "click" },
-      { t: T.v8Start, type: "whoosh" },
-      { t: T.wEn, type: "tick" },
-      { t: T.wCeb, type: "tick" },
-      { t: T.wTl, type: "tick" },
-      { t: T.wFlag, type: "alert" },
-      { t: T.v9Start, type: "whoosh" },
-      { t: T.wHappening, type: "tick" },
-      { t: T.wNext, type: "tick" },
-      { t: T.wNow, type: "tick" },
+      { t: T.wClickSeal + 0.06, type: "alert" },
+      // v8 Bridge -> Assistant -> Trilingual switch -> flag!
+      { t: T.v8BridgeStart, type: "whoosh", dur: 0.38 },
+      { t: T.v8PopIn, type: "msg_in" },
+      { t: T.wEn, type: "tab_click" },
+      { t: T.wCeb, type: "tab_click" },
+      { t: T.wTl, type: "tab_click" },
+      { t: T.wFlag, type: "impact_warn" },
+      { t: T.wFlag + 0.04, type: "alert" },
+      // v9 Bridge -> A4 Brief -> Q1/Q2/Q3 -> Bisaya click & wipe -> Phone!
+      { t: T.v9BridgeStart, type: "whoosh", dur: 0.40 },
+      { t: T.wHappening, type: "marker_tick" },
+      { t: T.wNext, type: "marker_tick" },
+      { t: T.wNow, type: "marker_tick" },
       { t: T.wSwitch + 0.08, type: "click" },
-      { t: T.wSwitch + 0.22, type: "sparkle" },
-      { t: T.wPhone, type: "whoosh" },
-      { t: T.iris2End, type: "chime" },
+      { t: T.wSwitch + 0.16, type: "wipe_air" },
+      { t: T.wSwitch + 0.32, type: "sparkle" },
+      { t: T.wPhone, type: "whoosh", dur: 0.42 },
+      { t: T.wPhone + 0.45, type: "toggle_off" },
+      // v10 Finale
+      { t: T.v10Drop, type: "riser_hit", lead: 0.65 },
+      { t: T.v10Drop + 0.04, type: "logo_sting" },
+      { t: T.wClear + 0.25, type: "chime" },
     ];
+
+    // Exact 15 mechanical slider ratchet ticks along RAMP_WHIP (₱79,000 -> ₱65,000)
+    for (let step = 1; step <= 15; step++) {
+      const k = step / 15;
+      const ts = findCurveTime(T.v5SliderStart, T.v5SliderEnd, k, RAMP_WHIP);
+      CUES.push({ t: Number(ts.toFixed(4)), type: "slider_tick", step });
+    }
+    CUES.sort((a, b) => a.t - b.t);
   }
 
-  function renderTypeInterludes(t) {
-    // v1 opening macro zoom-out
-    if (t < T.wWrong + 0.10) {
+  // Zero-parallax cursor helper mounted directly inside the 1280x800 page plane
+  function renderPageCursor(elCur, elRip, t, segments) {
+    let active = null;
+    for (const seg of segments) {
+      if (t >= seg.t0 && t <= seg.tEnd) { active = seg; break; }
+    }
+    if (!active) {
+      elCur.style.display = "none";
+      elRip.style.display = "none";
+      return;
+    }
+    elCur.style.display = "block";
+    const mk = RAMP_SILK(OM.seg(t, active.t0, active.tClick - 0.03));
+    const cx = OM.lerp(active.from[0], active.to[0], mk);
+    const cy = OM.lerp(active.from[1], active.to[1], mk);
+    const dt = t - active.tClick;
+    const sc = (dt >= -0.02 && dt <= 0.11) ? 0.84 : 1.0;
+    elCur.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) scale(${sc.toFixed(3)})`;
+    if (dt >= 0 && dt <= 0.30) {
+      const k = dt / 0.30;
+      elRip.style.display = "block";
+      elRip.style.left = `${active.to[0].toFixed(1)}px`;
+      elRip.style.top = `${active.to[1].toFixed(1)}px`;
+      elRip.style.opacity = String((1 - k) * 0.92);
+      elRip.style.transform = `scale(${(0.3 + k * 1.45).toFixed(3)})`;
+    } else {
+      elRip.style.display = "none";
+    }
+  }
+
+  // Continuous real-website stage (A + B for true OneTake lateral transitions, ZERO hard cuts!)
+  function renderAppStage(t) {
+    let showA = false;
+    let srcA = "";
+    let srcB = "";
+    let bMix = 0;
+    let blurPx = 0;
+    let scrimOp = 0;
+    let ax = 0;
+    let showNext = false;
+    let nextSrc = "";
+    let nx = 1380;
+    let spot = null;
+    let high = null;
+
+    // v4 -> v5 lateral transition (Home slides left, Budget slides in!)
+    if (t >= T.v4Start + 0.30 && t < T.v5PageSlideEnd) {
+      showA = true;
+      srcA = "assets/app/01-home.png";
+      if (t < T.v4FanEnd) {
+        const k = RAMP_SILK(OM.seg(t, T.v4Start + 0.30, T.v4FanEnd));
+        elAppFrame.style.opacity = k.toFixed(3);
+      } else {
+        elAppFrame.style.opacity = "1";
+      }
+      if (t >= T.wVouchers - 0.10 && t < T.wExpiring - 0.15) {
+        spot = { x: 300, y: 458, w: 604, h: 174, color: "#BA1A1A" };
+      } else if (t >= T.wExpiring - 0.10 && t < T.wErrors - 0.15) {
+        spot = { x: 938, y: 696, w: 302, h: 100, color: "#D99B26" };
+      } else if (t >= T.wErrors - 0.10 && t < T.v5NavStart) {
+        spot = { x: 300, y: 648, w: 604, h: 144, color: "#D99B26" };
+      } else if (t >= T.v5NavStart && t < T.v5PageSlideIn) {
+        spot = { x: 12, y: 202, w: 231, h: 48, color: "#0D5C54" };
+      }
+      if (t >= T.v5PageSlideIn) {
+        const sk = RAMP_WHIP(OM.seg(t, T.v5PageSlideIn, T.v5PageSlideEnd));
+        ax = -sk * 1360;
+        showNext = true;
+        nextSrc = "assets/app/02-vouchers-full.png";
+        nx = (1 - sk) * 1360;
+      }
+    } else if (t >= T.v5PageSlideEnd && t < T.v6BridgeStart + 0.20) {
+      showA = true;
+      elAppFrame.style.opacity = "1";
+      if (t < T.v5ReturnSite) {
+        srcA = "assets/app/02-vouchers-full.png";
+        const bp = RAMP_SILK(OM.seg(t, T.v5PopIn - 0.06, T.v5PopIn + 0.26));
+        blurPx = bp * 8;
+        scrimOp = bp * 0.34;
+        if (t >= T.v5ClickEdit - 0.55 && t < T.v5PopIn) {
+          spot = { x: 1072, y: 271, w: 156, h: 42, color: "#0D5C54" };
+        }
+      } else {
+        srcA = "assets/app/03-vouchers-after.png";
+        const unb = 1 - RAMP_SILK(OM.seg(t, T.v5ReturnSite, T.v5ReturnSite + 0.30));
+        blurPx = unb * 7;
+        scrimOp = unb * 0.26;
+        if (t >= T.v5ReturnSite + 0.16) {
+          spot = { x: 286, y: 634, w: 956, h: 115, color: "#BA1A1A" };
+        }
+      }
+    } else if (t >= T.v6BridgeEnd - 0.12 && t < T.v7SlideEnd) {
+      showA = true;
+      elAppFrame.style.opacity = "1";
+      if (t < T.wMoves + 0.08) {
+        srcA = "assets/app/04-intake-empty.png";
+        const bp = RAMP_SILK(OM.seg(t, T.wSnap - 0.04, T.wSnap + 0.24));
+        blurPx = bp * 7.5;
+        scrimOp = bp * 0.30;
+        if (t >= T.v6BridgeEnd && t < T.wSnap) {
+          spot = { x: 284, y: 294, w: 396, h: 250, color: "#0D5C54" };
+        }
+      } else {
+        srcA = "assets/app/05-intake-redacted.png";
+        const unb = 1 - RAMP_SILK(OM.seg(t, T.wMoves + 0.08, T.wMoves + 0.34));
+        blurPx = unb * 5;
+        scrimOp = unb * 0.22;
+        if (t >= T.wMoves + 0.28 && t < T.v7NavStart) {
+          spot = { x: 774, y: 146, w: 450, h: 194, color: "#0D5C54" };
+        } else if (t >= T.v7NavStart && t < T.v7SlideIn) {
+          spot = { x: 12, y: 306, w: 231, h: 48, color: "#0D5C54" };
+        }
+      }
+      // v6 -> v7 TRUE ONETAKE LATERAL SLIDE (FIXES 0:31 hard cut!)
+      if (t >= T.v7SlideIn) {
+        const sk = RAMP_WHIP(OM.seg(t, T.v7SlideIn, T.v7SlideEnd));
+        ax = -sk * 1360;
+        showNext = true;
+        nextSrc = "assets/app/06-ledger-intact.png";
+        nx = (1 - sk) * 1360;
+      }
+    } else if (t >= T.v7SlideEnd && t < T.v8BridgeStart + 0.20) {
+      showA = true;
+      elAppFrame.style.opacity = "1";
+      srcA = "assets/app/06-ledger-intact.png";
+      srcB = "assets/app/07-ledger-tampered.png";
+      if (t < T.v7ReturnSite) {
+        const bp = RAMP_SILK(OM.seg(t, T.v7PopIn - 0.06, T.v7PopIn + 0.24));
+        blurPx = bp * 8;
+        scrimOp = bp * 0.32;
+      } else {
+        const unb = 1 - RAMP_SILK(OM.seg(t, T.v7ReturnSite, T.v7ReturnSite + 0.26));
+        blurPx = unb * 6;
+        scrimOp = unb * 0.24;
+        if (t < T.wClickSeal + 0.04) {
+          spot = { x: 986, y: 176, w: 111, h: 50, color: "#0D5C54" };
+        } else {
+          bMix = RAMP_SILK(OM.seg(t, T.wClickSeal + 0.03, T.wClickSeal + 0.22));
+          spot = { x: 284, y: 165, w: 960, h: 74, color: "#BA1A1A" };
+        }
+      }
+    } else if (t >= T.v8BridgeEnd - 0.12 && t < T.v9BridgeStart + 0.20) {
+      showA = true;
+      elAppFrame.style.opacity = "1";
+      srcA = "assets/app/08-assistant-ask.png";
+      const bp = RAMP_SILK(OM.seg(t, T.v8PopIn - 0.06, T.v8PopIn + 0.24));
+      blurPx = bp * 8;
+      scrimOp = bp * 0.32;
+      if (t < T.v8PopIn) {
+        spot = { x: 376, y: 376, w: 405, h: 105, color: "#BA1A1A" };
+      }
+    }
+
+    if (!showA) {
+      elAppFrame.style.display = "none";
+      elAppNext.style.display = "none";
+      return;
+    }
+    elAppFrame.style.display = "block";
+    elAppFrame.style.transform = ax !== 0 ? `translateX(${ax.toFixed(1)}px)` : "none";
+    setImg(elPlateA, srcA);
+    if (srcB && bMix > 0.005) {
+      setImg(elPlateB, srcB);
+      elPlateB.style.display = "block";
+      elPlateB.style.opacity = bMix.toFixed(3);
+    } else {
+      elPlateB.style.display = "none";
+    }
+    elAppViewport.style.filter = blurPx > 0.1 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+    elAppScrim.style.opacity = scrimOp.toFixed(3);
+
+    if (showNext) {
+      elAppNext.style.display = "block";
+      setImg(elPlateNext, nextSrc);
+      elAppNext.style.transform = `translateX(${nx.toFixed(1)}px)`;
+    } else {
+      elAppNext.style.display = "none";
+    }
+
+    if (spot) {
+      elSpotRing.style.display = "block";
+      elSpotRing.style.left = `${spot.x}px`;
+      elSpotRing.style.top = `${spot.y}px`;
+      elSpotRing.style.width = `${spot.w}px`;
+      elSpotRing.style.height = `${spot.h}px`;
+      elSpotRing.style.borderColor = spot.color;
+      elSpotRing.style.background = spot.color === "#BA1A1A" ? "rgba(186,26,26,0.08)" : (spot.color === "#D99B26" ? "rgba(217,155,38,0.10)" : "rgba(13,92,84,0.08)");
+    } else {
+      elSpotRing.style.display = "none";
+    }
+    elHighBar.style.display = high ? "block" : "none";
+
+    // Zero-parallax cursor inside #app-shell-frame (0.0px miss!)
+    renderPageCursor(elAppCursor, elAppRipple, t, [
+      { t0: T.v5NavStart, tClick: T.v5NavClick, tEnd: T.v5PageSlideIn + 0.04, from: [210, 174], to: POS_NAV_BUDGET },
+      { t0: T.v5ClickEdit - 0.55, tClick: T.v5ClickEdit, tEnd: T.v5PopIn - 0.04, from: [940, 380], to: POS_EDIT_LAPTOP },
+      { t0: T.v6BridgeEnd + 0.06, tClick: T.v6ClickDrop, tEnd: T.wSnap - 0.02, from: [650, 480], to: POS_DROP_ZONE },
+      { t0: T.v7NavStart, tClick: T.v7NavClick, tEnd: T.v7SlideIn + 0.04, from: [210, 278], to: POS_NAV_RECORDS },
+      { t0: T.v7ReturnSite + 0.06, tClick: T.wClickSeal, tEnd: T.wClickSeal + 0.14, from: [860, 280], to: POS_CHECK_ALL },
+    ]);
+  }
+
+  // Opening v1 kinetic type + Rule-of-Thirds Split editorial typography (v1 & v2 — ZERO pauses!)
+  function renderTypography(t) {
+    // 1. v1 opening macro zoom-out (0.00 -> wWrong)
+    if (t < T.wWrong + 0.08) {
       elTypeLayer.style.display = "flex";
-      elTypeLayer.style.opacity = String(1 - RAMP_WHIP(OM.seg(t, T.wWrong - 0.16, T.wWrong + 0.10)));
-      const kMacro = RAMP_SILK(OM.seg(t, 0.0, 0.58));
+      elTypeLayer.style.opacity = String(1 - RAMP_WHIP(OM.seg(t, T.wWrong - 0.16, T.wWrong + 0.08)));
+      const kMacro = RAMP_SILK(OM.seg(t, 0.0, 0.55));
       elTypeHead.style.transform = `scale(${OM.lerp(4.2, 1.0, kMacro).toFixed(3)})`;
       const words = [
         { txt: "Paper", t0: 0.04, cls: "" },
-        { txt: "&", t0: 0.30, cls: "" },
-        { txt: "spreadsheets.", t0: 0.52, cls: "accent" },
+        { txt: "&", t0: 0.28, cls: "" },
+        { txt: "spreadsheets.", t0: 0.48, cls: "accent" },
       ];
       elTypeHead.innerHTML = words.map((w) => {
         const r = OM.wordRise(t, w.t0, { dist: 24, s0: 0.90 });
@@ -390,76 +730,90 @@
       elTypeStar.style.left = `${(960 + Math.cos(ang) * 520).toFixed(1)}px`;
       elTypeStar.style.top = `${(540 + Math.sin(ang) * 220).toFixed(1)}px`;
       elTypeStar.style.transform = `translate(-50%, -50%) rotate(${(sp * 240).toFixed(1)}deg) scale(${(Math.sin(sp * Math.PI) * 1.15).toFixed(3)})`;
-      return;
-    }
-
-    // v2 question — EXPLICITLY reset opacity to "1" so ZERO blank white space can ever happen!
-    if (t >= T.v2Start - 0.22 && t <= T.iris1End) {
-      elTypeLayer.style.display = "flex";
-      elTypeLayer.style.opacity = "1";
-      elTypeStar.style.display = "none";
-      const zi = RAMP_WHIP(OM.seg(t, T.iris1Start - 0.26, T.iris1End));
-      elTypeHead.style.transform = `scale(${OM.lerp(1.0, 5.2, zi).toFixed(3)})`;
-      const words = [
-        { txt: "How", t0: T.v2Start - 0.14, cls: "" },
-        { txt: "do", t0: T.v2Start - 0.04, cls: "" },
-        { txt: "you", t0: T.v2Start + 0.06, cls: "" },
-        { txt: "catch", t0: T.wCatch - 0.08, cls: "accent" },
-        { txt: "mistakes?", t0: T.wCatch + 0.18, cls: "warn" },
-      ];
-      elTypeHead.innerHTML = words.map((w) => {
-        const r = OM.wordRise(t, w.t0, { dist: 20, s0: 0.92 });
-        return `<span class="word ${w.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateY(${r.y.toFixed(1)}px)">${w.txt}</span>`;
-      }).join("");
-      return;
-    }
-
-    elTypeLayer.style.display = "none";
-  }
-
-  function renderTealBrand(t) {
-    const inReveal = t >= T.iris1End - 0.02 && t < T.v4Start + 0.44;
-    const inFinale = t >= T.iris2End - 0.02;
-    if (!inReveal && !inFinale) {
-      elTeal.style.display = "none";
-      elTeal.style.clipPath = "none";
-      return;
-    }
-    elTeal.style.display = "flex";
-    if (inReveal) {
-      const cp = RAMP_WHIP(OM.seg(t, T.v4Start, T.curtainEnd));
-      elTeal.style.clipPath = cp > 0.001 ? `inset(0 0 ${(cp * 100).toFixed(2)}% 0)` : "none";
-      BRAND.animateLogo(elTealMark, t - T.v3Drop);
-      const w = OM.wordRise(t, T.wBF - 0.05, { dist: 22, s0: 0.92 });
-      elTealWord.style.opacity = String(w.op);
-      elTealWord.style.transform = `translateY(${w.y.toFixed(1)}px)`;
-      elTealTag.textContent = "AI-assisted · Offline-first civic radar";
-      elTealTag.style.opacity = String(OM.wordRise(t, T.v3Drop + 0.65).op);
-      elTealCredit.style.display = "none";
     } else {
-      elTeal.style.clipPath = "none";
-      BRAND.animateLogo(elTealMark, t - T.iris2End);
-      const w = OM.wordRise(t, T.iris2End + 0.25, { dist: 22, s0: 0.92 });
-      elTealWord.style.opacity = String(w.op);
-      elTealWord.style.transform = `translateY(${w.y.toFixed(1)}px)`;
-      elTealTag.textContent = "Clear numbers for every barangay hall.";
-      elTealTag.style.opacity = String(OM.wordRise(t, T.wClear - 0.08).op);
-      elTealCredit.style.display = "inline-block";
-      elTealCredit.style.opacity = String(OM.wordRise(t, T.wClear + 0.35).op);
+      elTypeLayer.style.display = "none";
+    }
+
+    // 2. Rule-of-Thirds Split Editorial Typography (Left 1/3, ZERO boxes — fills 0:02.2 -> 0:09.7 with continuous motion!)
+    if (t >= T.wWrong - 0.05 && t < T.v2Start - 0.05) {
+      elSplitLayer.style.display = "flex";
+      const exit = RAMP_WHIP(OM.seg(t, T.v2Start - 0.30, T.v2Start - 0.05));
+      elSplitLayer.style.opacity = String(1 - exit);
+      elSplitLayer.style.transform = `translateX(${(-exit * 140).toFixed(1)}px)`;
+      const lines = [
+        { txt: "One wrong", t0: T.wWrong + 0.08, cls: "" },
+        { txt: "spreadsheet edit.", t0: T.wOneWrong - 0.30, cls: "accent" },
+        { txt: "Audit headache.", t0: T.wAudit - 0.20, cls: "warn" },
+      ];
+      elSplitHead.innerHTML = lines.map((ln) => {
+        const r = OM.wordRise(t, ln.t0, { dist: 28, s0: 0.94 });
+        return `<span class="st-line ${ln.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateY(${r.y.toFixed(1)}px)">${ln.txt}</span>`;
+      }).join("");
+    } else if (t >= T.v2Start - 0.08 && t <= T.v3WipeStart + 0.26) {
+      elSplitLayer.style.display = "flex";
+      const exit = RAMP_WHIP(OM.seg(t, T.v3WipeStart - 0.06, T.v3WipeStart + 0.22));
+      elSplitLayer.style.opacity = String(1 - exit);
+      elSplitLayer.style.transform = `translateX(${(-exit * 220).toFixed(1)}px)`;
+      const lines = [
+        { txt: "How do you", t0: T.v2Start - 0.05, cls: "" },
+        { txt: "catch mistakes", t0: T.wCatch - 0.10, cls: "accent" },
+        { txt: "before anyone signs?", t0: T.wSigns - 0.38, cls: "warn" },
+      ];
+      elSplitHead.innerHTML = lines.map((ln) => {
+        const r = OM.wordRise(t, ln.t0, { dist: 24, s0: 0.94 });
+        return `<span class="st-line ${ln.cls}" style="opacity:${r.op.toFixed(3)}; transform:translateY(${r.y.toFixed(1)}px)">${ln.txt}</span>`;
+      }).join("");
+    } else {
+      elSplitLayer.style.display = "none";
+    }
+
+    // 3. Full-bleed Kinetic Whip-Bridges (Levo 00:12 style — 0.46s fast momentum carries between major sections!)
+    const bridges = [
+      { t0: T.v6BridgeStart, t1: T.v6BridgeEnd, html: `Snap. <span class="warn">Redact.</span>` },
+      { t0: T.v8BridgeStart, t1: T.v8BridgeEnd, html: `English · <span class="accent">Bisaya</span> · Tagalog` },
+      { t0: T.v9BridgeStart, t1: T.v9BridgeEnd, html: `1-page <span class="accent">council brief.</span>` },
+    ];
+    let bActive = null;
+    for (const b of bridges) {
+      if (t >= b.t0 && t <= b.t1) { bActive = b; break; }
+    }
+    if (bActive) {
+      elBridgeLayer.style.display = "flex";
+      const kIn = RAMP_WHIP(OM.seg(t, bActive.t0, bActive.t0 + 0.14));
+      const kOut = RAMP_WHIP(OM.seg(t, bActive.t1 - 0.14, bActive.t1));
+      elBridgeLayer.style.clipPath = kOut > 0.001
+        ? `inset(0 ${(kOut * 100).toFixed(2)}% 0 0)`
+        : `inset(0 0 0 ${((1 - kIn) * 100).toFixed(2)}%)`;
+      elBridgeText.innerHTML = bActive.html;
+      elBridgeText.style.transform = `translateX(${(OM.lerp(120, 0, kIn) - kOut * 140).toFixed(1)}px) scale(${OM.lerp(0.90, 1.0, kIn).toFixed(3)})`;
+    } else {
+      elBridgeLayer.style.display = "none";
     }
   }
 
+  // v1 paper misprint (Right 2/3 macro glide with scan beam + error callout — ZERO 0:03 pause!)
   function renderMisprint(t) {
-    if (t < T.wWrong - 0.16 || t > T.v2Start + 0.08) {
+    if (t < T.wWrong - 0.14 || t > T.v2Start + 0.45) {
       elMisprint.style.display = "none";
       return;
     }
     elMisprint.style.display = "block";
-    const enter = RAMP_SILK(OM.seg(t, T.wWrong - 0.16, T.wWrong + 0.36));
-    const exit = RAMP_WHIP(OM.seg(t, T.v2Start - 0.24, T.v2Start + 0.08));
-    elMisprint.style.transform = `translateY(${(OM.lerp(360, 0, enter) - exit * 1020).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, enter).toFixed(3)})`;
+    const enter = RAMP_SILK(OM.seg(t, T.wWrong - 0.14, T.wWrong + 0.34));
+    const exit = RAMP_WHIP(OM.seg(t, T.v2Start - 0.04, T.v2Start + 0.42));
+    elMisprint.style.opacity = String(1 - exit);
+    elMisprint.style.transform = `translateY(${(OM.lerp(340, 0, enter) - exit * 220).toFixed(1)}px) scale(${(OM.lerp(0.90, 1.0, enter) * OM.lerp(1.0, 0.25, exit)).toFixed(3)})`;
+
+    // Animated amber scan line fills 0:03–0:05 so the paper is NEVER static!
+    const sp = OM.seg(t, T.wOneWrong - 0.40, T.wAudit - 0.05);
+    if (sp > 0 && sp < 1) {
+      elMisprintScan.style.display = "block";
+      elMisprintScan.style.top = `${(OM.lerp(220, 820, sp)).toFixed(1)}px`;
+    } else {
+      elMisprintScan.style.display = "none";
+    }
+
     const [nx, ny, nw, nh] = PAPER_BOXES.summary.misprintRow;
-    const mk = RAMP_SILK(OM.seg(t, T.wAudit - 0.15, T.wAudit + 0.26));
+    const mk = RAMP_SILK(OM.seg(t, T.wAudit - 0.12, T.wAudit + 0.24));
     if (mk > 0) {
       elMisprintMarker.style.display = "block";
       elMisprintMarker.style.left = `${(nx * 680 - 6).toFixed(1)}px`;
@@ -467,77 +821,139 @@
       elMisprintMarker.style.width = `${(nw * 680 + 12).toFixed(1)}px`;
       elMisprintMarker.style.height = `${(nh * 1209 - 14).toFixed(1)}px`;
       elMisprintMarker.style.transform = `scaleX(${mk.toFixed(3)})`;
+
+      const ck = OM.spring(t - T.wAudit, 0.65, 22);
+      elMisprintCallout.style.display = "block";
+      elMisprintCallout.style.left = `${(nx * 680 + 20).toFixed(1)}px`;
+      elMisprintCallout.style.top = `${(ny * 1209 - 38).toFixed(1)}px`;
+      elMisprintCallout.style.transform = `scale(${OM.lerp(0.70, 1.0, ck).toFixed(3)})`;
     } else {
       elMisprintMarker.style.display = "none";
+      elMisprintCallout.style.display = "none";
     }
   }
 
-  function renderOffline(t) {
-    if (t < T.v4Start || t >= T.v5Start + 0.35) {
-      elOffline.style.display = "none";
+  // v2 -> v3 Animated Squircle Morph -> Exact real logo-mark.svg (ZERO ugly circle, ZERO blank teal!)
+  function renderMorphAndBrand(t) {
+    // Morphing squircle carries directly from v2 right side to dead-center at v3Drop!
+    if (t >= T.v2Start + 0.15 && t < T.v3Drop + 0.06) {
+      elMorph.style.display = "flex";
+      const pop = OM.spring(t - (T.v2Start + 0.15), 0.70, 18);
+      const goCenter = RAMP_WHIP(OM.seg(t, T.v3WipeStart - 0.15, T.v3Drop));
+      const mx = OM.lerp(280, 0, goCenter);
+      const rot = OM.lerp(-18, 0, goCenter);
+      const sc = OM.lerp(0.65, 1.0, pop) * OM.lerp(0.86, 1.0, goCenter);
+      elMorph.style.transform = `translateX(${mx.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      elMorphStar.style.transform = `rotate(${((t - T.v2Start) * 90).toFixed(1)}deg)`;
+    } else {
+      elMorph.style.display = "none";
+    }
+
+    // Teal Brand Stage (v3 Reveal AND v10 Finale) — diagonal sweep with logo ALREADY building immediately!
+    const inReveal = t >= T.v3WipeStart && t < T.v4Start + 0.50;
+    const inFinale = t >= T.v10WipeStart;
+    if (!inReveal && !inFinale) {
+      elTeal.style.display = "none";
+      elTeal.style.clipPath = "none";
+      elFanCards.style.display = "none";
       return;
     }
-    elOffline.style.display = "flex";
-    const exit = RAMP_WHIP(OM.seg(t, T.v5Start - 0.15, T.v5Start + 0.35));
-    elOffline.style.transform = `translateX(${(-exit * 1450).toFixed(1)}px)`;
 
-    // Wi-Fi drops right on spoken word "Wi-Fi"!
-    const offK = RAMP_SILK(OM.seg(t, T.wWifi - 0.12, T.wWifi + 0.25));
-    elWfSlash.setAttribute("stroke-dashoffset", String((1 - offK) * 100));
-    elWf1.style.opacity = String(1 - offK * 0.65);
-    elWf2.style.opacity = String(1 - offK * 0.65);
-    elWf3.style.opacity = String(1 - offK * 0.65);
-    elWifiPill.style.background = lerpColor("#B9EFE6", "#FFDFB0", offK);
-    elWifiPill.style.borderColor = lerpColor("#7FD1C4", "#D99B26", offK);
-    elWifiPill.style.color = lerpColor("#00201C", "#8B5B00", offK);
-    elWifiLabel.textContent = offK > 0.35 ? "Offline" : "Online";
+    elTeal.style.display = "flex";
+    if (inReveal) {
+      const wipeIn = RAMP_WHIP(OM.seg(t, T.v3WipeStart, T.v3Drop + 0.04));
+      const wipeOut = RAMP_WHIP(OM.seg(t, T.v4Start, T.v4Start + 0.44));
+      if (wipeOut > 0.001) {
+        const yCut = (1 - wipeOut) * 100;
+        elTeal.style.clipPath = `polygon(0 0, 100% 0, 100% ${yCut.toFixed(2)}%, 0 ${Math.max(0, yCut - 14).toFixed(2)}%)`;
+      } else if (wipeIn < 0.999) {
+        const xCut = wipeIn * 124;
+        elTeal.style.clipPath = `polygon(0 0, ${Math.min(100, xCut).toFixed(2)}% 0, ${Math.max(0, xCut - 24).toFixed(2)}% 100%, 0 100%)`;
+      } else {
+        elTeal.style.clipPath = "none";
+      }
+      // Logo starts building AT v3WipeStart + 0.14 so ZERO blank teal frames ever appear!
+      BRAND.animateLogo(elTealMark, Math.max(0.08, t - (T.v3WipeStart + 0.10)));
+      const wk = RAMP_SILK(OM.seg(t, T.v3Drop - 0.04, T.v3Drop + 0.34));
+      elTealWord.style.opacity = String(wk);
+      elTealWord.style.transform = `translateY(${OM.lerp(96, 0, wk).toFixed(1)}px)`;
+      elTealTag.textContent = "Civic financial radar for every barangay hall.";
+      elTealTag.style.opacity = String(OM.wordRise(t, T.v3Drop + 0.36).op);
+      elTealCredit.style.display = "none";
+    } else {
+      const wipeIn = RAMP_WHIP(OM.seg(t, T.v10WipeStart, T.v10Drop + 0.04));
+      if (wipeIn < 0.999) {
+        const xCut = wipeIn * 124;
+        elTeal.style.clipPath = `polygon(0 0, ${Math.min(100, xCut).toFixed(2)}% 0, ${Math.max(0, xCut - 24).toFixed(2)}% 100%, 0 100%)`;
+      } else {
+        elTeal.style.clipPath = "none";
+      }
+      BRAND.animateLogo(elTealMark, Math.max(0.08, t - (T.v10WipeStart + 0.10)));
+      const wk = RAMP_SILK(OM.seg(t, T.v10Drop - 0.02, T.v10Drop + 0.36));
+      elTealWord.style.opacity = String(wk);
+      elTealWord.style.transform = `translateY(${OM.lerp(96, 0, wk).toFixed(1)}px)`;
+      elTealTag.textContent = "Clear numbers for every barangay hall.";
+      elTealTag.style.opacity = String(OM.wordRise(t, T.wClear - 0.08).op);
+      elTealCredit.style.display = "inline-block";
+      elTealCredit.style.opacity = String(OM.wordRise(t, T.wClear + 0.35).op);
+    }
 
-    // Local engine cards pop in sequentially and STAY green even offline!
-    ["lc-1", "lc-2", "lc-3"].forEach((id, i) => {
-      const k = OM.spring(t - (T.curtainEnd + 0.05 + i * 0.16), 0.66, 20);
-      $(id).style.transform = `translateY(${OM.lerp(28, 0, k).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, k).toFixed(3)})`;
-      $(id).style.opacity = String(Math.min(1, k * 2.5));
-    });
-    const prog = RAMP_GLIDE(OM.seg(t, T.v4Start + 0.3, T.v4End - 0.2));
-    elOfflineFill.style.width = `${Math.round(prog * 100)}%`;
-    elOfflinePct.textContent = `${Math.round(prog * 100)}%`;
+    // v3 -> v4 Fan-out metric cards (Nexyn 00:13 -> 00:15 carry into real Home!)
+    if (t >= T.v4Start + 0.05 && t < T.v4FanEnd + 0.15) {
+      elFanCards.style.display = "block";
+      const kIn = RAMP_SILK(OM.seg(t, T.v4Start + 0.05, T.v4Start + 0.55));
+      const kOut = RAMP_WHIP(OM.seg(t, T.v4FanEnd - 0.25, T.v4FanEnd + 0.15));
+      const targets = [
+        { id: "fc-1", x: -370, y: -155 },
+        { id: "fc-2", x: 0, y: -175 },
+        { id: "fc-3", x: 370, y: -155 },
+      ];
+      targets.forEach((c) => {
+        const el = $(c.id);
+        const x = OM.lerp(0, c.x, kIn);
+        const y = OM.lerp(40, c.y, kIn);
+        const sc = OM.lerp(0.45, 1.0, kIn) * OM.lerp(1.0, 0.72, kOut);
+        el.style.opacity = String(Math.min(1, kIn * 2.5) * (1 - kOut));
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 60px) scale(${sc.toFixed(3)})`;
+      });
+    } else {
+      elFanCards.style.display = "none";
+    }
   }
 
   function renderBudgetFlow(t) {
-    if (t < T.v5Start - 0.05 || t >= T.v6Start + 0.35) {
+    if (t < T.v5PopIn - 0.05 || t >= T.v5ReturnSite + 0.28) {
       elBudget.style.display = "none";
       return;
     }
     elBudget.style.display = "flex";
-    const enter = RAMP_WHIP(OM.seg(t, T.v5Start - 0.05, T.v5Start + 0.35));
-    const exit = RAMP_WHIP(OM.seg(t, T.v6Start - 0.12, T.v6Start + 0.32));
-    elBudget.style.transform = `translateX(${(OM.lerp(1400, 0, enter) - exit * 1450).toFixed(1)}px)`;
+    const enter = OM.spring(t - T.v5PopIn, 0.72, 18);
+    const exit = RAMP_WHIP(OM.seg(t, T.v5ReturnSite - 0.08, T.v5ReturnSite + 0.26));
+    elBudget.style.opacity = String(Math.min(1, enter * 2.4) * (1 - exit));
+    elBudget.style.transform = `translateZ(68px) scale(${(OM.lerp(0.84, 0.96, enter) * OM.lerp(1.0, 0.78, exit)).toFixed(3)}) translateY(${(exit * 140).toFixed(1)}px)`;
 
-    // Live budget cut slider 80,000 -> 65,000
-    const cutK = RAMP_WHIP(OM.seg(t, T.wLower + 0.25, T.wUpdates - 0.15));
-    const cap = Math.round(OM.lerp(80000, 65000, cutK) / 500) * 500;
-    const pct = (cap - 50000) / 30000; // 1.0 -> 0.5
+    const cutK = RAMP_WHIP(OM.seg(t, T.v5SliderStart, T.v5SliderEnd));
+    const cap = Math.round(OM.lerp(80000, 65000, cutK) / 1000) * 1000;
+    const pct = (cap - 50000) / 30000;
     elBfCapVal.textContent = `₱${cap.toLocaleString("en-US")}`;
     elBfSliderFill.style.width = `${(pct * 100).toFixed(1)}%`;
     elBfSliderThumb.style.left = `${(pct * 100).toFixed(1)}%`;
 
-    // Signal pulse fires left-to-right across SVG bridge!
-    const sigK = RAMP_SILK(OM.seg(t, T.wUpdates - 0.15, T.wOver - 0.1));
+    const sigK = RAMP_SILK(OM.seg(t, T.v5SliderEnd - 0.05, T.wOver - 0.10));
     elBfSigLine.setAttribute("stroke-dashoffset", String((1 - sigK) * 100));
-    elBfPulse.setAttribute("cx", String(OM.lerp(4, 146, sigK)));
+    elBfPulse.setAttribute("cx", String(OM.lerp(4, 136, sigK)));
     elBfPulse.setAttribute("opacity", sigK > 0.02 && sigK < 0.98 ? "1" : "0");
     elBfArrow.setAttribute("stroke", sigK > 0.8 ? "#BA1A1A" : "#BFC9C5");
     elBfSigLabel.textContent = sigK > 0.7 ? "Flagged!" : (sigK > 0.1 ? "Updating…" : "Linked");
     elBfSigLabel.style.color = sigK > 0.7 ? "#BA1A1A" : "#3F4946";
 
-    // Right pending request overflows past cap & flips live!
-    const overK = RAMP_SILK(OM.seg(t, T.wOver - 0.18, T.wOver + 0.25));
+    const overK = RAMP_SILK(OM.seg(t, T.wOver - 0.12, T.wOver + 0.22));
     elBfCapLine.style.left = `${OM.lerp(100, 81.25, cutK).toFixed(1)}%`;
     elBfReqBar.style.background = lerpColor("#0D5C54", "#BA1A1A", overK);
     elBfRight.style.background = lerpColor("#F1F3EE", "#FFF1F0", overK);
     elBfRight.style.borderColor = lerpColor("#BFC9C5", "#BA1A1A", overK);
     if (overK > 0.30) {
-      const sp = OM.spring(t - (T.wOver - 0.05), 0.62, 22);
+      const sp = OM.spring(t - (T.wOver - 0.04), 0.62, 22);
       elBfStatusPill.textContent = "! Over budget — Hold check";
       elBfStatusPill.style.background = "#FFDAD6";
       elBfStatusPill.style.color = "#BA1A1A";
@@ -561,71 +977,58 @@
   }
 
   function renderCourtFast(t) {
-    if (t < T.wSnap - 0.08 || t > T.v7Start + 0.15) {
+    if (t < T.wSnap - 0.04 || t > T.wMoves + 0.34) {
       elCourt.style.display = "none";
-      elSavedPill.style.display = "none";
       return;
     }
     const enter = OM.spring(t - T.wSnap, 0.72, 16);
-    const out = RAMP_WHIP(OM.seg(t, T.wMoves - 0.12, T.wMoves + 0.38));
-    if (out < 0.99) {
-      elCourt.style.display = "block";
-      elCourt.style.transform = `translateY(${(OM.lerp(320, 0, enter) - out * 980).toFixed(1)}px) scale(${OM.lerp(0.84, 1.0, enter).toFixed(3)})`;
-      // Fast 0.40s scan beam
-      const sp = OM.seg(t, T.wReads - 0.08, T.wRedacts + 0.10);
-      if (sp > 0 && sp < 1) {
-        elScanBeam.style.display = "block";
-        elScanBeam.style.top = `${(sp * 1102).toFixed(1)}px`;
-      } else {
-        elScanBeam.style.display = "none";
-      }
-      // FAST TIME-REMAP 4-bar burst (0.09s spacing!)
-      PAPER_BOXES.court.redactions.forEach((item, i) => {
-        const bar = $(`rb-${item.id}`);
-        if (!bar) return;
-        const ts = T.wRedacts + i * 0.09;
-        if (t >= ts) {
-          bar.style.display = "flex";
-          const k = RAMP_SILK(OM.seg(t, ts, ts + 0.14));
-          bar.style.transform = `rotate(-2.2deg) scale(${OM.lerp(1.5, 1.0, k).toFixed(3)})`;
-        } else {
-          bar.style.display = "none";
-        }
-      });
-      if (t >= T.wRedacts + 0.32) {
-        const sk = OM.spring(t - (T.wRedacts + 0.32), 0.60, 22);
-        elRedactBadge.style.display = "block";
-        elRedactBadge.style.transform = `translateX(-50%) scale(${OM.lerp(1.38, 1.0, sk).toFixed(3)})`;
-      } else {
-        elRedactBadge.style.display = "none";
-      }
+    const out = RAMP_WHIP(OM.seg(t, T.wMoves - 0.08, T.wMoves + 0.32));
+    elCourt.style.display = "block";
+    elCourt.style.opacity = String(1 - out);
+    elCourt.style.transform = `translateZ(64px) translateY(${(OM.lerp(240, 0, enter) - out * 680).toFixed(1)}px) scale(${(OM.lerp(0.68, 0.98, enter) * OM.lerp(1.0, 0.72, out)).toFixed(3)})`;
+
+    const sp = OM.seg(t, T.wReads - 0.08, T.wRedacts + 0.10);
+    if (sp > 0 && sp < 1) {
+      elScanBeam.style.display = "block";
+      elScanBeam.style.top = `${(sp * 1102).toFixed(1)}px`;
     } else {
-      elCourt.style.display = "none";
+      elScanBeam.style.display = "none";
     }
 
-    // Crisp saved pill right after photo zips out!
-    if (t >= T.wMoves + 0.18 && t < T.v7Start + 0.10) {
-      elSavedPill.style.display = "flex";
-      const pk = OM.spring(t - (T.wMoves + 0.18), 0.66, 20);
-      const pe = RAMP_WHIP(OM.seg(t, T.v7Start - 0.18, T.v7Start + 0.10));
-      elSavedPill.style.transform = `translateX(${(-pe * 1400).toFixed(1)}px) scale(${OM.lerp(0.75, 1.0, pk).toFixed(3)})`;
+    PAPER_BOXES.court.redactions.forEach((item, i) => {
+      const bar = $(`rb-${item.id}`);
+      if (!bar) return;
+      const ts = T.wRedacts + i * 0.09;
+      if (t >= ts) {
+        bar.style.display = "flex";
+        const k = RAMP_SILK(OM.seg(t, ts, ts + 0.14));
+        bar.style.transform = `rotate(-2.2deg) scale(${OM.lerp(1.5, 1.0, k).toFixed(3)})`;
+      } else {
+        bar.style.display = "none";
+      }
+    });
+
+    if (t >= T.wRedacts + 0.32) {
+      const sk = OM.spring(t - (T.wRedacts + 0.32), 0.60, 22);
+      elRedactBadge.style.display = "block";
+      elRedactBadge.style.transform = `translateX(-50%) scale(${OM.lerp(1.38, 1.0, sk).toFixed(3)})`;
     } else {
-      elSavedPill.style.display = "none";
+      elRedactBadge.style.display = "none";
     }
   }
 
   function renderSealChain(t) {
-    if (t < T.v7Start - 0.05 || t >= T.v8Start + 0.32) {
+    if (t < T.v7PopIn - 0.05 || t >= T.v7ReturnSite + 0.24) {
       elSeal.style.display = "none";
       return;
     }
     elSeal.style.display = "flex";
-    const enter = RAMP_WHIP(OM.seg(t, T.v7Start - 0.05, T.v7Start + 0.35));
-    const exit = RAMP_WHIP(OM.seg(t, T.v8Start - 0.12, T.v8Start + 0.32));
-    elSeal.style.transform = `translateX(${(OM.lerp(1400, 0, enter) - exit * 1450).toFixed(1)}px)`;
+    const enter = OM.spring(t - T.v7PopIn, 0.72, 18);
+    const exit = RAMP_WHIP(OM.seg(t, T.v7ReturnSite - 0.08, T.v7ReturnSite + 0.24));
+    elSeal.style.opacity = String(Math.min(1, enter * 2.4) * (1 - exit));
+    elSeal.style.transform = `translateZ(68px) scale(${(OM.lerp(0.84, 0.96, enter) * OM.lerp(1.0, 0.76, exit)).toFixed(3)}) translateY(${(-exit * 64).toFixed(1)}px)`;
 
-    const chK = RAMP_SILK(OM.seg(t, T.wChange - 0.10, T.wChange + 0.28));
-    const spotK = RAMP_SILK(OM.seg(t, T.wClickSeal + 0.05, T.wClickSeal + 0.32));
+    const chK = RAMP_SILK(OM.seg(t, T.wChange - 0.06, T.wChange + 0.22));
     if (chK > 0.2) {
       elScV2.textContent = "₱205,945";
       elScV2.style.color = "#BA1A1A";
@@ -635,18 +1038,6 @@
       elScBar2.style.background = "#BA1A1A";
       elScDot1.textContent = "✕"; elScDot1.style.background = "#BA1A1A";
       elScDot2.textContent = "✕"; elScDot2.style.background = "#BA1A1A";
-    } else {
-      elScV2.textContent = "₱255,945";
-      elScV2.style.color = "#171D1B";
-      elScH2.textContent = "#91bc…84e0";
-      elScH2.style.color = "#0D5C54";
-      elScBar1.style.background = "#0D5C54";
-      elScBar2.style.background = "#0D5C54";
-      elScDot1.textContent = "✓"; elScDot1.style.background = "#0D5C54";
-      elScDot2.textContent = "✓"; elScDot2.style.background = "#0D5C54";
-    }
-
-    if (spotK > 0.2) {
       elScC2.style.background = "#FFF1F0";
       elScC2.style.borderColor = "#BA1A1A";
       elScP2.textContent = "! Modified";
@@ -657,6 +1048,14 @@
       elScAlert.style.color = "#BA1A1A";
       elScAlertText.textContent = "Modified outside app: Quarterly report seal broken.";
     } else {
+      elScV2.textContent = "₱255,945";
+      elScV2.style.color = "#171D1B";
+      elScH2.textContent = "#91bc…84e0";
+      elScH2.style.color = "#0D5C54";
+      elScBar1.style.background = "#0D5C54";
+      elScBar2.style.background = "#0D5C54";
+      elScDot1.textContent = "✓"; elScDot1.style.background = "#0D5C54";
+      elScDot2.textContent = "✓"; elScDot2.style.background = "#0D5C54";
       elScC2.style.background = "#F1F3EE";
       elScC2.style.borderColor = "#8DD4CA";
       elScP2.textContent = "Intact";
@@ -667,18 +1066,17 @@
       elScAlert.style.color = "#0D5C54";
       elScAlertText.textContent = "All 3 linked records match their saved fingerprint.";
     }
-    elScBtn.style.transform = t >= T.wClickSeal - 0.04 && t <= T.wClickSeal + 0.12 ? "scale(0.92)" : "scale(1)";
   }
 
   function renderAiChat(t) {
-    if (t < T.v8Start - 0.05 || t >= T.v9Start + 0.35) {
+    if (t < T.v8PopIn - 0.05 || t >= T.v9BridgeStart + 0.12) {
       elAi.style.display = "none";
       return;
     }
     elAi.style.display = "flex";
-    const enter = RAMP_WHIP(OM.seg(t, T.v8Start - 0.05, T.v8Start + 0.35));
-    const exit = RAMP_WHIP(OM.seg(t, T.v9Start - 0.12, T.v9Start + 0.35));
-    elAi.style.transform = `translateX(${(OM.lerp(-1400, 0, enter) + exit * 1450).toFixed(1)}px)`;
+    const enter = OM.spring(t - T.v8PopIn, 0.72, 18);
+    elAi.style.opacity = String(Math.min(1, enter * 2.4));
+    elAi.style.transform = `translateZ(68px) scale(${OM.lerp(0.84, 0.96, enter).toFixed(3)})`;
 
     const p1 = RAMP_WHIP(OM.seg(t, T.wCeb - 0.10, T.wCeb + 0.24));
     const p2 = RAMP_WHIP(OM.seg(t, T.wTl - 0.10, T.wTl + 0.24));
@@ -711,14 +1109,14 @@
     if (t >= T.wFlag - 0.12) {
       const fk = OM.spring(t - (T.wFlag - 0.12), 0.66, 20);
       elAiFlag.style.display = "flex";
-      elAiFlag.style.transform = `translateY(${OM.lerp(28, 0, fk).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, fk).toFixed(3)})`;
+      elAiFlag.style.transform = `translateY(${OM.lerp(24, 0, fk).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, fk).toFixed(3)})`;
     } else {
       elAiFlag.style.display = "none";
     }
   }
 
   function renderBrief(t) {
-    if (t < T.v9Start - 0.05 || t >= T.iris2End) {
+    if (t < T.v9BridgeEnd - 0.12 || t >= T.v10Drop + 0.04) {
       elBrief.style.display = "none";
       elPhone.style.display = "none";
       return;
@@ -733,6 +1131,11 @@
     drawMarker(ctxBriefFx, { x: 382, y: 648, w: 390, h: 32 }, t, T.wNext - 0.25, T.wNow - 0.1, "#D99B26", 0.30);
     drawMarker(ctxBriefFx, { x: 382, y: 844, w: 380, h: 32 }, t, T.wNow - 0.25, T.wSwitch - 0.15, "#0D5C54", 0.24);
 
+    // Zero-parallax cursor inside #brief-stage
+    renderPageCursor(elBriefCursor, elBriefRipple, t, [
+      { t0: T.wSwitch - 0.42, tClick: T.wSwitch + 0.08, tEnd: T.wSwitch + 0.30, from: [980, 220], to: POS_BRIEF_BISAYA },
+    ]);
+
     if (t >= T.wPhone - 0.22) {
       elPhone.style.display = "block";
       const mp = OM.spring(t - (T.wPhone - 0.22), 0.72, 16);
@@ -744,59 +1147,62 @@
     }
   }
 
-  function renderCursor(t) {
-    const show = (t >= T.v7Start + 1.2 && t <= T.wClickSeal + 0.35) || (t >= T.wSwitch - 0.45 && t <= T.wSwitch + 0.40);
-    if (!show) {
-      elCursor.style.display = "none";
-      elRipple.style.display = "none";
-      return;
-    }
-    elCursor.style.display = "block";
-    const cur = OM.cursor(t, HAND_KNOTS, CLICKS, { down: 0.84, hold: 0.12 });
-    elCursor.style.transform = `translate(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px) scale(${cur.s.toFixed(3)})`;
-    let rip = false;
-    for (const tc of CLICKS) {
-      const dt = t - tc;
-      if (dt >= 0 && dt <= 0.34) {
-        rip = true;
-        const k = dt / 0.34;
-        elRipple.style.display = "block";
-        elRipple.style.left = `${cur.x.toFixed(1)}px`;
-        elRipple.style.top = `${cur.y.toFixed(1)}px`;
-        elRipple.style.opacity = String((1 - k) * 0.9);
-        elRipple.style.transform = `scale(${(0.3 + k * 1.5).toFixed(3)})`;
+  function renderImpacts(t) {
+    let active = null;
+    for (const imp of IMPACTS) {
+      const dt = t - imp.t;
+      if (dt >= 0 && dt <= 0.16) {
+        active = { ...imp, dt };
         break;
       }
     }
-    if (!rip) elRipple.style.display = "none";
+    if (!active) {
+      elImpact.style.display = "none";
+      elImpactRing.style.display = "none";
+      return;
+    }
+    const fk = Math.max(0, 1 - active.dt / 0.10);
+    if (fk > 0.01) {
+      elImpact.style.display = "block";
+      elImpact.style.background = active.color;
+      elImpact.style.opacity = (active.alpha * fk).toFixed(3);
+      elImpact.style.borderColor = active.color;
+    } else {
+      elImpact.style.display = "none";
+    }
+    if (active.ring) {
+      const rk = active.dt / 0.16;
+      elImpactRing.style.display = "block";
+      elImpactRing.style.borderColor = active.color;
+      elImpactRing.style.opacity = String((1 - rk) * 0.78);
+      elImpactRing.style.transform = `scale(${(0.45 + rk * 3.2).toFixed(3)})`;
+    } else {
+      elImpactRing.style.display = "none";
+    }
   }
 
   window.RENDER_AT = function (rawT) {
     const t = OM.clamp(rawT, 0, DUR);
-    applyCam3D(evalCam3D(t));
-    renderTypeInterludes(t);
+    applyCam3D(evalCam3D(t), t);
+    renderAppStage(t);
     renderMisprint(t);
-    renderTealBrand(t);
-    renderOffline(t);
+    renderMorphAndBrand(t);
     renderBudgetFlow(t);
     renderCourtFast(t);
     renderSealChain(t);
     renderAiChat(t);
     renderBrief(t);
-    renderCursor(t);
-
-    let irisP = 0;
-    if (t >= T.iris1Start && t < T.iris1End) irisP = OM.seg(t, T.iris1Start, T.iris1End);
-    else if (t >= T.iris2Start && t < T.iris2End) irisP = OM.seg(t, T.iris2Start, T.iris2End);
-    drawIrisBloom(irisP, "#0D5C54");
+    renderTypography(t);
+    renderImpacts(t);
     return true;
   };
 
   window.__motion = function (t0, t1) {
     const c0 = evalCam3D(t0), c1 = evalCam3D(t1);
     let m = Math.hypot((c1.fx - c0.fx) * c1.zoom, (c1.fy - c0.fy) * c1.zoom) + Math.abs(c1.ry - c0.ry) * 14 + Math.abs(c1.zoom - c0.zoom) * 320;
-    if (t0 < 0.7 || (t0 >= T.iris1Start - 0.1 && t0 <= T.iris1End + 0.1)) m = Math.max(m, 64);
-    if (t0 >= T.iris2Start && t0 <= T.iris2End + 0.1) m = Math.max(m, 60);
+    if (t0 < 0.7) m = Math.max(m, 64);
+    if (t0 >= T.v3WipeStart && t0 <= T.v3Drop + 0.1) m = Math.max(m, 68);
+    if (t0 >= T.v10WipeStart && t0 <= T.v10Drop + 0.1) m = Math.max(m, 64);
     return Number.isFinite(m) ? m : 0;
   };
 
@@ -804,8 +1210,10 @@
 
   async function init() {
     elTypeStar.innerHTML = BRAND.starSvg(56, "#D99B26");
-    elTealMark.innerHTML = BRAND.logoMarkSvg(196, "bf-hero");
-    elCursor.innerHTML = BRAND.cursorSvg();
+    elMorphStar.innerHTML = BRAND.starSvg(72, "#F5C156");
+    elTealMark.innerHTML = BRAND.logoMarkSvg(210, "bf-hero");
+    elAppCursor.innerHTML = BRAND.cursorSvg();
+    elBriefCursor.innerHTML = BRAND.cursorSvg();
 
     const [linesResp, wordsResp, targetsResp, boxesResp] = await Promise.all([
       fetch("data/lines.json").then((r) => r.json()),
@@ -815,7 +1223,7 @@
     ]);
     LINES = linesResp.lines || [];
     WORDS = wordsResp.words || [];
-    DUR = Number(linesResp.duration || 60.04);
+    DUR = Number(linesResp.duration || 62.04);
     TARGETS = targetsResp;
     PAPER_BOXES = boxesResp;
 
@@ -823,6 +1231,14 @@
       document.fonts.ready,
       preloadImg("assets/papers/summary-misprint.jpg"),
       preloadImg("assets/papers/court-notice-sample.jpg"),
+      preloadImg("assets/app/01-home.png"),
+      preloadImg("assets/app/02-vouchers-full.png"),
+      preloadImg("assets/app/03-vouchers-after.png"),
+      preloadImg("assets/app/04-intake-empty.png"),
+      preloadImg("assets/app/05-intake-redacted.png"),
+      preloadImg("assets/app/06-ledger-intact.png"),
+      preloadImg("assets/app/07-ledger-tampered.png"),
+      preloadImg("assets/app/08-assistant-ask.png"),
       preloadImg("assets/app/09-brief-english-full.png"),
       preloadImg("assets/app/10-brief-bisaya-full.png"),
       preloadImg("assets/app/11-mobile-brief.png"),

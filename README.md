@@ -53,7 +53,7 @@ The refined logo models a stepped-roof barangay hall with twin mint pilasters, s
 - [Light horizontal logo (SVG)](public/brand/logo-horizontal.svg) and [Dark horizontal logo (SVG)](public/brand/logo-horizontal-dark.svg)
 - [Logo mark (SVG)](public/brand/logo-mark.svg) and [Transparent print emblem](brand/logo/svg/barangayforesight-mark-transparent.svg)
 - [3D Barangay Hall model (GLB)](brand/3d/barangay-hall.glb) and [Interactive animation studio](brand/animation-kit/preview.html)
-- [Rendered 16:9 promo video (MP4, 1920x1080, 60s, 19.20 MB)](video/promo-16x9/renders/BarangayForesight-Promo-16x9.mp4) and [Contact sheet](video/promo-16x9/review/contact-sheet.jpg)
+- [Rendered 16:9 promo video (MP4, 1920x1080, 62s, 21.91 MB)](video/promo-16x9/renders/BarangayForesight-Promo-16x9.mp4) and [Contact sheet](video/promo-16x9/review/contact-sheet.jpg)
 - [Local promo video skill](.agents/skills/saas-promo-motion/SKILL.md) and [Video script and storyboard](docs/MARKETING_AND_VIDEO_SCRIPT.md)
 
 ## Desktop UI showcase
