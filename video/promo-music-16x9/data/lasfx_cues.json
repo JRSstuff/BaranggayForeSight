@@ -112,205 +112,205 @@
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/swipe_up/swipe_slide_ui_right_v001.wav",
-      "frame": 848,
+      "frame": 825,
       "gain": 1.5,
       "note": "swipe_up"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/click/mouse_click_single_v001.wav",
-      "frame": 881,
+      "frame": 851,
       "gain": 4.0,
       "note": "click"
     },
     {
+      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/pop/pop_v002.wav",
+      "frame": 861,
+      "gain": 1.5,
+      "note": "pop"
+    },
+    {
+      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/pop/pop_v003.wav",
+      "frame": 865,
+      "gain": 1.5,
+      "note": "pop"
+    },
+    {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v001.wav",
-      "frame": 912,
+      "frame": 883,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v002.wav",
-      "frame": 915,
+      "frame": 885,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v003.wav",
-      "frame": 916,
+      "frame": 887,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v004.wav",
-      "frame": 918,
+      "frame": 888,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v005.wav",
-      "frame": 918,
+      "frame": 888,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v006.wav",
-      "frame": 919,
+      "frame": 889,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v001.wav",
-      "frame": 919,
+      "frame": 889,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v002.wav",
-      "frame": 920,
+      "frame": 890,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v003.wav",
-      "frame": 921,
+      "frame": 891,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v004.wav",
-      "frame": 923,
+      "frame": 892,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v005.wav",
-      "frame": 926,
+      "frame": 895,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/slider_tick/tick_v006.wav",
-      "frame": 938,
+      "frame": 906,
       "gain": 5.0,
       "note": "slider_tick"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/alert/wrong_buzzer_ui_soft_v001.wav",
-      "frame": 942,
+      "frame": 910,
       "gain": 2.0,
       "note": "alert"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/panel_in/swipe_slide_ui_up_in_v001.wav",
-      "frame": 977,
+      "frame": 947,
       "gain": 2.0,
       "note": "panel_in"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/swipe_up/swipe_slide_ui_right_v001.wav",
-      "frame": 1024,
+      "frame": 992,
       "gain": 1.5,
       "note": "swipe_up"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/click/mouse_click_single_v002.wav",
-      "frame": 1055,
+      "frame": 1021,
       "gain": 4.0,
       "note": "click"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/camera_shutter/camera_click_slr_full_v001.wav",
-      "frame": 1060,
+      "frame": 1028,
       "gain": 2.5,
       "note": "camera_shutter"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/scan/scifi_v001.wav",
-      "frame": 1075,
+      "frame": 1043,
       "gain": -1.5,
       "note": "scan"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/redact_snap/confirm_cancel_ui_cancel_v001.wav",
-      "frame": 1103,
+      "frame": 1071,
       "gain": 2.5,
       "note": "redact_snap"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/redact_snap/confirm_cancel_ui_cancel_v002.wav",
-      "frame": 1106,
+      "frame": 1074,
       "gain": 2.5,
       "note": "redact_snap"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/redact_snap/confirm_cancel_ui_cancel_v003.wav",
-      "frame": 1108,
+      "frame": 1076,
       "gain": 2.5,
       "note": "redact_snap"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/redact_snap/confirm_cancel_ui_cancel_v004.wav",
-      "frame": 1111,
+      "frame": 1079,
       "gain": 2.5,
       "note": "redact_snap"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/success/success_ding_ui_soft_v001.wav",
-      "frame": 1140,
+      "frame": 1110,
       "gain": 2.0,
       "note": "success"
     },
     {
-      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/msg_in/text_received_messenger_pop_ding_v001.wav",
-      "frame": 1195,
-      "gain": 2.0,
-      "note": "msg_in"
-    },
-    {
-      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/tab_click/mouse_click_trackpad_v001.wav",
-      "frame": 1210,
-      "gain": 4.5,
-      "note": "tab_click"
-    },
-    {
-      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/tab_click/mouse_click_trackpad_v002.wav",
-      "frame": 1232,
-      "gain": 4.5,
-      "note": "tab_click"
-    },
-    {
-      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/tab_click/mouse_click_trackpad_v003.wav",
-      "frame": 1253,
-      "gain": 4.5,
-      "note": "tab_click"
-    },
-    {
-      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/alert/wrong_buzzer_ui_soft_v001.wav",
-      "frame": 1254,
-      "gain": 2.0,
-      "note": "alert"
-    },
-    {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/swipe_up/swipe_slide_ui_right_v001.wav",
-      "frame": 1277,
+      "frame": 1157,
       "gain": 1.5,
       "note": "swipe_up"
     },
     {
+      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/pop/pop_v004.wav",
+      "frame": 1166,
+      "gain": 1.5,
+      "note": "pop"
+    },
+    {
+      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/pop/pop_v005.wav",
+      "frame": 1212,
+      "gain": 1.5,
+      "note": "pop"
+    },
+    {
+      "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/pop/pop_v001.wav",
+      "frame": 1253,
+      "gain": 1.5,
+      "note": "pop"
+    },
+    {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/click/mouse_click_single_v003.wav",
-      "frame": 1298,
+      "frame": 1297,
       "gain": 4.0,
       "note": "click"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/wipe_air/message_swoosh_short_air_v001.wav",
-      "frame": 1301,
+      "frame": 1300,
       "gain": 2.0,
       "note": "wipe_air"
     },
     {
       "file": "C:/Users/BeboyPC/Downloads/innovatehack/barangay-foresight/video/promo-16x9/sfx/sparkle/subtle_shimmer_ping_cloud_v001.wav",
-      "frame": 1309,
+      "frame": 1308,
       "gain": 2.0,
       "note": "sparkle"
     },

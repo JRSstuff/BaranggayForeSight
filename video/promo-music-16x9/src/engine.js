@@ -30,7 +30,7 @@
   let PAPER_BOXES = null;
   let DUR = 49.2;
   let BEAT = 60 / 84; // 0.7142857s
-  let DROP = 22.8571; // Exact 1:20.06 beat drop — APP FEATURES LAUNCH RIGHT HERE!
+  let DROP = 22.8571; // Exact 1:20.06 beat drop — APP FEATURES LAUNCH HERE!
   let BOOM = 45.0;    // Exact final impact boom
   let CAM3D = [];
   let IMPACTS = [];
@@ -69,6 +69,8 @@
   const elMisprintCallout = $("misprint-callout");
 
   const elBudget = $("budget-flow-stage");
+  const elBfLeft = $("bf-left-card");
+  const elBfRight = $("bf-right-card");
   const elBfBanner = $("bf-banner-pill");
   const elBfCapVal = $("bf-cap-val");
   const elBfSliderFill = $("bf-slider-fill");
@@ -77,7 +79,6 @@
   const elBfArrow = $("bf-arrow");
   const elBfPulse = $("bf-pulse");
   const elBfSigLabel = $("bf-sig-label");
-  const elBfRight = $("bf-right-card");
   const elBfCapLine = $("bf-cap-line");
   const elBfReqBar = $("bf-req-bar");
   const elBfStatusPill = $("bf-status-pill");
@@ -89,17 +90,15 @@
   const elRedactBadge = $("redact-badge");
 
   const elSeal = $("seal-chain-stage");
-
   const elAi = $("ai-chat-stage");
-  const elAiPill = $("ai-lang-pill");
-  const elAlEn = $("al-en"), elAlCeb = $("al-ceb"), elAlTl = $("al-tl");
-  const elAiUser = $("ai-user-bubble"), elAiBadge = $("ai-bot-badge"), elAiText = $("ai-bot-text");
-  const elAiFlag = $("ai-flag-card"), elAfTitle = $("af-title"), elAfDesc = $("af-desc");
 
   const elBrief = $("brief-stage");
   const elBriefCeb = $("brief-ceb");
   const elBriefFx = $("brief-fx");
   const ctxBriefFx = elBriefFx.getContext("2d");
+  const elBriefQ = $("brief-q-pill");
+  const elBqNum = $("bq-num");
+  const elBqTitle = $("bq-title");
   const elBriefCursor = $("brief-cursor"), elBriefRipple = $("brief-ripple");
   const elPhone = $("phone-frame"), elPhoneB = $("phone-b");
 
@@ -174,14 +173,16 @@
     };
   }
 
+  // Subtle camera shake ONLY on major payoff slams (NEVER bouncing every beat!)
   function impactShake(t) {
     let sx = 0, sy = 0;
     for (const imp of IMPACTS) {
+      if (!imp.amp) continue;
       const dt = t - imp.t;
-      if (dt >= 0 && dt <= 0.22) {
-        const amp = (imp.amp || 7) * Math.exp(-18 * dt);
-        sx += Math.sin(dt * 120) * amp;
-        sy += Math.cos(dt * 145) * amp * 0.7;
+      if (dt >= 0 && dt <= 0.18) {
+        const amp = imp.amp * Math.exp(-20 * dt);
+        sx += Math.sin(dt * 115) * amp;
+        sy += Math.cos(dt * 140) * amp * 0.65;
       }
     }
     return { sx, sy };
@@ -189,10 +190,8 @@
 
   function applyCam3D(c, t) {
     const sh = impactShake(t);
-    const bass = sampleEnergy(t, "bass");
-    // Gentle bass pulse during Act II drop (smooth, readable!)
-    const bassPulse = t >= DROP && t < BOOM ? Math.max(0, bass - 0.38) * 0.03 : 0;
-    const z = c.zoom * (1 + bassPulse);
+    // ZERO page zoom-bounce on beats! Smooth, steady, filmic dolly pull-outs only!
+    const z = c.zoom;
     const tx = (640 - c.fx) * z + c.ox + sh.sx;
     const ty = (400 - c.fy) * z + c.oy + sh.sy;
     elCam3D.style.transform =
@@ -200,7 +199,7 @@
       `rotateZ(${c.rz.toFixed(3)}deg) rotateX(${c.rx.toFixed(3)}deg) rotateY(${c.ry.toFixed(3)}deg) ` +
       `scale(${z.toFixed(4)})`;
 
-    // Unified dark civic charcoal during Bar 5..8 AND Finale (NO sudden jarring green wall!)
+    const bass = sampleEnergy(t, "bass");
     const inDark = (t >= b(16) && t < DROP) || t >= BOOM;
     elGround.style.background = inDark ? "#0E1715" : "#F6F7F4";
     ctxBg.clearRect(0, 0, W, H);
@@ -209,14 +208,14 @@
       const cx = W / 2, cy = H / 2;
       const lead = sampleEnergy(t, "lead");
       for (let ring = 0; ring < 5; ring++) {
-        const phase = ((t - b(16)) * 0.48 + ring * 0.20) % 1;
+        const phase = ((t - b(16)) * 0.45 + ring * 0.20) % 1;
         const tight = t < DROP ? RAMP_GLIDE(OM.seg(t, b(28), DROP)) : 0;
-        const r = OM.lerp(130 + phase * 820, 140 + ring * 55, tight) + bass * 22;
-        const alpha = (1 - phase) * (0.24 + bass * 0.18 + lead * 0.10);
+        const r = OM.lerp(130 + phase * 820, 145 + ring * 55, tight) + bass * 20;
+        const alpha = (1 - phase) * (0.24 + bass * 0.16 + lead * 0.10);
         ctxBg.strokeStyle = ring % 2 === 0
           ? `rgba(185, 239, 230, ${alpha.toFixed(3)})`
           : `rgba(217, 155, 38, ${(alpha * 0.65).toFixed(3)})`;
-        ctxBg.lineWidth = 2.0 + bass * 2.0;
+        ctxBg.lineWidth = 2.0 + bass * 1.8;
         ctxBg.beginPath();
         ctxBg.arc(cx, cy, Math.max(10, r), 0, Math.PI * 2);
         ctxBg.stroke();
@@ -259,10 +258,10 @@
     });
   }
 
-  function drawMarker(ctx, rect, t, t0, t1, color, alpha = 0.25) {
-    if (t < t0 || t > t1 + 0.24) return;
-    const k = RAMP_SILK(OM.seg(t, t0, t0 + 0.24));
-    const fade = 1 - OM.seg(t, t1, t1 + 0.24);
+  function drawMarker(ctx, rect, t, t0, t1, color, alpha = 0.26) {
+    if (t < t0 || t > t1 + 0.28) return;
+    const k = RAMP_SILK(OM.seg(t, t0, t0 + 0.28));
+    const fade = 1 - OM.seg(t, t1, t1 + 0.28);
     ctx.save();
     ctx.globalAlpha = alpha * fade;
     ctx.fillStyle = color;
@@ -273,72 +272,69 @@
   }
 
   function buildTimeline() {
-    // Beat-locked Impact Frames — 1:20 DROP launches the REAL APP FEATURES!
+    // Clean, motivated impacts (NO constant jitter!)
     IMPACTS = [
-      { t: b(10), color: "#BA1A1A", alpha: 0.24, amp: 7, ring: true },       // 7.14s Audit nightmare
-      { t: b(16), color: "#0D5C54", alpha: 0.20, amp: 5, ring: true },       // 11.43s Dark radar shift
-      { t: DROP, color: "#B9EFE6", alpha: 0.34, amp: 10, ring: true },       // 22.86s 1:20 DROP -> APP LAUNCHES!!
-      { t: b(44), color: "#BA1A1A", alpha: 0.28, amp: 9, ring: true },       // 31.43s -₱15,000 Short!
-      { t: b(49.5), color: "#FFFFFF", alpha: 0.56, amp: 5, ring: false },    // 35.36s DSLR Shutter Flash!
-      { t: b(51.5) + 0.36, color: "#BA1A1A", alpha: 0.28, amp: 8, ring: true }, // 37.14s REDACTED Stamp!
-      { t: b(58.5), color: "#BA1A1A", alpha: 0.22, amp: 6, ring: true },     // 41.79s AI Flag card!
-      { t: BOOM, color: "#B9EFE6", alpha: 0.28, amp: 8, ring: true },        // 45.00s Final Boom!
+      { t: b(10), color: "#BA1A1A", alpha: 0.22, amp: 5, ring: true },
+      { t: DROP, color: "#B9EFE6", alpha: 0.28, amp: 6, ring: true },
+      { t: b(42.5), color: "#BA1A1A", alpha: 0.24, amp: 6, ring: true },     // 30.36s -₱15,000 Short!
+      { t: b(48.0), color: "#FFFFFF", alpha: 0.54, amp: 4, ring: false },    // 34.29s DSLR Shutter Flash!
+      { t: b(50.0) + 0.36, color: "#BA1A1A", alpha: 0.24, amp: 6, ring: true }, // 36.07s REDACTED Stamp!
+      { t: BOOM, color: "#B9EFE6", alpha: 0.24, amp: 5, ring: true },        // 45.00s Final Boom!
     ];
 
-    // UNHURRIED, READABLE 4-FEATURE SHOWCASE AFTER 1:20 DROP!
-    // Every single important feature gets ~5.0-5.7s with a FULL 1.0-1.4s calm readable hold!
+    // CONTINUOUS SLOW CINEMATIC PULL-OUTS WHILE SHOWING EVERY FEATURE (NEVER STATIC, NEVER BOUNCY!)
+    // Feature 1: Home Radar (22.86 -> 27.60s)
+    // Feature 2: Mid-Year Budget Cut (27.60 -> 33.10s)
+    // Feature 3: RA 10173 Photo Redaction (33.10 -> 38.60s)
+    // Feature 4: FULL 3-Question Council Brief (Q1 Happening -> Q2 Next -> Q3 Do Now) + Bisaya + Mobile (38.60 -> 45.00s = 6.40s!)
     CAM3D = [
-      // Act I Bar 2-3: Paper misprint right 2/3 macro sweep
+      // Act I Bar 2-3: Paper misprint right 2/3 macro glide
       { t: 0.0, fx: 640, fy: 440, zoom: 1.0, rx: 6, ry: 11, rz: 1.8 },
-      { t: b(4), fx: 650, fy: 460, zoom: 1.30, rx: 6, ry: 11, rz: 1.8, curve: RAMP_GLIDE },
-      { t: b(8), fx: 690, fy: 540, zoom: 1.60, rx: 5, ry: 9, rz: 1.4, curve: RAMP_GLIDE },
+      { t: b(4), fx: 650, fy: 460, zoom: 1.32, rx: 6, ry: 11, rz: 1.8, curve: RAMP_GLIDE },
+      { t: b(8), fx: 690, fy: 540, zoom: 1.62, rx: 5, ry: 9, rz: 1.4, curve: RAMP_GLIDE },
       { t: b(10), fx: 725, fy: 625, zoom: 2.12, rx: 4, ry: 7, rz: 1.1, curve: RAMP_SILK },
       { t: b(12), fx: 640, fy: 400, zoom: 1.0, rx: 0, ry: 0, rz: 0, curve: RAMP_GLIDE },
 
-      // FEATURE 1 — Bars 9-10 (22.86 -> 28.57s, 5.71s): 1:20 DROP INTO REAL HOME RADAR!
-      // 22.86 -> 24.4s: 3 KPI cards land 1:1 into Home + 1.1s calm full-dashboard hold!
-      { t: DROP, fx: 640, fy: 400, zoom: 1.08, rx: 4, ry: -8, rz: -1.2 },
-      { t: b(34.2), fx: 640, fy: 365, zoom: 1.16, rx: 4, ry: -7, rz: -1.1, curve: RAMP_GLIDE },
-      // 24.5 -> 26.8s: Smooth zoom onto crimson Urgent over-budget card + FULL 1.2s CALM HOLD!
-      { t: b(35.0), fx: 600, fy: 575, zoom: 1.98, rx: 3, ry: -6, rz: -0.9, curve: RAMP_SILK },
-      { t: b(36.8), fx: 600, fy: 575, zoom: 2.02, rx: 3, ry: -6, rz: -0.9, curve: RAMP_GLIDE },
-      // 26.8 -> 28.4s: Smooth glide down to High misprint card + 1.0s CALM HOLD!
-      { t: b(37.6), fx: 600, fy: 740, zoom: 1.98, rx: 3, ry: -5, rz: -0.8, curve: RAMP_GLIDE },
-      { t: b(39.4), fx: 600, fy: 740, zoom: 2.00, rx: 3, ry: -5, rz: -0.8, curve: RAMP_GLIDE },
+      // FEATURE 1 (22.86 -> 27.60s): 1:20 DROP -> 3 KPI cards land -> SLOW PULL-OUT on Home & Urgent/High!
+      { t: DROP, fx: 640, fy: 390, zoom: 1.20, rx: 4, ry: -8, rz: -1.2 },
+      { t: b(34.2), fx: 640, fy: 375, zoom: 1.08, rx: 4, ry: -7, rz: -1.0, curve: RAMP_GLIDE }, // slow pull-out!
+      { t: b(35.0), fx: 600, fy: 575, zoom: 2.10, rx: 3, ry: -6, rz: -0.9, curve: RAMP_SILK },
+      { t: b(36.7), fx: 600, fy: 585, zoom: 1.90, rx: 3, ry: -5, rz: -0.7, curve: RAMP_GLIDE }, // slow pull-out while reading Urgent!
+      { t: b(37.4), fx: 600, fy: 740, zoom: 2.04, rx: 3, ry: -5, rz: -0.7, curve: RAMP_GLIDE },
+      { t: b(38.4), fx: 600, fy: 740, zoom: 1.88, rx: 3, ry: -4, rz: -0.6, curve: RAMP_GLIDE }, // slow pull-out while reading High!
 
-      // FEATURE 2 — Bars 11-12 (28.57 -> 34.29s, 5.71s): LIVE MID-YEAR BUDGET CUT!
-      // 28.57 -> 29.7s: Lateral slide into Budget -> 2.45x macro click Edit laptop budget!
-      { t: b(40.3), fx: 1065, fy: 292, zoom: 2.40, rx: 2, ry: 5, rz: 0.7, curve: RAMP_GLIDE },
-      { t: b(41.2), fx: 1065, fy: 292, zoom: 2.42, rx: 2, ry: 5, rz: 0.7 },
-      // 29.7 -> 32.55s: Centered Slider cuts ₱80k -> ₱65k + -₱15k SLAM + FULL 1.1s CALM HOLD!
-      { t: b(41.9), fx: 640, fy: 400, zoom: 1.15, rx: 2, ry: 5, rz: 0.7, curve: RAMP_GLIDE },
-      { t: b(44.2), fx: 645, fy: 400, zoom: 1.18, rx: 2, ry: 6, rz: 0.8, curve: RAMP_SILK },
-      { t: b(45.4), fx: 645, fy: 400, zoom: 1.19, rx: 2, ry: 6, rz: 0.8 },
-      // 32.55 -> 34.29s: Compresses onto REAL flagged laptop row + FULL 1.2s CALM HOLD!
-      { t: b(46.0), fx: 755, fy: 690, zoom: 1.94, rx: 3, ry: 6, rz: 0.9, curve: RAMP_GLIDE },
-      { t: b(47.6), fx: 760, fy: 690, zoom: 1.98, rx: 3, ry: 6, rz: 0.9, curve: RAMP_GLIDE },
+      // FEATURE 2 (27.60 -> 33.10s): Budget -> Edit laptop budget click -> Building Slider -> SLOW PULL-OUT on -₱15k & real flagged row!
+      { t: b(39.1), fx: 1065, fy: 292, zoom: 2.46, rx: 2, ry: 5, rz: 0.7, curve: RAMP_GLIDE },
+      { t: b(39.9), fx: 1065, fy: 292, zoom: 2.34, rx: 2, ry: 5, rz: 0.7, curve: RAMP_GLIDE },
+      { t: b(40.5), fx: 640, fy: 400, zoom: 1.24, rx: 2, ry: 5, rz: 0.7, curve: RAMP_SILK },
+      { t: b(44.0), fx: 640, fy: 400, zoom: 1.13, rx: 2, ry: 4, rz: 0.5, curve: RAMP_GLIDE }, // smooth slow pull-out across slider & -₱15k hold!
+      { t: b(44.6), fx: 755, fy: 690, zoom: 2.06, rx: 3, ry: 6, rz: 0.9, curve: RAMP_SILK },
+      { t: b(46.2), fx: 755, fy: 690, zoom: 1.86, rx: 3, ry: 5, rz: 0.7, curve: RAMP_GLIDE }, // smooth slow pull-out while reading real flagged row!
 
-      // FEATURE 3 — Bars 13-14 (34.29 -> 40.00s, 5.71s): RA 10173 AUTO-REDACTION!
-      // 34.29 -> 35.35s: Lateral slide into Intake -> 2.05x macro click Drop a photo!
-      { t: b(48.3), fx: 495, fy: 418, zoom: 2.02, rx: 2, ry: -4, rz: -0.5, curve: RAMP_GLIDE },
-      { t: b(49.4), fx: 495, fy: 418, zoom: 2.06, rx: 2, ry: -4, rz: -0.5 },
-      // 35.35 -> 37.85s: Real court notice macro scan + 4-snap REDACTED + FULL 1.0s CALM HOLD!
-      { t: b(50.2), fx: 640, fy: 262, zoom: 1.96, rx: 2, ry: 4, rz: 0.6, curve: RAMP_GLIDE },
-      { t: b(52.8), fx: 640, fy: 260, zoom: 2.04, rx: 2, ry: 5, rz: 0.7, curve: RAMP_SILK },
-      // 37.85 -> 40.00s: Lifts away into REAL 05-intake-redacted Personal info hidden + FULL 1.4s CALM HOLD!
-      { t: b(53.6), fx: 845, fy: 265, zoom: 1.72, rx: 3, ry: -5, rz: -0.7, curve: RAMP_GLIDE },
-      { t: b(55.5), fx: 850, fy: 265, zoom: 1.76, rx: 3, ry: -5, rz: -0.7, curve: RAMP_GLIDE },
+      // FEATURE 3 (33.10 -> 38.60s): Add paper -> Drop click -> Court Notice 4-snap REDACTED -> SLOW PULL-OUT on Personal info hidden!
+      { t: b(46.8), fx: 495, fy: 418, zoom: 2.12, rx: 2, ry: -4, rz: -0.5, curve: RAMP_GLIDE },
+      { t: b(47.8), fx: 495, fy: 418, zoom: 1.98, rx: 2, ry: -4, rz: -0.5, curve: RAMP_GLIDE },
+      { t: b(48.6), fx: 640, fy: 262, zoom: 2.10, rx: 2, ry: 4, rz: 0.6, curve: RAMP_SILK },
+      { t: b(51.4), fx: 640, fy: 266, zoom: 1.90, rx: 2, ry: 3, rz: 0.4, curve: RAMP_GLIDE }, // smooth slow pull-out across scan & REDACTED hold!
+      { t: b(52.1), fx: 845, fy: 265, zoom: 1.84, rx: 3, ry: -5, rz: -0.7, curve: RAMP_SILK },
+      { t: b(53.8), fx: 845, fy: 265, zoom: 1.64, rx: 3, ry: -4, rz: -0.5, curve: RAMP_GLIDE }, // smooth slow pull-out while reading Personal info hidden!
 
-      // FEATURE 4 — Bars 15-16 (40.00 -> 45.00s, 5.00s): TRILINGUAL AI + 1-PAGE A4 BRIEF & MOBILE!
-      // 40.00 -> 42.50s: Lateral slide into Assistant -> calm EN -> CEB -> TL + Flag + 1.0s CALM HOLD!
-      { t: b(56.3), fx: 640, fy: 400, zoom: 1.15, rx: 2, ry: 5, rz: 0.7, curve: RAMP_GLIDE },
-      { t: b(59.2), fx: 640, fy: 412, zoom: 1.18, rx: 2, ry: 5, rz: 0.7, curve: RAMP_SILK },
-      // 42.50 -> 45.00s: Lateral slide into 1-page A4 Brief -> Bisaya ink-wipe + Mobile Phone + 1.4s CALM HOLD!
-      { t: b(59.8), fx: 930, fy: 495, zoom: 0.88, rx: 4, ry: 6, rz: 1.2, curve: RAMP_GLIDE },
-      { t: BOOM, fx: 960, fy: 500, zoom: 0.92, rx: 4, ry: 7, rz: 1.3, curve: RAMP_SILK },
+      // FEATURE 4 (38.60 -> 45.00s, FULL 6.40 SECONDS!): 1-PAGE 3-QUESTION COUNCIL BRIEF + BISAYA + MOBILE!
+      // Q1: 1. What is happening? (38.60 -> 40.25s) — macro diagonal + slow pull-out!
+      { t: b(54.4), fx: 745, fy: 515, zoom: 1.84, rx: 9, ry: -12, rz: -2.2, curve: RAMP_SILK },
+      { t: b(56.2), fx: 745, fy: 525, zoom: 1.68, rx: 9, ry: -11, rz: -2.0, curve: RAMP_GLIDE },
+      // Q2: 2. What might happen next? (40.25 -> 41.60s) — glide down + slow pull-out!
+      { t: b(56.7), fx: 750, fy: 705, zoom: 1.82, rx: 8, ry: -11, rz: -1.9, curve: RAMP_SILK },
+      { t: b(58.1), fx: 750, fy: 715, zoom: 1.66, rx: 8, ry: -10, rz: -1.7, curve: RAMP_GLIDE },
+      // Q3: 3. What should we do now? (41.60 -> 42.95s) — glide down + slow pull-out!
+      { t: b(58.6), fx: 750, fy: 910, zoom: 1.80, rx: 7, ry: -10, rz: -1.6, curve: RAMP_SILK },
+      { t: b(60.0), fx: 750, fy: 920, zoom: 1.64, rx: 7, ry: -9, rz: -1.4, curve: RAMP_GLIDE },
+      // Pull out cleanly to reveal Bisaya tap + Real Mobile Phone side by side (42.95 -> 45.00s) — continuous slow pull-out!
+      { t: b(60.6), fx: 930, fy: 495, zoom: 0.96, rx: 4, ry: 6, rz: 1.2, curve: RAMP_SILK },
+      { t: BOOM, fx: 950, fy: 500, zoom: 0.86, rx: 4, ry: 7, rz: 1.3, curve: RAMP_GLIDE },
     ];
 
-    // Frame-locked la-sfx-skill foley synced to the new unhurried timeline!
+    // Frame-locked la-sfx-skill foley synced to the new 3-question Brief timeline!
     CUES = [
       { t: 0.05, type: "pop" },
       { t: b(2), type: "pop" },
@@ -353,41 +349,45 @@
       { t: b(20), type: "pop" },
       { t: b(21), type: "pop" },
       { t: b(22), type: "pop" },
-      // Logo reveal BEFORE 1:20 (Bar 8: b(28) logo, b(29) Barangay, b(30) Foresight!)
+      // Logo reveal BEFORE 1:20
       { t: b(28), type: "logo_sting" },
       { t: b(29), type: "pop" },
       { t: b(30), type: "pop" },
-      // 1:20 DROP launches REAL APP FEATURES!
+      // 1:20 DROP launches REAL APP!
       { t: DROP, type: "swipe_up" },
       { t: b(35.0), type: "alert" },
-      { t: b(39.6), type: "swipe_up" },
-      { t: b(41.15), type: "click" },
-      { t: b(44.0), type: "alert" },
-      { t: b(45.6), type: "panel_in" },
-      { t: b(47.8), type: "swipe_up" },
-      { t: b(49.25), type: "click" },
-      { t: b(49.5), type: "camera_shutter" },
-      { t: b(50.2), type: "scan" },
-      { t: b(51.5) + 0.00, type: "redact_snap" },
-      { t: b(51.5) + 0.09, type: "redact_snap" },
-      { t: b(51.5) + 0.18, type: "redact_snap" },
-      { t: b(51.5) + 0.27, type: "redact_snap" },
-      { t: b(53.2), type: "success" },
-      { t: b(55.8), type: "msg_in" },
-      { t: b(56.5), type: "tab_click" },
-      { t: b(57.5), type: "tab_click" },
-      { t: b(58.5), type: "tab_click" },
-      { t: b(58.55), type: "alert" },
-      { t: b(59.6), type: "swipe_up" },
-      { t: b(60.6), type: "click" },
-      { t: b(60.75), type: "wipe_air" },
-      { t: b(61.1), type: "sparkle" },
+      // Feature 2: Budget
+      { t: b(38.5), type: "swipe_up" },
+      { t: b(39.75), type: "click" },
+      { t: b(40.2), type: "pop" },
+      { t: b(40.4), type: "pop" },
+      { t: b(42.5), type: "alert" },
+      { t: b(44.2), type: "panel_in" },
+      // Feature 3: Redaction
+      { t: b(46.3), type: "swipe_up" },
+      { t: b(47.65), type: "click" },
+      { t: b(48.0), type: "camera_shutter" },
+      { t: b(48.7), type: "scan" },
+      { t: b(50.0) + 0.00, type: "redact_snap" },
+      { t: b(50.0) + 0.09, type: "redact_snap" },
+      { t: b(50.0) + 0.18, type: "redact_snap" },
+      { t: b(50.0) + 0.27, type: "redact_snap" },
+      { t: b(51.8), type: "success" },
+      // Feature 4: 3-Question Council Brief (Q1, Q2, Q3) + Bisaya + Mobile!
+      { t: b(54.0), type: "swipe_up" },
+      { t: b(54.45), type: "pop" },
+      { t: b(56.60), type: "pop" },
+      { t: b(58.50), type: "pop" },
+      { t: b(60.55), type: "click" },
+      { t: b(60.70), type: "wipe_air" },
+      { t: b(61.05), type: "sparkle" },
+      // Finale
       { t: BOOM, type: "logo_sting" },
       { t: BOOM + 1.2, type: "chime" },
     ];
-    // 12 crisp mechanical slider ticks synced to Bar 11-12 slider cut (b(42.0) -> b(43.8))!
+    // 12 crisp mechanical slider ticks synced to Feature 2 slider cut (b(40.7) -> b(42.3))!
     for (let step = 1; step <= 12; step++) {
-      const ts = findCurveTime(b(42.0), b(43.8), step / 12, RAMP_WHIP);
+      const ts = findCurveTime(b(40.7), b(42.3), step / 12, RAMP_WHIP);
       CUES.push({ t: Number(ts.toFixed(4)), type: "slider_tick", step });
     }
     CUES.sort((a, b2) => a.t - b2.t);
@@ -418,17 +418,14 @@
     } else elRip.style.display = "none";
   }
 
-  // ACT I PURE TYPOGRAPHY + LOGO REVEAL ON DARK CHARCOAL BEFORE 1:20 DROP (0.00 -> 22.86s)!
   function renderActOne(t) {
     elHeroLayer.style.display = "none";
     elSplitLayer.style.display = "none";
     elPillars.style.display = "none";
     elMisprint.style.display = "none";
     elMorph.style.display = "none";
-
     if (t >= DROP) return;
 
-    // Bar 1 (0.00 -> 2.86s): "42,000+ / barangays."
     if (t < b(4)) {
       elHeroLayer.style.display = "flex";
       const exit = RAMP_GLIDE(OM.seg(t, b(3.55), b(4)));
@@ -450,7 +447,6 @@
     }
     elHeroStar.style.display = "none";
 
-    // Bar 2-3 (2.86 -> 8.57s): Rule-of-Thirds Split + Real Paper Macro + Audit Nightmare!
     if (t >= b(4) && t < b(12)) {
       elSplitLayer.style.display = "flex";
       const exit = RAMP_GLIDE(OM.seg(t, b(11.45), b(12)));
@@ -502,7 +498,6 @@
       return;
     }
 
-    // Bar 4 (8.57 -> 11.43s): Staccato beat-locked word pops ("Catch" / "mistakes" / "before" / "anyone signs.")
     if (t >= b(12) && t < b(16)) {
       elHeroLayer.style.display = "flex";
       const exit = RAMP_GLIDE(OM.seg(t, b(15.65), b(16)));
@@ -510,7 +505,7 @@
       const beatIdx = Math.min(3, Math.floor((t - b(12)) / BEAT));
       const local = (t - (b(12) + beatIdx * BEAT)) / BEAT;
       const punch = OM.spring(local * BEAT, 0.62, 24);
-      elHeroType.style.transform = `scale(${OM.lerp(1.22, 1.0, punch).toFixed(3)})`;
+      elHeroType.style.transform = `scale(${OM.lerp(1.20, 1.0, punch).toFixed(3)})`;
       const seq = [
         `<span class="ht-line">Catch</span>`,
         `<span class="ht-line accent">mistakes</span>`,
@@ -521,13 +516,11 @@
       return;
     }
 
-    // Bar 5 (11.43 -> 14.29s): Dark civic charcoal + radar rings + "One calm / financial radar."
     if (t >= b(16) && t < b(20)) {
       elHeroLayer.style.display = "flex";
       const exit = RAMP_GLIDE(OM.seg(t, b(19.65), b(20)));
       elHeroLayer.style.opacity = String(1 - exit);
-      const bass = sampleEnergy(t, "bass");
-      elHeroType.style.transform = `scale(${(1 + bass * 0.04).toFixed(3)})`;
+      elHeroType.style.transform = `scale(${OM.lerp(1.03, 0.98, OM.seg(t, b(16), b(20))).toFixed(3)})`;
       const r1 = OM.wordRise(t, b(16), { dist: 28, s0: 0.90 });
       const r2 = OM.wordRise(t, b(18), { dist: 28, s0: 0.90 });
       elHeroType.innerHTML =
@@ -536,12 +529,11 @@
       return;
     }
 
-    // Bar 6 (14.29 -> 17.14s): Checkmark pillars on dark charcoal!
     if (t >= b(20) && t < b(24)) {
       elPillars.style.display = "flex";
       const exit = RAMP_GLIDE(OM.seg(t, b(23.75), b(24)));
       elPillars.style.opacity = String(1 - exit);
-      elPillars.style.transform = `scale(${OM.lerp(1.0, 0.90, exit).toFixed(3)})`;
+      elPillars.style.transform = `scale(${OM.lerp(1.0, 0.92, exit).toFixed(3)})`;
       ["pr-1", "pr-2", "pr-3"].forEach((id, i) => {
         const el = $(id);
         const ts = b(20 + i);
@@ -555,13 +547,11 @@
       return;
     }
 
-    // Bar 7 (17.14 -> 20.00s): "Clear numbers. / Zero blind spots." -> "Meet" seamlessly into logo on Bar 8 (BEFORE 1:20!)
     if (t >= b(24) && t < b(28.05)) {
       elHeroLayer.style.display = "flex";
       const exit = RAMP_GLIDE(OM.seg(t, b(27.65), b(28.05)));
       elHeroLayer.style.opacity = String(1 - exit);
-      const bass = sampleEnergy(t, "bass");
-      elHeroType.style.transform = `scale(${(1 + bass * 0.04).toFixed(3)})`;
+      elHeroType.style.transform = `scale(${OM.lerp(1.03, 0.98, OM.seg(t, b(24), b(28))).toFixed(3)})`;
       if (t < b(26.6)) {
         const r1 = OM.wordRise(t, b(24), { dist: 28, s0: 0.90 });
         const r2 = OM.wordRise(t, b(25), { dist: 28, s0: 0.90 });
@@ -575,12 +565,10 @@
     }
   }
 
-  // LOGO REVEAL ON UNIFIED DARK CHARCOAL BEFORE 1:20 (Bar 8: b(28) -> DROP) + 1:20 DROP INTO REAL APP!
-  // NO abrupt green wall covering the screen! Text pops cleanly in sync with the beats!
   function renderBrandAndFan(t) {
     ctxDot.clearRect(0, 0, W, H);
 
-    // 3 KPI cards explode straight out of the logo ON THE EXACT 1:20 DROP and land 1:1 into real 01-home.png!
+    // 3 KPI cards build out of logo ON THE 1:20 DROP and land 1:1 into real 01-home.png!
     if (t >= DROP && t <= b(34.3)) {
       elFanCards.style.display = "block";
       const kBurst = RAMP_SILK(OM.seg(t, DROP, DROP + 0.55));
@@ -602,29 +590,20 @@
       });
     } else elFanCards.style.display = "none";
 
-    // Bar 8 Pre-Drop Brand Reveal (20.00 -> 22.86s, RIGHT ON #0E1715 — ZERO green wall!)
     const inPreDrop = t >= b(27.8) && t < DROP + 0.22;
-    const inFinale = t >= BOOM - 0.28;
-    if (!inPreDrop && !inFinale) {
-      elTeal.style.display = "none";
-      elTeal.className = "";
-      return;
-    }
+    const inFinale = t >= BOOM - 0.30;
+    if (!inPreDrop && !inFinale) { elTeal.style.display = "none"; elTeal.className = ""; return; }
 
     elTeal.style.display = "flex";
     const bfB = elTealWord.querySelector(".bf-b");
     const bfF = elTealWord.querySelector(".bf-f");
 
     if (inPreDrop) {
-      elTeal.className = ""; // Transparent over unified #0E1715 radar stage!
+      elTeal.className = "";
       const exitDrop = RAMP_WHIP(OM.seg(t, DROP - 0.06, DROP + 0.22));
       elTeal.style.opacity = String(1 - exitDrop);
-      elTeal.style.transform = `scale(${OM.lerp(1.0, 1.45, exitDrop).toFixed(3)})`;
-
-      // Logo builds cleanly on b(28) (20.00s)
+      elTeal.style.transform = `scale(${OM.lerp(1.0, 1.42, exitDrop).toFixed(3)})`;
       BRAND.animateLogo(elTealMark, Math.max(0, t - b(28)));
-
-      // Beat-synced popping text: "Barangay" pops on b(29), "Foresight" pops on b(30), tagline pops on b(31)!
       const p1 = OM.spring(t - b(29), 0.62, 24);
       const p2 = OM.spring(t - b(30), 0.62, 24);
       const p3 = OM.spring(t - b(31), 0.66, 20);
@@ -636,9 +615,8 @@
       elTealTag.style.opacity = t >= b(31) ? Math.min(1, p3 * 2.5).toFixed(3) : "0";
       elTealCredit.style.display = "none";
     } else {
-      // Smooth fade into dark #0E1715 Finale (NO harsh green wall!)
       elTeal.className = "finale-bg";
-      const kIn = RAMP_GLIDE(OM.seg(t, BOOM - 0.28, BOOM + 0.14));
+      const kIn = RAMP_GLIDE(OM.seg(t, BOOM - 0.30, BOOM + 0.14));
       elTeal.style.opacity = kIn.toFixed(3);
       elTeal.style.transform = "scale(1)";
       BRAND.animateLogo(elTealMark, Math.max(0, t - (BOOM - 0.04)));
@@ -655,7 +633,7 @@
     }
   }
 
-  // ACT II REAL APP STAGE (22.86s -> 45.00s): 4 HERO FEATURES WITH FULL 1.0-1.4s CALM READABLE HOLDS!
+  // ACT II REAL APP STAGE: Beat-reactive highlight glow (NEVER bouncing the whole page!)
   function renderAppStage(t) {
     let showA = false, srcA = "", blurPx = 0, scrimOp = 0, ax = 0;
     let showNext = false, nextSrc = "", nx = 1380;
@@ -665,67 +643,55 @@
       if (o > 0.01) { spot = box; spotOp = o; }
     };
 
-    // FEATURE 1 (22.86 -> 28.57s): 1:20 DROP INTO REAL HOME RADAR -> Urgent (1.2s hold) -> High (1.0s hold) -> lateral slide to Budget!
-    if (t >= DROP && t < b(40.15)) {
+    // Feature 1: Home Radar -> lateral slide to Budget at b(38.45)
+    if (t >= DROP && t < b(38.95)) {
       showA = true;
       srcA = "assets/app/01-home.png";
       elAppFrame.style.opacity = RAMP_SILK(OM.seg(t, DROP, DROP + 0.45)).toFixed(3);
-      pickSpot(BOX.homeUrgent, b(34.9), b(37.0));
-      pickSpot(BOX.homeHigh, b(37.5), b(39.5));
-      if (t >= b(39.65)) {
-        const sk = RAMP_GLIDE(OM.seg(t, b(39.65), b(40.15)));
+      pickSpot(BOX.homeUrgent, b(34.9), b(36.9));
+      pickSpot(BOX.homeHigh, b(37.3), b(38.45));
+      if (t >= b(38.45)) {
+        const sk = RAMP_GLIDE(OM.seg(t, b(38.45), b(38.95)));
         ax = -sk * 1360; showNext = true; nextSrc = "assets/app/02-vouchers-full.png"; nx = (1 - sk) * 1360;
       }
     }
-    // FEATURE 2 (28.57 -> 34.29s): REAL BUDGET -> Edit laptop budget click -> Slider (-₱15k + 1.1s hold) -> REAL Flagged Row (1.2s hold) -> slide to Intake!
-    else if (t >= b(40.15) && t < b(48.15)) {
+    // Feature 2: Budget -> Edit click -> Building Slider -> Flagged Row -> lateral slide to Intake at b(46.25)
+    else if (t >= b(38.95) && t < b(46.75)) {
       showA = true;
       elAppFrame.style.opacity = "1";
-      if (t < b(45.65)) {
+      if (t < b(44.25)) {
         srcA = "assets/app/02-vouchers-full.png";
-        const bp = RAMP_SILK(OM.seg(t, b(41.45), b(41.80)));
+        const bp = RAMP_SILK(OM.seg(t, b(40.05), b(40.40)));
         blurPx = bp * 8; scrimOp = bp * 0.32;
-        pickSpot(BOX.editLaptop, b(40.25), b(41.55));
+        pickSpot(BOX.editLaptop, b(39.0), b(40.15));
       } else {
         srcA = "assets/app/03-vouchers-after.png";
-        const unb = 1 - RAMP_SILK(OM.seg(t, b(45.65), b(46.00)));
+        const unb = 1 - RAMP_SILK(OM.seg(t, b(44.25), b(44.60)));
         blurPx = unb * 7; scrimOp = unb * 0.24;
-        pickSpot(BOX.laptopRow, b(45.95), b(47.65));
+        pickSpot(BOX.laptopRow, b(44.55), b(46.25));
       }
-      if (t >= b(47.65)) {
-        const sk = RAMP_GLIDE(OM.seg(t, b(47.65), b(48.15)));
+      if (t >= b(46.25)) {
+        const sk = RAMP_GLIDE(OM.seg(t, b(46.25), b(46.75)));
         ax = -sk * 1360; showNext = true; nextSrc = "assets/app/04-intake-empty.png"; nx = (1 - sk) * 1360;
       }
     }
-    // FEATURE 3 (34.29 -> 40.00s): REAL INTAKE -> Drop click -> Court Notice 4-snap REDACTED (1.0s hold) -> REAL Personal info hidden (1.4s hold) -> slide to Assistant!
-    else if (t >= b(48.15) && t < b(56.15)) {
+    // Feature 3: Intake -> Drop click -> Court Notice REDACTED -> Personal info hidden -> lateral slide to Brief at b(53.95)!
+    else if (t >= b(46.75) && t < b(54.45)) {
       showA = true;
       elAppFrame.style.opacity = "1";
-      if (t < b(53.15)) {
+      if (t < b(51.70)) {
         srcA = "assets/app/04-intake-empty.png";
-        const bp = RAMP_SILK(OM.seg(t, b(49.45), b(49.80)));
+        const bp = RAMP_SILK(OM.seg(t, b(47.95), b(48.30)));
         blurPx = bp * 7.5; scrimOp = bp * 0.28;
-        pickSpot(BOX.dropZone, b(48.25), b(49.50));
+        pickSpot(BOX.dropZone, b(46.85), b(48.0));
       } else {
         srcA = "assets/app/05-intake-redacted.png";
-        const unb = 1 - RAMP_SILK(OM.seg(t, b(53.15), b(53.55)));
+        const unb = 1 - RAMP_SILK(OM.seg(t, b(51.70), b(52.10)));
         blurPx = unb * 5; scrimOp = unb * 0.20;
-        pickSpot(BOX.intakeMint, b(53.45), b(55.60));
+        pickSpot(BOX.intakeMint, b(52.00), b(53.90));
       }
-      if (t >= b(55.65)) {
-        const sk = RAMP_GLIDE(OM.seg(t, b(55.65), b(56.15)));
-        ax = -sk * 1360; showNext = true; nextSrc = "assets/app/08-assistant-ask.png"; nx = (1 - sk) * 1360;
-      }
-    }
-    // FEATURE 4a (40.00 -> 42.50s): REAL ASSISTANT -> Trilingual Switch -> lateral slide to Brief!
-    else if (t >= b(56.15) && t < b(59.90)) {
-      showA = true;
-      elAppFrame.style.opacity = "1";
-      srcA = "assets/app/08-assistant-ask.png";
-      const bp = RAMP_SILK(OM.seg(t, b(56.18), b(56.45))) * (1 - RAMP_SILK(OM.seg(t, b(59.35), b(59.70))));
-      blurPx = bp * 8; scrimOp = bp * 0.30;
-      if (t >= b(59.45)) {
-        const sk = RAMP_GLIDE(OM.seg(t, b(59.45), b(59.90)));
+      if (t >= b(53.95)) {
+        const sk = RAMP_GLIDE(OM.seg(t, b(53.95), b(54.45)));
         ax = -sk * 1360;
       }
     }
@@ -739,54 +705,75 @@
     elAppScrim.style.opacity = scrimOp.toFixed(3);
     if (showNext) { elAppNext.style.display = "block"; setImg(elPlateNext, nextSrc); elAppNext.style.transform = `translateX(${nx.toFixed(1)}px)`; }
     else elAppNext.style.display = "none";
+
+    // Beat-reactive highlight glow (replaces bouncing the whole page!)
     if (spot && spotOp > 0.01) {
+      const bass = sampleEnergy(t, "bass");
+      const glow = 10 + bass * 24;
+      const rgba = spot.color === "#BA1A1A" ? `rgba(186,26,26,${(0.18 + bass * 0.24).toFixed(2)})`
+        : (spot.color === "#D99B26" ? `rgba(217,155,38,${(0.20 + bass * 0.24).toFixed(2)})`
+          : `rgba(13,92,84,${(0.18 + bass * 0.24).toFixed(2)})`);
       elSpotRing.style.display = "block"; elSpotRing.style.opacity = spotOp.toFixed(3);
       elSpotRing.style.left = `${spot.x}px`; elSpotRing.style.top = `${spot.y}px`;
       elSpotRing.style.width = `${spot.w}px`; elSpotRing.style.height = `${spot.h}px`;
       elSpotRing.style.borderColor = spot.color;
       elSpotRing.style.background = spot.color === "#BA1A1A" ? "rgba(186,26,26,0.08)" : (spot.color === "#D99B26" ? "rgba(217,155,38,0.10)" : "rgba(13,92,84,0.08)");
+      elSpotRing.style.boxShadow = `0 0 ${glow.toFixed(1)}px ${rgba}`;
     } else elSpotRing.style.display = "none";
 
     renderPageCursor(elAppCursor, elAppRipple, t, [
-      { t0: b(40.35), tClick: b(41.15), tEnd: b(41.52), from: [940, 360], to: POS_EDIT_LAPTOP },
-      { t0: b(48.40), tClick: b(49.25), tEnd: b(49.48), from: [650, 480], to: POS_DROP_ZONE },
+      { t0: b(39.05), tClick: b(39.75), tEnd: b(40.10), from: [940, 360], to: POS_EDIT_LAPTOP },
+      { t0: b(46.90), tClick: b(47.65), tEnd: b(47.95), from: [650, 480], to: POS_DROP_ZONE },
     ]);
   }
 
   function renderPopOuts(t) {
     elSeal.style.display = "none";
+    elAi.style.display = "none";
 
-    // FEATURE 2: Budget Flow Slider (29.7 -> 32.6s, FULL 1.1s CALM HOLD on -₱15,000 Short!)
-    if (t >= b(41.55) && t < b(45.95)) {
+    // FEATURE 2: Staggered-build Live Budget Flow (Left card pops -> Connector draws -> Right card pops!)
+    if (t >= b(40.12) && t < b(44.55)) {
       elBudget.style.display = "flex";
-      const enter = OM.spring(t - b(41.55), 0.72, 18);
-      const exit = RAMP_GLIDE(OM.seg(t, b(45.45), b(45.92)));
+      const enter = OM.spring(t - b(40.12), 0.72, 18);
+      const exit = RAMP_GLIDE(OM.seg(t, b(44.05), b(44.52)));
       elBudget.style.opacity = String(Math.min(1, enter * 2.4) * (1 - exit));
-      elBudget.style.transform = `translateZ(68px) scale(${(OM.lerp(0.84, 0.96, enter) * OM.lerp(1.0, 0.78, exit)).toFixed(3)}) translateY(${(exit * 140).toFixed(1)}px)`;
-      const cutK = RAMP_WHIP(OM.seg(t, b(42.0), b(43.8)));
+      elBudget.style.transform = `translateZ(68px) scale(${(OM.lerp(0.86, 0.96, enter) * OM.lerp(1.0, 0.78, exit)).toFixed(3)}) translateY(${(exit * 140).toFixed(1)}px)`;
+
+      // Staggered live building of the inner nodes!
+      const kL = OM.spring(t - (b(40.12) + 0.08), 0.66, 20);
+      const kR = OM.spring(t - (b(40.12) + 0.24), 0.66, 20);
+      elBfLeft.style.opacity = Math.min(1, kL * 2.6).toFixed(3);
+      elBfLeft.style.transform = `translateY(${OM.lerp(26, 0, kL).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, kL).toFixed(3)})`;
+      elBfRight.style.opacity = Math.min(1, kR * 2.6).toFixed(3);
+      elBfRight.style.transform = `translateY(${OM.lerp(26, 0, kR).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, kR).toFixed(3)})`;
+
+      const cutK = RAMP_WHIP(OM.seg(t, b(40.7), b(42.3)));
       const cap = Math.round(OM.lerp(80000, 65000, cutK) / 1000) * 1000;
       const pct = (cap - 50000) / 30000;
       elBfCapVal.textContent = `₱${cap.toLocaleString("en-US")}`;
       elBfSliderFill.style.width = `${(pct * 100).toFixed(1)}%`;
       elBfSliderThumb.style.left = `${(pct * 100).toFixed(1)}%`;
-      const sigK = RAMP_SILK(OM.seg(t, b(43.55), b(44.0)));
+      const sigK = RAMP_SILK(OM.seg(t, b(42.05), b(42.5)));
       elBfSigLine.setAttribute("stroke-dashoffset", String((1 - sigK) * 100));
       elBfPulse.setAttribute("cx", String(OM.lerp(4, 136, sigK)));
       elBfPulse.setAttribute("opacity", sigK > 0.02 && sigK < 0.98 ? "1" : "0");
       elBfArrow.setAttribute("stroke", sigK > 0.8 ? "#BA1A1A" : "#BFC9C5");
       elBfSigLabel.textContent = sigK > 0.7 ? "Flagged!" : (sigK > 0.1 ? "Updating…" : "Linked");
       elBfSigLabel.style.color = sigK > 0.7 ? "#BA1A1A" : "#3F4946";
-      const overK = RAMP_SILK(OM.seg(t, b(43.92), b(44.28)));
+      const overK = RAMP_SILK(OM.seg(t, b(42.42), b(42.78)));
       elBfCapLine.style.left = `${OM.lerp(100, 81.25, cutK).toFixed(1)}%`;
       elBfReqBar.style.background = lerpColor("#0D5C54", "#BA1A1A", overK);
       elBfRight.style.background = lerpColor("#F1F3EE", "#FFF1F0", overK);
       elBfRight.style.borderColor = lerpColor("#BFC9C5", "#BA1A1A", overK);
       if (overK > 0.30) {
-        elBfStatusPill.textContent = "! Over budget — Hold check";
+        const bass = sampleEnergy(t, "bass");
+        elBfRight.style.boxShadow = `0 0 ${(14 + bass * 22).toFixed(1)}px rgba(186,26,26,${(0.16 + bass * 0.22).toFixed(2)})`;
+        elBfStatusPill.textContent = "! Over budget. Hold check";
         elBfStatusPill.style.background = "#FFDAD6"; elBfStatusPill.style.color = "#BA1A1A";
         elBfDiffNum.textContent = "-₱15,000 short"; elBfDiffNum.style.color = "#BA1A1A";
         elBfBanner.textContent = "1 pending check flagged"; elBfBanner.style.background = "#FFDAD6"; elBfBanner.style.color = "#BA1A1A";
       } else {
+        elBfRight.style.boxShadow = "none";
         elBfStatusPill.textContent = "✓ Within budget";
         elBfStatusPill.style.background = "#B9EFE6"; elBfStatusPill.style.color = "#00201C";
         elBfDiffNum.textContent = "₱0 left"; elBfDiffNum.style.color = "#0D5C54";
@@ -794,87 +781,83 @@
       }
     } else elBudget.style.display = "none";
 
-    // FEATURE 3: Court Notice 4-snap REDACTED (35.35 -> 38.0s, FULL 1.0s CALM HOLD on REDACTED stamp!)
-    if (t >= b(49.5) - 0.02 && t < b(53.45)) {
+    // FEATURE 3: Court Notice 4-snap REDACTED
+    if (t >= b(48.0) - 0.02 && t < b(52.0)) {
       elCourt.style.display = "block";
-      const enter = OM.spring(t - b(49.5), 0.72, 16);
-      const out = RAMP_GLIDE(OM.seg(t, b(52.95), b(53.42)));
+      const enter = OM.spring(t - b(48.0), 0.72, 16);
+      const out = RAMP_GLIDE(OM.seg(t, b(51.5), b(51.96)));
       elCourt.style.opacity = String(1 - out);
       elCourt.style.transform = `translateZ(64px) translateY(${(OM.lerp(240, 0, enter) - out * 620).toFixed(1)}px) scale(${(OM.lerp(0.68, 0.98, enter) * OM.lerp(1.0, 0.74, out)).toFixed(3)})`;
-      const sp = OM.seg(t, b(50.15), b(51.55));
+      const sp = OM.seg(t, b(48.65), b(50.05));
       elScanBeam.style.display = sp > 0 && sp < 1 ? "block" : "none";
       if (sp > 0 && sp < 1) elScanBeam.style.top = `${(sp * 1102).toFixed(1)}px`;
       PAPER_BOXES.court.redactions.forEach((item, i) => {
         const bar = $(`rb-${item.id}`);
         if (!bar) return;
-        const ts = b(51.5) + i * 0.09;
+        const ts = b(50.0) + i * 0.09;
         if (t >= ts) {
           bar.style.display = "flex";
           const k = RAMP_SILK(OM.seg(t, ts, ts + 0.14));
           bar.style.transform = `rotate(-2.2deg) scale(${OM.lerp(1.45, 1.0, k).toFixed(3)})`;
         } else bar.style.display = "none";
       });
-      if (t >= b(51.5) + 0.36) {
-        const sk = OM.spring(t - (b(51.5) + 0.36), 0.62, 20);
+      if (t >= b(50.0) + 0.36) {
+        const sk = OM.spring(t - (b(50.0) + 0.36), 0.62, 20);
         elRedactBadge.style.display = "block";
         elRedactBadge.style.transform = `translateX(-50%) scale(${OM.lerp(1.38, 1.0, sk).toFixed(3)})`;
       } else elRedactBadge.style.display = "none";
     } else elCourt.style.display = "none";
 
-    // FEATURE 4a: Trilingual AI Assistant (40.0 -> 42.6s, calm EN -> CEB -> TL + 1.0s HOLD on Flag!)
-    if (t >= b(56.22) && t < b(59.75)) {
-      elAi.style.display = "flex";
-      const enter = OM.spring(t - b(56.22), 0.72, 18);
-      const exit = RAMP_GLIDE(OM.seg(t, b(59.35), b(59.72)));
-      elAi.style.opacity = String(Math.min(1, enter * 2.4) * (1 - exit));
-      elAi.style.transform = `translateZ(68px) scale(${(OM.lerp(0.84, 0.96, enter) * OM.lerp(1.0, 0.78, exit)).toFixed(3)})`;
-      const p1 = RAMP_GLIDE(OM.seg(t, b(57.35), b(57.70)));
-      const p2 = RAMP_GLIDE(OM.seg(t, b(58.35), b(58.70)));
-      const pos = p1 + p2;
-      elAiPill.style.left = `${(4 + pos * 112).toFixed(1)}px`;
-      elAlEn.style.color = pos < 0.5 ? "#FFFFFF" : "#3F4946";
-      elAlCeb.style.color = pos >= 0.5 && pos < 1.5 ? "#FFFFFF" : "#3F4946";
-      elAlTl.style.color = pos >= 1.5 ? "#FFFFFF" : "#3F4946";
-      if (pos < 0.5) {
-        elAiUser.textContent = "Which requests are over budget?";
-        elAiBadge.textContent = "Checked live spending";
-        elAiText.innerHTML = `Multipurpose outpost materials exceed budget by <strong>₱8,500</strong>.`;
-      } else if (pos < 1.5) {
-        elAiUser.textContent = "Unsa nga mga request ang lapas sa budget?";
-        elAiBadge.textContent = "Nasusi ang live nga gastos";
-        elAiText.innerHTML = `Ang materyales sa outpost lapas sa budget ug <strong>₱8,500</strong>.`;
-      } else {
-        elAiUser.textContent = "Aling mga request ang lagpas sa budget?";
-        elAiBadge.textContent = "Nasuri ang live na gastos";
-        elAiText.innerHTML = `Ang materyales sa outpost ay lampas sa budget ng <strong>₱8,500</strong>.`;
-        elAfTitle.textContent = "Lagpas sa budget · Kulang ng ₱8,500";
-        elAfDesc.textContent = "Ang materyales sa outpost ay lumampas sa natitirang pondo.";
-      }
-      if (t >= b(58.5)) {
-        const fk = OM.spring(t - b(58.5), 0.66, 20);
-        elAiFlag.style.display = "flex";
-        elAiFlag.style.transform = `translateY(${OM.lerp(24, 0, fk).toFixed(1)}px) scale(${OM.lerp(0.92, 1.0, fk).toFixed(3)})`;
-      } else elAiFlag.style.display = "none";
-    } else elAi.style.display = "none";
-
-    // FEATURE 4b: 1-Page A4 Brief + Mobile Phone (42.5 -> 45.0s, FULL 1.4s CALM HOLD!)
-    if (t >= b(59.45) && t < BOOM + 0.14) {
+    // FEATURE 4 (38.60 -> 45.00s, FULL 6.40s!): 3-QUESTION COUNCIL BRIEF (Q1 -> Q2 -> Q3) + BISAYA + MOBILE!
+    if (t >= b(53.95) && t < BOOM + 0.16) {
       elBrief.style.display = "block";
-      const sk = RAMP_GLIDE(OM.seg(t, b(59.45), b(59.95)));
+      const sk = RAMP_GLIDE(OM.seg(t, b(53.95), b(54.45)));
       elBrief.style.transform = sk < 0.999 ? `translateX(${((1 - sk) * 1360).toFixed(1)}px)` : "none";
       ctxBriefFx.clearRect(0, 0, 1280, 1320);
-      const wk = RAMP_GLIDE(OM.seg(t, b(60.60), b(61.15)));
+
+      // Animated full-row marker highlights synced cleanly across Q1, Q2, and Q3!
+      drawMarker(ctxBriefFx, { x: 382, y: 468, w: 790, h: 34 }, t, b(54.45), b(56.35), "#0D5C54", 0.18);
+      drawMarker(ctxBriefFx, { x: 382, y: 646, w: 790, h: 34 }, t, b(56.60), b(58.25), "#D99B26", 0.22);
+      drawMarker(ctxBriefFx, { x: 382, y: 842, w: 790, h: 34 }, t, b(58.50), b(60.15), "#0D5C54", 0.18);
+
+      // Live popping question pill sitting cleanly in-place on the heading row (zero overlap above or below!)
+      let qCfg = null;
+      if (t >= b(54.45) && t < b(56.38)) {
+        qCfg = { num: "01", title: "What is happening?", top: 466, color: "#0D5C54", glow: "13,92,84", t0: b(54.45), t1: b(56.38) };
+      } else if (t >= b(56.60) && t < b(58.28)) {
+        qCfg = { num: "02", title: "What might happen next?", top: 644, color: "#8B5B00", glow: "217,155,38", t0: b(56.60), t1: b(58.28) };
+      } else if (t >= b(58.50) && t < b(60.18)) {
+        qCfg = { num: "03", title: "What should we do now?", top: 840, color: "#0D5C54", glow: "13,92,84", t0: b(58.50), t1: b(60.18) };
+      }
+      if (qCfg) {
+        const sp = OM.spring(t - qCfg.t0, 0.64, 22);
+        const out = RAMP_GLIDE(OM.seg(t, qCfg.t1 - 0.18, qCfg.t1));
+        const bass = sampleEnergy(t, "bass");
+        elBriefQ.style.display = "flex";
+        elBriefQ.style.top = `${qCfg.top}px`;
+        elBriefQ.style.background = qCfg.color;
+        elBriefQ.style.opacity = String(Math.min(1, sp * 2.6) * (1 - out));
+        elBriefQ.style.transform = `translateX(${OM.lerp(-18, 0, sp).toFixed(1)}px) scale(${OM.lerp(0.88, 1.0, sp).toFixed(3)})`;
+        elBriefQ.style.boxShadow = `0 8px ${(20 + bass * 18).toFixed(0)}px rgba(${qCfg.glow},${(0.24 + bass * 0.24).toFixed(2)})`;
+        elBqNum.textContent = qCfg.num;
+        elBqTitle.textContent = qCfg.title;
+      } else elBriefQ.style.display = "none";
+
+      // Bisaya ink-wipe + Mobile Phone gliding smoothly in as camera pulls out!
+      const wk = RAMP_GLIDE(OM.seg(t, b(60.55), b(61.15)));
       elBriefCeb.style.clipPath = `inset(0 0 ${((1 - wk) * 100).toFixed(2)}% 0)`;
-      drawMarker(ctxBriefFx, { x: 382, y: 470, w: 360, h: 32 }, t, b(59.9), b(60.6), "#0D5C54", 0.25);
       renderPageCursor(elBriefCursor, elBriefRipple, t, [
-        { t0: b(60.10), tClick: b(60.60), tEnd: b(60.90), from: [980, 220], to: POS_BRIEF_BISAYA },
+        { t0: b(60.15), tClick: b(60.55), tEnd: b(60.88), from: [980, 220], to: POS_BRIEF_BISAYA },
       ]);
-      elPhone.style.display = "block";
-      const mp = OM.spring(t - b(59.85), 0.74, 16);
-      elPhone.style.transform = `translateX(${OM.lerp(280, 0, mp).toFixed(1)}px) translateZ(36px) scale(${OM.lerp(0.92, 1.0, mp).toFixed(3)})`;
-      elPhoneB.style.clipPath = "inset(0 0 100% 0)";
+      if (t >= b(60.35)) {
+        elPhone.style.display = "block";
+        const mp = OM.spring(t - b(60.35), 0.74, 16);
+        elPhone.style.transform = `translateX(${OM.lerp(280, 0, mp).toFixed(1)}px) translateZ(36px) scale(${OM.lerp(0.92, 1.0, mp).toFixed(3)})`;
+        elPhoneB.style.clipPath = "inset(0 0 100% 0)";
+      } else elPhone.style.display = "none";
     } else {
       elBrief.style.display = "none";
+      elBriefQ.style.display = "none";
       elPhone.style.display = "none";
     }
   }
@@ -897,8 +880,8 @@
       const rk = active.dt / 0.16;
       elImpactRing.style.display = "block";
       elImpactRing.style.borderColor = active.color;
-      elImpactRing.style.opacity = String((1 - rk) * 0.76);
-      elImpactRing.style.transform = `scale(${(0.45 + rk * 3.2).toFixed(3)})`;
+      elImpactRing.style.opacity = String((1 - rk) * 0.74);
+      elImpactRing.style.transform = `scale(${(0.45 + rk * 3.1).toFixed(3)})`;
     } else elImpactRing.style.display = "none";
   }
 
@@ -948,11 +931,9 @@
       preloadImg("assets/app/03-vouchers-after.png"),
       preloadImg("assets/app/04-intake-empty.png"),
       preloadImg("assets/app/05-intake-redacted.png"),
-      preloadImg("assets/app/08-assistant-ask.png"),
       preloadImg("assets/app/09-brief-english-full.png"),
       preloadImg("assets/app/10-brief-bisaya-full.png"),
       preloadImg("assets/app/11-mobile-brief.png"),
-      preloadImg("assets/app/12-mobile-home.png"),
     ]);
 
     buildRedactBars();

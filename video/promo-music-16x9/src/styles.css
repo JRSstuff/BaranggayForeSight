@@ -185,6 +185,16 @@ html, body {
 .brief-plate { position: absolute; left: 0; top: 0; width: 1280px; height: auto; display: block; }
 #brief-ceb { clip-path: inset(0 0 100% 0); }
 #brief-fx { position: absolute; left: 0; top: 0; width: 1280px; height: 1320px; pointer-events: none; z-index: 12; }
+.brief-q-pill {
+  position: absolute; left: 378px; top: 465px; display: none; align-items: center; gap: 10px;
+  padding: 6px 18px 6px 8px; border-radius: 999px; background: #0D5C54; color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(13, 92, 84, 0.28); z-index: 18; transform-origin: left center;
+}
+.bq-num {
+  width: 26px; height: 26px; border-radius: 999px; background: #B9EFE6; color: #00201C;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+}
+.bq-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
 
 #phone-frame { position: absolute; left: 1360px; top: 28px; width: 344px; height: 744px; border-radius: 44px; padding: 12px; background: #141918; box-shadow: 0 38px 80px rgba(23, 29, 27, 0.28); display: none; z-index: 26; }
 .phone-notch { position: absolute; left: 50%; top: 13px; width: 62px; height: 10px; transform: translateX(-50%); border-radius: 999px; background: #0C100F; z-index: 6; }
