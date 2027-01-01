@@ -366,4 +366,172 @@ describe("RA 10173 intake privacy gaps", () => {
     expect(result.aiMode).toBe("GEMINI_FLASH");
     expect(result.extracted.period).toBe("CY 2027");
   });
+
+  it("drops Gemini period CY 2026 when text only mentions PR-2026-089", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        title: "Purchase Request Memo",
+        docType: "CANVASS_PR",
+        office: "BAC / Procurement",
+        period: "CY 2026",
+        refNo: "PR-2026-089",
+        amount: 0,
+        signatoryRole: "BAC Chair",
+        notes: "References PR-2026-089 only.",
+      }),
+    });
+
+    const result = await extractDocumentWithGemini({
+      rawText: "Follow up on PR-2026-089 attachment.",
+      offlineMode: false,
+    });
+
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(result.aiMode).toBe("GEMINI_FLASH");
+    expect(result.extracted.period).toBe("");
+  });
+
+  it("keeps Gemini period FY 2027 when text contains FY-2027", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        title: "FY 2027 Budget",
+        docType: "ORDINANCE",
+        office: "Barangay Treasurer",
+        period: "FY 2027",
+        refNo: "ORD-01",
+        amount: 0,
+        signatoryRole: "Barangay Treasurer",
+        notes: "FY-2027 draft.",
+      }),
+    });
+
+    const result = await extractDocumentWithGemini({
+      rawText: "Draft summary for FY-2027.",
+      offlineMode: false,
+    });
+
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(result.aiMode).toBe("GEMINI_FLASH");
+    expect(result.extracted.period).toBe("FY 2027");
+  });
+
+  it("keeps Gemini period CY 2027 when text contains ISO date 2027-01-15", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        title: "Memo Dated Jan 15",
+        docType: "INCOMING_MEMO",
+        office: "Barangay Secretary",
+        period: "CY 2027",
+        refNo: "MEMO-03",
+        amount: 0,
+        signatoryRole: "Barangay Secretary",
+        notes: "Dated 2027-01-15.",
+      }),
+    });
+
+    const result = await extractDocumentWithGemini({
+      rawText: "Received on 2027-01-15.",
+      offlineMode: false,
+    });
+
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(result.aiMode).toBe("GEMINI_FLASH");
+    expect(result.extracted.period).toBe("CY 2027");
+  });
+
+  it("keeps Gemini period CY 2027 when text contains DV-2026-014 and CY 2027", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        title: "Voucher Follow-up",
+        docType: "VOUCHER",
+        office: "Barangay Treasurer",
+        period: "CY 2027",
+        refNo: "DV-2026-014",
+        amount: 0,
+        signatoryRole: "Barangay Treasurer",
+        notes: "Carried into CY 2027.",
+      }),
+    });
+
+    const result = await extractDocumentWithGemini({
+      rawText: "Reconciliation of DV-2026-014 for CY 2027.",
+      offlineMode: false,
+    });
+
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(result.aiMode).toBe("GEMINI_FLASH");
+    expect(result.extracted.period).toBe("CY 2027");
+  });
+
+  it("drops Gemini period CY 2026 when text only mentions PHP 120260.00", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        title: "Disbursement Summary",
+        docType: "VOUCHER",
+        office: "Barangay Treasurer",
+        period: "CY 2026",
+        refNo: "SUM-01",
+        amount: 120260,
+        signatoryRole: "Barangay Treasurer",
+        notes: "Amount PHP 120260.00 only.",
+      }),
+    });
+
+    const result = await extractDocumentWithGemini({
+      rawText: "Total amount: PHP 120260.00 only.",
+      offlineMode: false,
+    });
+
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(result.aiMode).toBe("GEMINI_FLASH");
+    expect(result.extracted.period).toBe("");
+  });
+
+  it("keeps Gemini period CY 2027 when text contains Jan-2027", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        title: "January Report",
+        docType: "INCOMING_MEMO",
+        office: "Barangay Secretary",
+        period: "CY 2027",
+        refNo: "REP-01",
+        amount: 0,
+        signatoryRole: "Barangay Secretary",
+        notes: "Month Jan-2027.",
+      }),
+    });
+
+    const result = await extractDocumentWithGemini({
+      rawText: "Submitted for Jan-2027.",
+      offlineMode: false,
+    });
+
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(result.aiMode).toBe("GEMINI_FLASH");
+    expect(result.extracted.period).toBe("CY 2027");
+  });
+
+  it("keeps Gemini period CY 2027 when text contains October-2027", async () => {
+    generateContentMock.mockResolvedValue({
+      text: JSON.stringify({
+        title: "October Report",
+        docType: "INCOMING_MEMO",
+        office: "Barangay Secretary",
+        period: "CY 2027",
+        refNo: "REP-02",
+        amount: 0,
+        signatoryRole: "Barangay Secretary",
+        notes: "Month October-2027.",
+      }),
+    });
+
+    const result = await extractDocumentWithGemini({
+      rawText: "Submitted for October-2027.",
+      offlineMode: false,
+    });
+
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(result.aiMode).toBe("GEMINI_FLASH");
+    expect(result.extracted.period).toBe("CY 2027");
+  });
 });

@@ -516,8 +516,15 @@ export async function extractDocumentWithGemini(
     const geminiPeriod = typeof parsed.period === "string" ? parsed.period.trim() : "";
     let resolvedPeriod = geminiPeriod || fallbackExtracted.period;
     if (redactedText) {
+      const textForYearCheck = redactedText.replace(
+        /\b(?!(?:CY|FY|JAN|JANUARY|FEB|FEBRUARY|MAR|MARCH|APR|APRIL|MAY|JUN|JUNE|JUL|JULY|AUG|AUGUST|SEP|SEPT|SEPTEMBER|OCT|OCTOBER|NOV|NOVEMBER|DEC|DECEMBER)-)[A-Za-z]+-[A-Za-z0-9-]+\b/gi,
+        " "
+      );
       const yearMatch = geminiPeriod.match(/\b(20\d{2})\b/);
-      if (yearMatch && redactedText.includes(yearMatch[1])) {
+      const yearPattern = yearMatch
+        ? new RegExp(`(?<!\\d)${yearMatch[1]}(?!\\d)`)
+        : null;
+      if (yearPattern && yearPattern.test(textForYearCheck)) {
         resolvedPeriod = geminiPeriod;
       } else {
         resolvedPeriod = fallbackExtracted.period;
