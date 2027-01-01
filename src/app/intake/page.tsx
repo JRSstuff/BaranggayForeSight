@@ -30,7 +30,7 @@ const MAX_BINARY_BYTES = 6_000_000;
 const MAX_RAW_TEXT_CHARS = 40_000;
 
 function formatFileSizeMb(bytes: number): string {
-  return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  return `${(Math.ceil(bytes / 100_000) / 10).toFixed(1)} MB`;
 }
 
 type SampleId = "canvass" | "annex7" | "bulletin_pii" | "sheets_tsv";
