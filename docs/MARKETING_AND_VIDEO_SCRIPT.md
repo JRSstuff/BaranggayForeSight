@@ -64,6 +64,15 @@ Every meeting brief and pitch slide answers three plain questions.
 - **Deck subtitle**: Advisory oversight for barangay halls. Never blocks desk signing. Works offline.
 - **Short social caption**: One mid-year budget change can turn a normal voucher into an overdraft. BarangayForesight flags stale vouchers, hides citizen details under RA 10173, and prints a one-page council brief in English, Bisaya, or Tagalog. Built by Team Pew Pew for INNOVATEHACK+ 2.0 (UN SDG 16).
 
+## Rendered 16:9 promo video and local skill
+
+A pure-code 16:9 promotional video is ready in this repository. It runs at 1920x1080, 30fps, and 51.11 seconds, rendered with zero paid APIs on local hardware.
+
+- **Video file**: `video/promo-16x9/renders/BarangayForesight-Promo-16x9.mp4` (5.81 MB, H.264 video, 48 kHz AAC audio).
+- **Contact sheet**: `video/promo-16x9/review/contact-sheet.jpg` (36 frames).
+- **Reusable skill**: `.agents/skills/saas-promo-motion/SKILL.md` (local Kokoro-82M voice, Faster-Whisper word timing with proportional fallback, procedural 112 BPM music and UI sound effects, and headless Chrome CDP plus FFmpeg rendering).
+- **Source files**: `video/promo-16x9/script.json`, `video/promo-16x9/index.html`, and `video/promo-16x9/src/`.
+
 ## 75-second SaaS promo video script
 
 Target length: 75 seconds at 1080p, 30fps or 60fps. Use calm background music at low volume under the voiceover.

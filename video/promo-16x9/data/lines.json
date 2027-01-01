@@ -1,0 +1,80 @@
+{
+  "voice": "am_michael",
+  "speed": 1.05,
+  "sampleRate": 24000,
+  "duration": 51.1111,
+  "lines": [
+    {
+      "id": "s1",
+      "text": "One mid-year budget edit can turn a normal voucher into an audit problem.",
+      "caps": "One mid-year budget edit can turn a normal voucher into an audit problem.",
+      "start": 0.3,
+      "end": 5.0777,
+      "dur": 4.7778,
+      "gap": 0.28
+    },
+    {
+      "id": "s2",
+      "text": "How do you catch it before anyone signs? Meet BarangayForesight.",
+      "caps": "How do you catch it before anyone signs? Meet BarangayForesight.",
+      "start": 5.3578,
+      "end": 9.377,
+      "dur": 4.0193,
+      "gap": 0.35
+    },
+    {
+      "id": "s3",
+      "text": "An offline-first financial radar built beside the paper workflows barangays already use.",
+      "caps": "An offline-first financial radar built beside the paper workflows barangays already use.",
+      "start": 9.727,
+      "end": 15.967,
+      "dur": 6.24,
+      "gap": 0.28
+    },
+    {
+      "id": "s4",
+      "text": "Scan any photo or spreadsheet. Personal details are hidden automatically under RA 10173.",
+      "caps": "Scan any photo or spreadsheet. Personal details are hidden automatically under RA 10173.",
+      "start": 16.247,
+      "end": 23.4175,
+      "dur": 7.1705,
+      "gap": 0.28
+    },
+    {
+      "id": "s5",
+      "text": "Every ordinance and report stays locked in a tamper-evident log. One click spots any unlogged change.",
+      "caps": "Every ordinance and report stays locked in a tamper-evident log. One click spots any unlogged change.",
+      "start": 23.6975,
+      "end": 30.4598,
+      "dur": 6.7623,
+      "gap": 0.28
+    },
+    {
+      "id": "s6",
+      "text": "Ask in English, Bisaya, or Tagalog, see instant report highlights, and print a one-page brief from desktop or phone.",
+      "caps": "Ask in English, Bisaya, or Tagalog, see instant report highlights, and print a one-page brief from desktop or phone.",
+      "start": 30.7398,
+      "end": 38.7058,
+      "dur": 7.966,
+      "gap": 0.28
+    },
+    {
+      "id": "s7",
+      "text": "Works completely offline. Gives clear guidance before signing, and never blocks your desk.",
+      "caps": "Works completely offline. Gives clear guidance before signing, and never blocks your desk.",
+      "start": 38.9858,
+      "end": 44.5998,
+      "dur": 5.614,
+      "gap": 0.32
+    },
+    {
+      "id": "s8",
+      "text": "BarangayForesight. Clear numbers for every barangay hall.",
+      "caps": "BarangayForesight. Clear numbers for every barangay hall.",
+      "start": 44.9198,
+      "end": 48.7111,
+      "dur": 3.7913,
+      "gap": 0.2
+    }
+  ]
+}
