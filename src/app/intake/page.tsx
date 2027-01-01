@@ -87,6 +87,8 @@ function formatFindingLabel(type: string, count: number): string {
 export default function IntakePage() {
   const { offlineMode, notify } = useOffline();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const requestSeqRef = useRef<number>(0);
+  const rawTextFromFileRef = useRef<boolean>(false);
 
   const [rawText, setRawText] = useState<string>("");
   const [fileName, setFileName] = useState<string | null>(null);
@@ -94,6 +96,7 @@ export default function IntakePage() {
   const [base64Data, setBase64Data] = useState<string | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [attestedNoPii, setAttestedNoPii] = useState<boolean>(false);
+  const [loadingFile, setLoadingFile] = useState<boolean>(false);
   const [dragActive, setDragActive] = useState<boolean>(false);
 
   const [extracting, setExtracting] = useState<boolean>(false);
@@ -132,6 +135,7 @@ export default function IntakePage() {
     mimeType?: string;
     base64Data?: string;
   }) => {
+    const activeSeq = requestSeqRef.current;
     setExtracting(true);
     setError(null);
     try {
@@ -145,6 +149,7 @@ export default function IntakePage() {
         }),
       });
       const json = (await res.json()) as ApiResponse<OcrExtractionResult>;
+      if (requestSeqRef.current !== activeSeq) return;
       if (!res.ok || !json.success || !json.data) {
         throw new Error(json.error ?? "Could not read this document.");
       }
@@ -156,33 +161,58 @@ export default function IntakePage() {
         json.data.wasRedacted ? "warning" : "success"
       );
     } catch (err) {
+      if (requestSeqRef.current !== activeSeq) return;
       const msg = err instanceof Error ? err.message : "Could not read this document.";
       setError(msg);
       notify(msg, "error");
     } finally {
-      setExtracting(false);
+      if (requestSeqRef.current === activeSeq) {
+        setExtracting(false);
+      }
     }
   };
 
   const handleSampleClick = async (sampleId: SampleId) => {
+    requestSeqRef.current += 1;
     setFileName(null);
     setMimeType(null);
     setBase64Data(null);
     setImagePreviewUrl(null);
     setAttestedNoPii(false);
+    setLoadingFile(false);
+    setResult(null);
+    setRegisteredDoc(null);
+    setRegistering(false);
+    setError(null);
+    if (rawTextFromFileRef.current) {
+      setRawText("");
+      rawTextFromFileRef.current = false;
+    }
     await runExtraction({ sampleId });
   };
 
   const processFile = (file: File) => {
+    const seq = ++requestSeqRef.current;
     setFileName(file.name);
     setMimeType(file.type || "text/plain");
+    setBase64Data(null);
+    setImagePreviewUrl(null);
     setAttestedNoPii(false);
-    setError(null);
+    setLoadingFile(true);
+    setResult(null);
     setRegisteredDoc(null);
+    setExtracting(false);
+    setRegistering(false);
+    setError(null);
+    if (rawTextFromFileRef.current) {
+      setRawText("");
+      rawTextFromFileRef.current = false;
+    }
 
     if (file.type.startsWith("image/") || file.type === "application/pdf") {
       const reader = new FileReader();
       reader.onload = () => {
+        if (requestSeqRef.current !== seq) return;
         const dataUrl = typeof reader.result === "string" ? reader.result : "";
         const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
         setBase64Data(base64);
@@ -191,17 +221,35 @@ export default function IntakePage() {
         } else {
           setImagePreviewUrl(null);
         }
+        setLoadingFile(false);
         notify(`Loaded ${file.name}. Select Read to scan.`, "info");
+      };
+      reader.onerror = () => {
+        if (requestSeqRef.current !== seq) return;
+        setLoadingFile(false);
+        const msg = `Could not read ${file.name}.`;
+        setError(msg);
+        notify(msg, "error");
       };
       reader.readAsDataURL(file);
     } else {
       const reader = new FileReader();
       reader.onload = () => {
+        if (requestSeqRef.current !== seq) return;
         const text = typeof reader.result === "string" ? reader.result : "";
+        rawTextFromFileRef.current = true;
         setRawText(text);
         setBase64Data(null);
         setImagePreviewUrl(null);
+        setLoadingFile(false);
         notify(`Loaded ${file.name}.`, "info");
+      };
+      reader.onerror = () => {
+        if (requestSeqRef.current !== seq) return;
+        setLoadingFile(false);
+        const msg = `Could not read ${file.name}.`;
+        setError(msg);
+        notify(msg, "error");
       };
       reader.readAsText(file);
     }
@@ -209,6 +257,7 @@ export default function IntakePage() {
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (file) processFile(file);
   };
 
@@ -234,6 +283,7 @@ export default function IntakePage() {
 
   const handleRegisterDocument = async () => {
     if (!result) return;
+    const seq = requestSeqRef.current;
     setRegistering(true);
     setError(null);
     try {
@@ -275,6 +325,14 @@ export default function IntakePage() {
         }),
       });
       const json = (await res.json()) as ApiResponse<LedgerDocument>;
+      if (requestSeqRef.current !== seq) {
+        if (res.ok && json.success && json.data) {
+          notify(`Saved ${json.data.docCode} to records.`, "success");
+        } else {
+          notify(json.error ?? "Could not save this record.", "error");
+        }
+        return;
+      }
       if (!res.ok || !json.success || !json.data) {
         throw new Error(json.error ?? "Could not save this record.");
       }
@@ -282,10 +340,16 @@ export default function IntakePage() {
       notify(`Saved ${json.data.docCode} to records.`, "success");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Could not save this record.";
+      if (requestSeqRef.current !== seq) {
+        notify(msg, "error");
+        return;
+      }
       setError(msg);
       notify(msg, "error");
     } finally {
-      setRegistering(false);
+      if (requestSeqRef.current === seq) {
+        setRegistering(false);
+      }
     }
   };
 
@@ -421,7 +485,10 @@ export default function IntakePage() {
             {rawText && (
               <button
                 type="button"
-                onClick={() => setRawText("")}
+                onClick={() => {
+                  rawTextFromFileRef.current = false;
+                  setRawText("");
+                }}
                 className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
               >
                 Clear
@@ -432,19 +499,22 @@ export default function IntakePage() {
             id="raw-intake-text"
             rows={5}
             value={rawText}
-            onChange={(e) => setRawText(e.target.value)}
+            onChange={(e) => {
+              rawTextFromFileRef.current = false;
+              setRawText(e.target.value);
+            }}
             placeholder="Paste text from a memo, canvass sheet, or notice..."
             className="mt-2 flex-1 rounded-xl border border-[var(--md-sys-color-outline)]/60 bg-[var(--md-sys-color-surface-container-low)] p-3 font-mono text-xs leading-relaxed text-[var(--md-sys-color-on-surface)] focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface-container-lowest)] focus:outline-none"
           />
           <div className="mt-3 flex items-center justify-end">
             <button
               type="button"
-              disabled={extracting}
+              disabled={extracting || registering || loadingFile}
               onClick={() => void handleManualExtract()}
               className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
             >
               <FileScan className={`h-4 w-4 ${extracting ? "animate-pulse" : ""}`} />
-              {extracting ? "Reading..." : "Read"}
+              {loadingFile ? "Loading..." : extracting ? "Reading..." : "Read"}
             </button>
           </div>
         </div>
