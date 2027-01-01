@@ -1,10 +1,10 @@
 {
-  "title": "BarangayForesight 16:9 Promo",
+  "title": "BarangayForesight 16:9 Product Demo",
   "voice": "am_michael",
-  "speed": 1.05,
+  "speed": 1.16,
   "lead": 0.3,
-  "gap": 0.28,
-  "outro": 2.4,
+  "gap": 0.24,
+  "outro": 2.3,
   "music": "saas-groove",
   "width": 1920,
   "height": 1080,
@@ -12,50 +12,50 @@
   "lines": [
     {
       "id": "s1",
-      "text": "One mid-year budget edit can turn a normal voucher into an audit problem.",
-      "speak": "One mid-year budget edit can turn a normal voucher into an audit problem.",
-      "gap": 0.28
+      "text": "One budget edit or copy-paste typo on paper can trigger an overdraft or audit finding.",
+      "speak": "One budget edit or copy-paste typo on paper can trigger an overdraft or audit finding.",
+      "gap": 0.26
     },
     {
       "id": "s2",
-      "text": "How do you catch it before anyone signs? Meet BarangayForesight.",
-      "speak": "How do you catch it before anyone signs? Meet Barangay Foresight.",
-      "gap": 0.35
+      "text": "Meet BarangayForesight, an AI-assisted, offline-first radar built beside existing barangay workflows.",
+      "speak": "Meet Barangay Foresight, an A I assisted, offline-first radar built beside existing barangay workflows.",
+      "gap": 0.24
     },
     {
       "id": "s3",
-      "text": "An offline-first financial radar built beside the paper workflows barangays already use.",
-      "speak": "An offline-first financial radar built beside the paper workflows barangays already use.",
-      "gap": 0.28
+      "text": "Cut the laptop budget from 80,000 to 65,000 pesos, and voucher DV-2026-014 instantly flags outdated and over budget.",
+      "speak": "Cut the laptop budget from eighty thousand to sixty-five thousand pesos, and voucher D V zero fourteen instantly flags outdated and over budget.",
+      "gap": 0.26
     },
     {
       "id": "s4",
-      "text": "Scan any photo or spreadsheet. Personal details are hidden automatically under RA 10173.",
-      "speak": "Scan any photo or spreadsheet. Personal details are hidden automatically under R A ten one seventy-three.",
-      "gap": 0.28
+      "text": "Snap any court notice or sheet. AI reads the page and automatically redacts emails, phone numbers, case IDs, and names under RA 10173 before saving.",
+      "speak": "Snap any court notice or sheet. A I reads the page and automatically redacts emails, phone numbers, case I Ds, and names under Republic Act ten one seventy-three before saving.",
+      "gap": 0.26
     },
     {
       "id": "s5",
-      "text": "Every ordinance and report stays locked in a tamper-evident log. One click spots any unlogged change.",
-      "speak": "Every ordinance and report stays locked in a tamper-evident log. One click spots any unlogged change.",
-      "gap": 0.28
+      "text": "Every ordinance and quarterly report carries a locked fingerprint. Change one figure outside the app, and one click spots it.",
+      "speak": "Every ordinance and quarterly report carries a locked fingerprint. Change one figure outside the app, and one click spots it.",
+      "gap": 0.26
     },
     {
       "id": "s6",
-      "text": "Ask in English, Bisaya, or Tagalog, see instant report highlights, and print a one-page brief from desktop or phone.",
-      "speak": "Ask in English, Bisaya, or Tagalog, see instant report highlights, and print a one-page brief from desktop or phone.",
-      "gap": 0.28
+      "text": "Ask the AI assistant in English, Bisaya, or Tagalog. It checks live records, highlights flagged vouchers, and drafts memos.",
+      "speak": "Ask the A I assistant in English, Bisaya, or Tagalog. It checks live records, highlights flagged vouchers, and drafts memos.",
+      "gap": 0.26
     },
     {
       "id": "s7",
-      "text": "Works completely offline. Gives clear guidance before signing, and never blocks your desk.",
-      "speak": "Works completely offline. Gives clear guidance before signing, and never blocks your desk.",
-      "gap": 0.32
+      "text": "For council day, AI builds a complete one-page A4 brief: what happened, what's next, and what to do. Switch language, print, or open on mobile.",
+      "speak": "For council day, A I builds a complete one-page A four brief. What happened, what is next, and what to do. Switch language, print, or open on mobile.",
+      "gap": 0.28
     },
     {
       "id": "s8",
-      "text": "BarangayForesight. Clear numbers for every barangay hall.",
-      "speak": "Barangay Foresight. Clear numbers for every barangay hall.",
+      "text": "BarangayForesight. AI-assisted, offline-ready, never blocks signing. Team Pew Pew, INNOVATEHACK+ 2.0.",
+      "speak": "Barangay Foresight. A I assisted, offline-ready, never blocks signing. Team Pew Pew, Innovate Hack plus two point zero.",
       "gap": 0.2
     }
   ]

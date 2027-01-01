@@ -66,12 +66,12 @@ Every meeting brief and pitch slide answers three plain questions.
 
 ## Rendered 16:9 promo video and local skill
 
-A pure-code 16:9 promotional video is ready in this repository. It runs at 1920x1080, 30fps, and 51.11 seconds, rendered with zero paid APIs on local hardware.
+A 16:9 product demo video is ready in this repository. It runs at 1920x1080, 30fps, and 70.38 seconds, built on local hardware with zero paid APIs. It uses OneTake pure-2D camera moves with linear-light shutter blur, 12 real 2x Retina desktop and mobile screenshots of the running app, dead-center DOM-measured cursor clicks, sanitized sample paper photos with automated RA 10173 redaction bars, and the complete one-page A4 meeting brief in English and Bisaya.
 
-- **Video file**: `video/promo-16x9/renders/BarangayForesight-Promo-16x9.mp4` (5.81 MB, H.264 video, 48 kHz AAC audio).
+- **Video file**: `video/promo-16x9/renders/BarangayForesight-Promo-16x9.mp4` (18.63 MB, H.264 video, 48 kHz AAC stereo audio).
 - **Contact sheet**: `video/promo-16x9/review/contact-sheet.jpg` (36 frames).
-- **Reusable skill**: `.agents/skills/saas-promo-motion/SKILL.md` (local Kokoro-82M voice, Faster-Whisper word timing with proportional fallback, procedural 112 BPM music and UI sound effects, and headless Chrome CDP plus FFmpeg rendering).
-- **Source files**: `video/promo-16x9/script.json`, `video/promo-16x9/index.html`, and `video/promo-16x9/src/`.
+- **Reusable skill**: `.agents/skills/saas-promo-motion/SKILL.md` (OneTake `lib/motion.js` and `lib/ui_kit.js`, local Kokoro-82M voice, Faster-Whisper word timing with proportional fallback, procedural 112 BPM music and UI sound effects, and headless Chrome CDP plus FFmpeg rendering with shutter blur).
+- **Source files**: `video/promo-16x9/script.json`, `video/promo-16x9/index.html`, `video/promo-16x9/assets/`, `video/promo-16x9/scripts/`, and `video/promo-16x9/src/`.
 
 ## 75-second SaaS promo video script
 

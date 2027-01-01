@@ -1,0 +1,307 @@
+{
+  "home": {
+    "navHome": {
+      "x": 12,
+      "y": 150,
+      "w": 231,
+      "h": 48
+    },
+    "navBudget": {
+      "x": 12,
+      "y": 202,
+      "w": 231,
+      "h": 48
+    },
+    "navIntake": {
+      "x": 20,
+      "y": 78,
+      "w": 215,
+      "h": 48
+    },
+    "navRecords": {
+      "x": 12,
+      "y": 306,
+      "w": 231,
+      "h": 48
+    },
+    "navAssistant": {
+      "x": 12,
+      "y": 358,
+      "w": 231,
+      "h": 48
+    },
+    "navBrief": {
+      "x": 12,
+      "y": 410,
+      "w": 231,
+      "h": 48
+    },
+    "kpiBudget": {
+      "x": 0,
+      "y": 0,
+      "w": 1272,
+      "h": 2338
+    },
+    "kpiAttention": {
+      "x": 0,
+      "y": 0,
+      "w": 1272,
+      "h": 2338
+    },
+    "kpiRecords": {
+      "x": 0,
+      "y": 0,
+      "w": 1272,
+      "h": 2338
+    },
+    "urgentCard": {
+      "x": 0,
+      "y": 0,
+      "w": 1272,
+      "h": 2338
+    }
+  },
+  "homeCards": {
+    "budgetCard": {
+      "x": 288,
+      "y": 155,
+      "w": 226,
+      "h": 152.5
+    },
+    "attentionCard": {
+      "x": 530,
+      "y": 155,
+      "w": 226,
+      "h": 152.5
+    },
+    "recordsCard": {
+      "x": 772,
+      "y": 155,
+      "w": 226,
+      "h": 152.5
+    },
+    "disclosureCard": {
+      "x": 1014,
+      "y": 155,
+      "w": 226,
+      "h": 152.5
+    },
+    "urgentCard": {
+      "x": 288,
+      "y": 327.5,
+      "w": 626.7,
+      "h": 1840
+    },
+    "fundLimitsCard": {
+      "x": 938.7,
+      "y": 327.5,
+      "w": 301.3,
+      "h": 356
+    }
+  },
+  "vouchersBefore": {
+    "scrollY": 0,
+    "editBtnText": "Edit laptop budget",
+    "editLaptopBtn": {
+      "x": 1077.5,
+      "y": 276,
+      "w": 145.5,
+      "h": 32
+    },
+    "laptopRow": {
+      "x": 289,
+      "y": 885.4,
+      "w": 950,
+      "h": 96.5
+    },
+    "dv014Row": {
+      "x": 289,
+      "y": 885.4,
+      "w": 950,
+      "h": 96.5
+    },
+    "dv014InView": 885.40625
+  },
+  "vouchersAfter": {
+    "dv014Row": {
+      "x": 289,
+      "y": 636.7,
+      "w": 950.8,
+      "h": 111.1
+    },
+    "dv014Status": {
+      "x": 997.4,
+      "y": 682,
+      "w": 124.3,
+      "h": 20
+    },
+    "navIntake": {
+      "x": 20,
+      "y": 78,
+      "w": 215,
+      "h": 48
+    }
+  },
+  "intakeEmpty": {
+    "courtNoticeBtn": {
+      "x": 774,
+      "y": 155,
+      "w": 231,
+      "h": 123
+    },
+    "browseBtn": {
+      "x": 445.2,
+      "y": 472.3,
+      "w": 74,
+      "h": 36
+    },
+    "dropZone": {
+      "x": 288,
+      "y": 298,
+      "w": 388.3,
+      "h": 241.5
+    }
+  },
+  "intakeRedacted": {
+    "privacyCard": null,
+    "originalBox": null,
+    "redactedBox": null,
+    "navRecords": {
+      "x": 12,
+      "y": 306,
+      "w": 231,
+      "h": 48
+    }
+  },
+  "ledgerIntact": {
+    "testTamperBtn": {
+      "x": 1100.3,
+      "y": 180.8,
+      "w": 118.7,
+      "h": 40
+    },
+    "tamperBtnText": "Test tamper",
+    "checkAllBtn": {
+      "x": 991.3,
+      "y": 180.8,
+      "w": 101,
+      "h": 40
+    },
+    "statusBanner": null
+  },
+  "ledgerTampered": {
+    "tamperBanner": null,
+    "restoreBtn": {
+      "x": 1125.6,
+      "y": 180.8,
+      "w": 93.4,
+      "h": 40
+    },
+    "changedRow": {
+      "x": 289,
+      "y": 581,
+      "w": 950,
+      "h": 74.7
+    },
+    "navAssistant": {
+      "x": 12,
+      "y": 358,
+      "w": 231,
+      "h": 48
+    }
+  },
+  "assistant": {
+    "userBubble": {
+      "x": 881.1,
+      "y": 280,
+      "w": 297.9,
+      "h": 42.8
+    },
+    "checkedPill": {
+      "x": 482.9,
+      "y": 348.5,
+      "w": 126.4,
+      "h": 20.5
+    },
+    "highlightCard": {
+      "x": 381,
+      "y": 380.8,
+      "w": 395,
+      "h": 95.5
+    },
+    "writeMemoTab": {
+      "x": 375.8,
+      "y": 151,
+      "w": 176.7,
+      "h": 42
+    },
+    "langBisaya": {
+      "x": 1103.6,
+      "y": 83,
+      "w": 63.5,
+      "h": 28
+    },
+    "navBrief": {
+      "x": 12,
+      "y": 410,
+      "w": 231,
+      "h": 48
+    }
+  },
+  "briefEn": {
+    "langEnBtn": {
+      "x": 1019.4,
+      "y": 108,
+      "w": 67.2,
+      "h": 24
+    },
+    "langBisayaBtn": {
+      "x": 1086.6,
+      "y": 108,
+      "w": 63.5,
+      "h": 24
+    },
+    "langTagalogBtn": {
+      "x": 1150,
+      "y": 108,
+      "w": 71,
+      "h": 24
+    },
+    "savePdfBtn": {
+      "x": 1120,
+      "y": 167,
+      "w": 103,
+      "h": 36
+    },
+    "printBtn": {
+      "x": 1036.3,
+      "y": 167,
+      "w": 75.6,
+      "h": 36
+    },
+    "briefSheet": {
+      "x": 354,
+      "y": 240,
+      "w": 820,
+      "h": 1535.8
+    },
+    "q1": {
+      "x": 387,
+      "y": 473.5,
+      "w": 754,
+      "h": 25
+    },
+    "q2": {
+      "x": 387,
+      "y": 651.5,
+      "w": 754,
+      "h": 25
+    },
+    "q3": {
+      "x": 387,
+      "y": 847.5,
+      "w": 754,
+      "h": 25
+    }
+  }
+}

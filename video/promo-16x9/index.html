@@ -1,18 +1,106 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>BarangayForesight 16:9 Promo Video</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Roboto:wght@400;500;700;900&display=swap"
-  />
+  <title>BarangayForesight 16:9 Product Demo</title>
+  <meta name="viewport" content="width=1920, initial-scale=1" />
   <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body>
-  <div id="stage"></div>
-  <script type="module" src="src/engine.js"></script>
+  <div id="stage">
+    <!-- Pure screen-space background ground + subtle anti-banding grain -->
+    <div id="ground"></div>
+
+    <!-- OneTake parallax dot lattice (tracks camera cleanly so every pan/zoom reads) -->
+    <canvas id="lattice-canvas" width="1920" height="1080"></canvas>
+
+    <!-- Pure 2D camera world layer (NO rotateX/rotateY over readable UI!) -->
+    <div id="world">
+      <!-- Real sanitized paper misprint photo (Hook s1) -->
+      <div id="paper-misprint-wrap" class="paper-card">
+        <img id="paper-misprint-img" src="assets/papers/summary-misprint.jpg" alt="" />
+        <div id="misprint-highlight"></div>
+        <div id="misprint-tag" class="paper-callout">
+          <span class="dot-red"></span>
+          Printed <b>₱80,000.00</b> instead of <b>₱5,118,897.00</b>
+        </div>
+      </div>
+
+      <!-- Frameless real BarangayForesight 1280x800 app stage (ZERO fake URL bars!) -->
+      <div id="app-stage">
+        <img id="plate-a" class="app-plate" src="assets/app/01-home.png" alt="" />
+        <img id="plate-b" class="app-plate" src="assets/app/01-home.png" alt="" />
+        <!-- Pulse overlay for laptop budget cut inline cue -->
+        <div id="budget-edit-chip">
+          <span class="old">₱80,000</span>
+          <span class="arr">→</span>
+          <span class="new">₱65,000</span>
+        </div>
+        <!-- Soft top-left brand beacon pulse in s2 -->
+        <div id="brand-beacon-ring"></div>
+      </div>
+
+      <!-- Dramatic real court notice photo drop + AI vision scan + RA 10173 redaction slams (s4) -->
+      <div id="paper-court-wrap" class="paper-card">
+        <img id="paper-court-img" src="assets/papers/court-notice-sample.jpg" alt="" />
+        <div id="scan-beam"></div>
+        <div id="redact-layer"></div>
+        <div id="redact-stamp">RA 10173 · PROTECTED BEFORE SAVE</div>
+      </div>
+
+      <!-- Sleek real mobile phone companion (s7) -->
+      <div id="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <img id="phone-plate-a" src="assets/app/11-mobile-brief.png" alt="" />
+          <img id="phone-plate-b" src="assets/app/12-mobile-home.png" alt="" />
+        </div>
+        <div class="phone-home-bar"></div>
+      </div>
+
+      <!-- World-space OneTake 2-form highlight canvas (glowRing + marker fills) -->
+      <canvas id="fx-canvas" width="2400" height="2200"></canvas>
+
+      <!-- Dead-center vector cursor (SVG hotspot tip anchored strictly at 0,0) -->
+      <div id="cursor-wrap"></div>
+      <div id="click-ripple"></div>
+    </div>
+
+    <!-- Screen-space kinetic hook intro (s1) -->
+    <div id="intro-layer">
+      <div id="intro-star"></div>
+      <div id="intro-kicker" class="intro-kicker"></div>
+      <div id="intro-headline" class="intro-headline"></div>
+    </div>
+
+    <!-- Screen-space compact floating callout badge (placed in open margins, never covers focal UI) -->
+    <div id="callout-pill">
+      <span id="callout-dot"></span>
+      <span id="callout-text"></span>
+    </div>
+
+    <!-- Screen-space caption strip synced cleanly to narration -->
+    <div id="caption-bar">
+      <div id="caption-text"></div>
+    </div>
+
+    <!-- Closing iris wipe to deep civic teal + brand lockup (s8, ZERO fake URLs) -->
+    <div id="finale-iris">
+      <div id="finale-grain"></div>
+      <div id="finale-content">
+        <div id="finale-mark"></div>
+        <div id="finale-wordmark">
+          <span class="bf-b">Barangay</span><span class="bf-f">Foresight</span>
+        </div>
+        <div id="finale-sub">AI-assisted guidance · Works offline · Never blocks desk signing</div>
+        <div id="finale-credit">Team Pew Pew · INNOVATEHACK+ 2.0 · UN SDG 16</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/motion.js"></script>
+  <script src="src/ui_kit.js"></script>
+  <script src="src/brand.js"></script>
+  <script src="src/engine.js"></script>
 </body>
 </html>

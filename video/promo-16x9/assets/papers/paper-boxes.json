@@ -1,0 +1,72 @@
+{
+  "summary": {
+    "image": "assets/papers/summary-misprint.jpg",
+    "width": 1152,
+    "height": 2048,
+    "misprintRow": [
+      0.09375,
+      0.63671875,
+      0.8680555555555556,
+      0.0341796875
+    ],
+    "laptopRow": [
+      0.09375,
+      0.6201171875,
+      0.8680555555555556,
+      0.0166015625
+    ],
+    "misprintAmount": [
+      0.6553819444444444,
+      0.638671875,
+      0.1388888888888889,
+      0.0234375
+    ]
+  },
+  "court": {
+    "image": "assets/papers/court-notice-sample.jpg",
+    "width": 1152,
+    "height": 2048,
+    "redactions": [
+      {
+        "id": "email",
+        "label": "[EMAIL HIDDEN]",
+        "box": [
+          0.3524,
+          0.2461,
+          0.1962,
+          0.0234
+        ]
+      },
+      {
+        "id": "phone",
+        "label": "[PHONE HIDDEN]",
+        "box": [
+          0.6311,
+          0.2524,
+          0.1042,
+          0.02
+        ]
+      },
+      {
+        "id": "caseNo",
+        "label": "[CASE NO. HIDDEN]",
+        "box": [
+          0.651,
+          0.2783,
+          0.1545,
+          0.0215
+        ]
+      },
+      {
+        "id": "name",
+        "label": "[NAME HIDDEN]",
+        "box": [
+          0.2274,
+          0.3022,
+          0.1597,
+          0.0239
+        ]
+      }
+    ]
+  }
+}

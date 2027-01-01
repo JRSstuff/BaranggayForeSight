@@ -1,87 +1,50 @@
-/* Refined BarangayForesight SVG mark + vector cursor helpers */
+// Brand SVG marks + exact (0,0) tip-anchored cursor pointer for BarangayForesight 16:9 promo.
+window.BF_BRAND = (function () {
+  function logoMarkSvg(size = 112) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="112" height="112" rx="28" fill="#0B4741" stroke="rgba(185,239,230,0.28)" stroke-width="2.5"/>
+        <!-- Radar arcs -->
+        <path d="M29 45 C44 26, 76 26, 91 45" stroke="#7FE2D2" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+        <path d="M40 53 C50 40, 70 40, 80 53" stroke="#B9EFE6" stroke-width="3.6" stroke-linecap="round"/>
+        <!-- Four-point compass beacon star -->
+        <path d="M60 15 L63.2 25.4 L73.5 28.5 L63.2 31.6 L60 42 L56.8 31.6 L46.5 28.5 L56.8 25.4 Z" fill="#F0B642"/>
+        <!-- Stepped barangay hall roof -->
+        <rect x="34" y="54" width="52" height="7" rx="3" fill="#B9EFE6"/>
+        <rect x="26" y="61" width="68" height="8" rx="3" fill="#F6F7F4"/>
+        <!-- Hall body -->
+        <rect x="31" y="69" width="58" height="28" rx="4" fill="#F6F7F4"/>
+        <!-- Twin mint pilasters -->
+        <rect x="31" y="69" width="8" height="28" rx="2" fill="#8CD8CC"/>
+        <rect x="81" y="69" width="8" height="28" rx="2" fill="#8CD8CC"/>
+        <!-- Vertical slit windows -->
+        <rect x="44" y="75" width="4.5" height="13" rx="2" fill="#0D5C54"/>
+        <rect x="71.5" y="75" width="4.5" height="13" rx="2" fill="#0D5C54"/>
+        <!-- Open gold civic arch portal -->
+        <path d="M52 97 V82 C52 77.6, 55.6 74, 60 74 C64.4 74, 68 77.6, 68 82 V97 Z" fill="#D99B26"/>
+        <!-- Base plinth -->
+        <rect x="24" y="96" width="72" height="6.5" rx="3" fill="#B9EFE6"/>
+      </svg>
+    `;
+  }
 
-export function logoMarkSvg(size = 120, idPrefix = "bf") {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="${size}" height="${size}" style="display:block;flex-shrink:0;">
-    <defs>
-      <linearGradient id="${idPrefix}-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#0F7066" />
-        <stop offset="100%" stop-color="#073C37" />
-      </linearGradient>
-      <radialGradient id="${idPrefix}-glow" cx="50%" cy="22%" r="48%">
-        <stop offset="0%" stop-color="#B9EFE6" stop-opacity="0.24" />
-        <stop offset="100%" stop-color="#B9EFE6" stop-opacity="0" />
-      </radialGradient>
-      <linearGradient id="${idPrefix}-mint" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#B9EFE6" />
-        <stop offset="100%" stop-color="#6FD0C1" />
-      </linearGradient>
-      <linearGradient id="${idPrefix}-gold" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#F2B94B" />
-        <stop offset="100%" stop-color="#9E6604" />
-      </linearGradient>
-      <clipPath id="${idPrefix}-clip">
-        <rect x="24" y="24" width="464" height="464" rx="116" />
-      </clipPath>
-    </defs>
-    <g class="lg-backdrop">
-      <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#${idPrefix}-bg)" />
-      <rect x="24" y="24" width="464" height="464" fill="url(#${idPrefix}-glow)" clip-path="url(#${idPrefix}-clip)" />
-      <rect x="32" y="32" width="448" height="448" rx="108" fill="none" stroke="#B9EFE6" stroke-opacity="0.3" stroke-width="3.5" />
-    </g>
-    <g class="lg-radar" fill="none" stroke-linecap="round">
-      <path class="lg-arc-outer" d="M 176 96 A 94 94 0 0 1 336 96" stroke="#B9EFE6" stroke-opacity="0.52" stroke-width="8" />
-      <path class="lg-arc-inner" d="M 206 120 A 56 56 0 0 1 306 120" stroke="#B9EFE6" stroke-width="11" />
-      <g class="lg-star">
-        <circle cx="256" cy="134" r="14" fill="#FFDFB0" fill-opacity="0.24" />
-        <path d="M 256 116 L 261 129 L 274 134 L 261 139 L 256 152 L 251 139 L 238 134 L 251 129 Z" fill="#F5C156" />
-        <circle cx="256" cy="134" r="3.5" fill="#FFFFFF" />
-      </g>
-    </g>
-    <g class="lg-base">
-      <rect x="88" y="392" width="336" height="16" rx="8" fill="#B9EFE6" fill-opacity="0.36" />
-      <rect x="212" y="395" width="88" height="10" rx="5" fill="#F2B94B" fill-opacity="0.92" />
-    </g>
-    <g class="lg-left">
-      <rect x="110" y="250" width="86" height="142" rx="8" fill="#F6F7F4" />
-      <rect x="130" y="280" width="18" height="76" rx="6" fill="#0D5C54" fill-opacity="0.26" />
-      <rect x="158" y="280" width="18" height="76" rx="6" fill="#0D5C54" fill-opacity="0.26" />
-    </g>
-    <g class="lg-right">
-      <rect x="316" y="250" width="86" height="142" rx="8" fill="#F6F7F4" />
-      <rect x="336" y="280" width="18" height="76" rx="6" fill="#0D5C54" fill-opacity="0.26" />
-      <rect x="364" y="280" width="18" height="76" rx="6" fill="#0D5C54" fill-opacity="0.26" />
-    </g>
-    <g class="lg-eaves">
-      <rect x="90" y="228" width="114" height="24" rx="7" fill="#FFFFFF" />
-      <rect x="308" y="228" width="114" height="24" rx="7" fill="#FFFFFF" />
-    </g>
-    <g class="lg-center">
-      <rect x="192" y="200" width="128" height="192" rx="6" fill="#EAF0ED" />
-      <rect x="184" y="196" width="28" height="196" rx="7" fill="url(#${idPrefix}-mint)" />
-      <rect x="300" y="196" width="28" height="196" rx="7" fill="url(#${idPrefix}-mint)" />
-      <rect x="224" y="232" width="64" height="10" rx="5" fill="#0D5C54" fill-opacity="0.82" />
-      <rect x="238" y="250" width="36" height="6" rx="3" fill="#D99B26" />
-    </g>
-    <g class="lg-roof">
-      <rect x="160" y="176" width="192" height="26" rx="8" fill="#FFFFFF" />
-      <rect x="146" y="162" width="220" height="16" rx="7" fill="#B9EFE6" />
-    </g>
-    <g class="lg-door">
-      <path d="M 228 392 V 314 A 28 28 0 0 1 284 314 V 392 Z" fill="url(#${idPrefix}-gold)" />
-      <path d="M 237 392 V 318 A 19 19 0 0 1 275 318 V 392 Z" fill="#FFDFB0" fill-opacity="0.3" />
-    </g>
-  </svg>`;
-}
+  function starSvg(size = 44, fill = "#D99B26") {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 2 L28.5 19.5 L46 24 L28.5 28.5 L24 46 L19.5 28.5 L2 24 L19.5 19.5 Z" fill="${fill}"/>
+      </svg>
+    `;
+  }
 
-export function cursorSvg(fill = "#171D1B", stroke = "#FFFFFF", size = 44) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M6 4L29 17.5L17.8 20.4L12.6 31L6 4Z" fill="${fill}" stroke="${stroke}" stroke-width="2.6" stroke-linejoin="round"/>
-  </svg>`;
-}
+  // Cursor tip sits EXACTLY at SVG coordinate (0, 0) for dead-center DOM clicks.
+  function cursorSvg() {
+    return `
+      <svg width="34" height="38" viewBox="0 0 34 38" fill="none" xmlns="http://www.w3.org/2000/svg" style="overflow:visible; display:block;">
+        <path d="M0 0 L0 29 L8.2 21.8 L14.4 34.8 L19.6 32.3 L13.6 19.5 L24.5 18.8 Z"
+              fill="#171D1B" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" />
+      </svg>
+    `;
+  }
 
-export function starSvg(size = 46, color = "#D99B26") {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M24 2L29.5 18.5L46 24L29.5 29.5L24 46L18.5 29.5L2 24L18.5 18.5L24 2Z" fill="${color}"/>
-    <circle cx="24" cy="24" r="4.5" fill="#FFFFFF" fill-opacity="0.9"/>
-  </svg>`;
-}
+  return { logoMarkSvg, starSvg, cursorSvg };
+})();
