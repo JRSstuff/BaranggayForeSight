@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>BarangayForesight — Pure Typography & Motion Launch Film</title>
+  <meta name="viewport" content="width=1920, initial-scale=1" />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div id="stage">
+    <!-- Flat Material Design 3 backdrop (switches light #F6F7F4 <-> deep civic charcoal #0E1715 on Bar 5) -->
+    <div id="ground"></div>
+    <canvas id="bg-canvas" width="1920" height="1080"></canvas>
+
+    <!-- Pure flat #0D5C54 Brand Stage (1:20 Drop Reveal + 45.0s Final Boom Lockup) -->
+    <div id="teal-stage">
+      <div id="teal-brand">
+        <div id="teal-mark"></div>
+        <div id="teal-wordmark-mask">
+          <div id="teal-wordmark">
+            <span class="bf-b">Barangay</span><span class="bf-f">Foresight</span>
+          </div>
+        </div>
+        <div id="teal-tagline"></div>
+        <div id="teal-credit">Team Pew Pew · INNOVATEHACK+ 2.0 · UN SDG 16</div>
+      </div>
+    </div>
+
+    <!-- True 3D perspective camera root -->
+    <div id="perspective-root">
+      <div id="camera-3d">
+
+        <!-- REAL WEBSITE WINDOW (A) with zero-parallax cursor mounted on z=0 page plane -->
+        <div id="app-shell-frame" class="app-win">
+          <div id="app-shell-viewport">
+            <img id="app-plate-a" class="app-plate" src="assets/app/01-home.png" alt="" />
+            <img id="app-plate-b" class="app-plate" src="assets/app/01-home.png" alt="" />
+          </div>
+          <div id="app-shell-scrim"></div>
+          <div id="app-spot-ring"></div>
+          <div id="app-cursor" class="page-cursor"></div>
+          <div id="app-ripple" class="page-ripple"></div>
+        </div>
+
+        <!-- SECOND REAL WEBSITE WINDOW (B) for smooth lateral OneTake slides -->
+        <div id="app-shell-next" class="app-win">
+          <img id="app-plate-next" class="app-plate" src="assets/app/02-vouchers-full.png" alt="" />
+        </div>
+
+        <!-- 3 KPI cards bursting from logo and landing 1:1 into real 01-home.png KPI slots -->
+        <div id="fan-cards">
+          <div class="fan-card" id="fc-1">
+            <div class="fc-lbl">Annual budget</div>
+            <div class="fc-val">₱5,118,897</div>
+            <div class="fc-sub">21% spent · Live</div>
+          </div>
+          <div class="fan-card fc-warn" id="fc-2">
+            <div class="fc-lbl">Needs attention</div>
+            <div class="fc-val">8 flags</div>
+            <div class="fc-sub">1 urgent · 3 high</div>
+          </div>
+          <div class="fan-card fc-ok" id="fc-3">
+            <div class="fc-lbl">Saved records</div>
+            <div class="fc-val">10 / 10</div>
+            <div class="fc-sub">All seals intact</div>
+          </div>
+        </div>
+
+        <!-- Act I Bar 2-3: Real sanitized Summary paper photo -->
+        <div id="paper-misprint-wrap" class="paper-3d">
+          <img src="assets/papers/summary-misprint.jpg" alt="" />
+          <div id="misprint-scan"></div>
+          <div id="misprint-marker"></div>
+          <div id="misprint-callout">₱80,000 ≠ ₱5,118,897</div>
+        </div>
+
+        <!-- Act I Bar 7-8 -> 1:20 Drop: Morphing teal squircle -->
+        <div id="morph-squircle">
+          <div id="morph-inner-star"></div>
+        </div>
+
+        <!-- Bar 11: Live Budget Flow Slider -->
+        <div id="budget-flow-stage" class="viz-stage">
+          <div class="viz-head-row">
+            <div class="viz-kicker">Live budget impact</div>
+            <div id="bf-banner-pill" class="bf-banner-pill">Monitoring pending checks</div>
+          </div>
+          <div class="bf-diagram">
+            <div id="bf-left-card" class="bf-node">
+              <div class="bf-node-tag">Approved budget</div>
+              <div class="bf-node-title">Laptop equipment line</div>
+              <div id="bf-cap-val" class="bf-big-num">₱80,000</div>
+              <div class="bf-slider-track">
+                <div id="bf-slider-fill"></div>
+                <div id="bf-slider-thumb"></div>
+              </div>
+              <div class="bf-slider-scale"><span>₱50,000</span><span>₱80,000</span></div>
+            </div>
+
+            <div class="bf-connector">
+              <svg width="150" height="80" viewBox="0 0 150 80" fill="none">
+                <path d="M 4 40 H 136" stroke="#BFC9C5" stroke-width="5" stroke-linecap="round"/>
+                <path id="bf-sig-line" d="M 4 40 H 136" pathLength="100" stroke="#BA1A1A" stroke-width="6" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>
+                <path id="bf-arrow" d="M 124 28 L 138 40 L 124 52" stroke="#BFC9C5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle id="bf-pulse" cx="4" cy="40" r="10" fill="#BA1A1A" opacity="0"/>
+              </svg>
+              <div id="bf-sig-label" class="bf-sig-label">Linked</div>
+            </div>
+
+            <div id="bf-right-card" class="bf-node">
+              <div class="bf-node-tag">Pending check</div>
+              <div class="bf-node-title">Laptop purchase request</div>
+              <div class="bf-big-num">₱80,000</div>
+              <div class="bf-overflow-track">
+                <div id="bf-req-bar"></div>
+                <div id="bf-cap-line"></div>
+              </div>
+              <div class="bf-status-row">
+                <span id="bf-status-pill" class="bf-pill-ok">✓ Within budget</span>
+                <span id="bf-diff-num" class="bf-diff-num">₱0 left</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar 13: Real sanitized Court Notice photo + beat-locked 4-snap REDACTED burst -->
+        <div id="paper-court-wrap" class="paper-3d">
+          <img src="assets/papers/court-notice-sample.jpg" alt="" />
+          <div id="scan-beam"></div>
+          <div id="redact-layer"></div>
+          <div id="redact-badge">REDACTED</div>
+        </div>
+
+        <!-- Bar 14: Locked Digital Seal Chain -->
+        <div id="seal-chain-stage" class="viz-stage">
+          <div class="viz-head-row">
+            <div class="viz-kicker">Locked record history</div>
+            <div class="sc-check-btn">Digital seal</div>
+          </div>
+          <div class="viz-title">Every file carries a locked seal.</div>
+          <div class="sc-row">
+            <div class="sc-card" id="sc-c1">
+              <div class="sc-top"><span class="sc-type">Annual budget</span><span class="sc-pill-ok">Intact</span></div>
+              <div class="sc-val">₱5,118,897</div>
+              <div class="sc-hash">#a84f…21c9</div>
+            </div>
+            <div class="sc-link"><div class="sc-link-bar" id="sc-bar-1"></div><div class="sc-link-dot" id="sc-dot-1">✓</div></div>
+            <div class="sc-card" id="sc-c2">
+              <div class="sc-top"><span class="sc-type">Quarterly report</span><span id="sc-p2" class="sc-pill-ok">Intact</span></div>
+              <div id="sc-v2" class="sc-val">₱255,945</div>
+              <div id="sc-h2" class="sc-hash">#91bc…84e0</div>
+            </div>
+            <div class="sc-link"><div class="sc-link-bar" id="sc-bar-2"></div><div class="sc-link-dot" id="sc-dot-2">✓</div></div>
+            <div class="sc-card" id="sc-c3">
+              <div class="sc-top"><span class="sc-type">Public posting</span><span class="sc-pill-ok">Intact</span></div>
+              <div class="sc-val">₱508,301</div>
+              <div class="sc-hash">#4d02…f7a1</div>
+            </div>
+          </div>
+          <div id="sc-alert-bar" class="sc-alert-bar">
+            <span id="sc-alert-text">All 3 linked records match their saved fingerprint.</span>
+          </div>
+        </div>
+
+        <!-- Bar 15: Trilingual AI Assistant -->
+        <div id="ai-chat-stage" class="viz-stage">
+          <div class="viz-head-row">
+            <div class="viz-kicker">AI assistant</div>
+            <div class="ai-lang-bar">
+              <div id="ai-lang-pill"></div>
+              <span class="ai-lang-opt" id="al-en">English</span>
+              <span class="ai-lang-opt" id="al-ceb">Bisaya</span>
+              <span class="ai-lang-opt" id="al-tl">Tagalog</span>
+            </div>
+          </div>
+          <div class="ai-thread">
+            <div class="ai-user-row"><div id="ai-user-bubble" class="ai-user-bubble">Which requests are over budget?</div></div>
+            <div class="ai-bot-row">
+              <div class="ai-bot-meta"><span id="ai-bot-badge" class="ai-badge-ok">Checked live spending</span></div>
+              <div id="ai-bot-text" class="ai-bot-text">Multipurpose outpost materials exceed budget by <strong>₱8,500</strong>.</div>
+            </div>
+            <div id="ai-flag-card" class="ai-flag-card">
+              <div class="af-top"><span class="af-dot"></span><span id="af-title">Over budget · Short by ₱8,500</span></div>
+              <div id="af-desc" class="af-desc">Multipurpose outpost materials exceed the remaining fund limit.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar 16: Real 1-page A4 Brief + Mobile Phone -->
+        <div id="brief-stage">
+          <img id="brief-en" class="brief-plate" src="assets/app/09-brief-english-full.png" alt="" />
+          <img id="brief-ceb" class="brief-plate" src="assets/app/10-brief-bisaya-full.png" alt="" />
+          <canvas id="brief-fx" width="1280" height="1320"></canvas>
+          <div id="brief-cursor" class="page-cursor"></div>
+          <div id="brief-ripple" class="page-ripple"></div>
+        </div>
+
+        <div id="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <img id="phone-a" src="assets/app/11-mobile-brief.png" alt="" />
+            <img id="phone-b" src="assets/app/12-mobile-home.png" alt="" />
+          </div>
+          <div class="phone-home-bar"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Act I: Pure Kinetic Typography Stages (Light + Dark + Pillars + Split Rule-of-Thirds) -->
+    <div id="hero-type-layer">
+      <div id="hero-star"></div>
+      <div id="hero-type"></div>
+    </div>
+
+    <div id="split-type-layer">
+      <div id="split-headline"></div>
+    </div>
+
+    <!-- Act I Bar 6: Nexyn 00:40-style rapid checkmark pillar list on dark civic charcoal -->
+    <div id="pillars-layer">
+      <div class="pillar-row" id="pr-1"><span class="pr-dot pr-teal">✓</span><span>Budget</span></div>
+      <div class="pillar-row" id="pr-2"><span class="pr-dot pr-gold">✓</span><span>Privacy</span></div>
+      <div class="pillar-row" id="pr-3"><span class="pr-dot pr-mint">✓</span><span>Integrity</span></div>
+      <div id="pillars-sub">Built for every barangay hall.</div>
+    </div>
+
+    <!-- Nexyn 00:44-style geometric dot-matrix finale transition canvas -->
+    <canvas id="dot-matrix-canvas" width="1920" height="1080"></canvas>
+
+    <!-- High-contrast beat impact flash + shock ring -->
+    <div id="impact-flash"></div>
+    <div id="impact-ring"></div>
+  </div>
+
+  <script src="src/motion.js"></script>
+  <script src="src/ui_kit.js"></script>
+  <script src="src/brand.js"></script>
+  <script src="src/engine.js"></script>
+</body>
+</html>

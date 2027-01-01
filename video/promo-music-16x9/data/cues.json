@@ -1,0 +1,241 @@
+{
+  "duration": 49.2,
+  "cues": [
+    {
+      "t": 0.05,
+      "type": "pop"
+    },
+    {
+      "t": 1.42858,
+      "type": "pop"
+    },
+    {
+      "t": 2.85716,
+      "type": "paper_slide"
+    },
+    {
+      "t": 6.42861,
+      "type": "scan"
+    },
+    {
+      "t": 7.1429,
+      "type": "alert"
+    },
+    {
+      "t": 8.57148,
+      "type": "pop"
+    },
+    {
+      "t": 9.28577,
+      "type": "pop"
+    },
+    {
+      "t": 10.00006,
+      "type": "pop"
+    },
+    {
+      "t": 10.71435,
+      "type": "pop"
+    },
+    {
+      "t": 11.42864,
+      "type": "panel_in"
+    },
+    {
+      "t": 14.2858,
+      "type": "pop"
+    },
+    {
+      "t": 15.00009,
+      "type": "pop"
+    },
+    {
+      "t": 15.71438,
+      "type": "pop"
+    },
+    {
+      "t": 22.857,
+      "type": "logo_sting"
+    },
+    {
+      "t": 24.28586,
+      "type": "swipe_up"
+    },
+    {
+      "t": 25.71444,
+      "type": "alert"
+    },
+    {
+      "t": 28.5716,
+      "type": "swipe_up"
+    },
+    {
+      "t": 29.0358885,
+      "type": "click"
+    },
+    {
+      "t": 29.792,
+      "type": "slider_tick",
+      "step": 1
+    },
+    {
+      "t": 29.8824,
+      "type": "slider_tick",
+      "step": 2
+    },
+    {
+      "t": 29.9317,
+      "type": "slider_tick",
+      "step": 3
+    },
+    {
+      "t": 29.9623,
+      "type": "slider_tick",
+      "step": 4
+    },
+    {
+      "t": 29.9833,
+      "type": "slider_tick",
+      "step": 5
+    },
+    {
+      "t": 30.0002,
+      "type": "slider_tick",
+      "step": 6
+    },
+    {
+      "t": 30.017,
+      "type": "slider_tick",
+      "step": 7
+    },
+    {
+      "t": 30.038,
+      "type": "slider_tick",
+      "step": 8
+    },
+    {
+      "t": 30.0686,
+      "type": "slider_tick",
+      "step": 9
+    },
+    {
+      "t": 30.118,
+      "type": "slider_tick",
+      "step": 10
+    },
+    {
+      "t": 30.2084,
+      "type": "slider_tick",
+      "step": 11
+    },
+    {
+      "t": 30.5716,
+      "type": "slider_tick",
+      "step": 12
+    },
+    {
+      "t": 30.71447,
+      "type": "alert"
+    },
+    {
+      "t": 31.42876,
+      "type": "panel_in"
+    },
+    {
+      "t": 32.85734,
+      "type": "swipe_up"
+    },
+    {
+      "t": 33.4144862,
+      "type": "click"
+    },
+    {
+      "t": 33.57163,
+      "type": "camera_shutter"
+    },
+    {
+      "t": 34.28592,
+      "type": "scan"
+    },
+    {
+      "t": 35.000209999999996,
+      "type": "redact_snap"
+    },
+    {
+      "t": 35.09021,
+      "type": "redact_snap"
+    },
+    {
+      "t": 35.180209999999995,
+      "type": "redact_snap"
+    },
+    {
+      "t": 35.27021,
+      "type": "redact_snap"
+    },
+    {
+      "t": 35.7145,
+      "type": "success"
+    },
+    {
+      "t": 37.14308,
+      "type": "lock_seal"
+    },
+    {
+      "t": 38.57166,
+      "type": "seal_break"
+    },
+    {
+      "t": 39.28595,
+      "type": "click"
+    },
+    {
+      "t": 39.34595,
+      "type": "alert"
+    },
+    {
+      "t": 40.00024,
+      "type": "msg_in"
+    },
+    {
+      "t": 40.714529999999996,
+      "type": "tab_click"
+    },
+    {
+      "t": 41.42882,
+      "type": "tab_click"
+    },
+    {
+      "t": 42.14311,
+      "type": "tab_click"
+    },
+    {
+      "t": 42.20311,
+      "type": "alert"
+    },
+    {
+      "t": 42.8574,
+      "type": "swipe_up"
+    },
+    {
+      "t": 43.9645495,
+      "type": "click"
+    },
+    {
+      "t": 44.0359785,
+      "type": "wipe_air"
+    },
+    {
+      "t": 44.357409,
+      "type": "sparkle"
+    },
+    {
+      "t": 45,
+      "type": "logo_sting"
+    },
+    {
+      "t": 46.2,
+      "type": "chime"
+    }
+  ]
+}
