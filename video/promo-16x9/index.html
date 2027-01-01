@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>BarangayForesight 16:9 Product Demo</title>
+  <title>BarangayForesight 16:9 Launch Video</title>
   <meta name="viewport" content="width=1920, initial-scale=1" />
   <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body>
   <div id="stage">
-    <!-- Pure flat Material 3 surface (#F6F7F4, ZERO gradients!) -->
+    <!-- Pure flat Material 3 surface (#F6F7F4, ZERO gradients) -->
     <div id="ground"></div>
     <canvas id="lattice-canvas" width="1920" height="1080"></canvas>
 
-    <!-- Pure flat Material 3 Primary Teal stage (#0D5C54, ZERO gradients!) -->
+    <!-- Pure flat Material 3 Primary Teal stage (#0D5C54, generous spacing, exact real logo-mark.svg) -->
     <div id="teal-stage">
       <div id="teal-brand">
         <div id="teal-mark"></div>
@@ -24,133 +24,212 @@
       </div>
     </div>
 
-    <!-- True 3D perspective stage for diagonal magazine sweeps & smooth speed-ramps -->
+    <!-- True 3D perspective stage alternating LEFT / RIGHT / CENTER every beat -->
     <div id="perspective-root">
       <div id="camera-3d">
-        <!-- Real sanitized Summary paper photo (diagonal misprint zoom in b1) -->
+
+        <!-- v1: Real sanitized Summary paper photo (angled RIGHT) -->
         <div id="paper-misprint-wrap" class="paper-3d">
           <img src="assets/papers/summary-misprint.jpg" alt="" />
           <div id="misprint-marker"></div>
         </div>
 
-        <!-- Frameless real BarangayForesight 2x Retina app plane (ZERO fake URLs!) -->
-        <div id="app-plane">
-          <img id="plate-a" class="app-plate" src="assets/app/01-home.png" alt="" />
-          <img id="plate-b" class="app-plate" src="assets/app/01-home.png" alt="" />
-
-          <!-- World-space flat highlight / marker sweep canvas inside tilted plane -->
-          <canvas id="plane-fx" width="1280" height="1320"></canvas>
-
-          <!-- LIVE inline Edit Laptop Budget popover (b5: visibly types 80,000 -> 65,000!) -->
-          <div id="live-amend-card">
-            <div class="la-head">Edit laptop budget</div>
-            <div class="la-sub">Capital Outlay · BL-CO-01</div>
-            <div class="la-input-wrap">
-              <span class="la-curr">₱</span>
-              <span id="la-val" class="la-val">80,000</span>
-              <span id="la-caret" class="la-caret"></span>
-            </div>
-            <div id="la-save-btn" class="la-save-btn">Save change</div>
-          </div>
-
-          <!-- LIVE pixel-matched DV-2026-014 row (b5: animates OK -> Outdated & over in real time!) -->
-          <div id="live-dv014-row">
-            <div class="ld-c1">
-              <div class="ld-ref">DV-2026-014</div>
-            </div>
-            <div class="ld-c2">
-              <div class="ld-title">Procurement of 1 Laptop</div>
-              <div class="ld-sub">Northern Tech Supplies Trading (Mock)</div>
-            </div>
-            <div class="ld-c3">
-              <div class="ld-line">Capital Outlay — Procurement of 1 Laptop</div>
-              <div class="ld-code">1-07-05-030</div>
-            </div>
-            <div class="ld-c4">₱80,000.00</div>
-            <div class="ld-c5"><span id="ld-ver" class="ld-pill-ver">v1 to v1</span></div>
-            <div id="ld-left" class="ld-c6">₱0.00</div>
-            <div class="ld-c7"><span id="ld-status" class="ld-pill-ok">OK</span></div>
-            <div class="ld-c8"><span class="ld-view">View</span></div>
-          </div>
-
-          <!-- LIVE pixel-matched Privacy Check panel (b6: unfolds smoothly beside docked court notice photo!) -->
-          <div id="live-privacy-panel">
-            <div class="lp-pills">
-              <span class="lp-pill" id="lp-p1">1 phone hidden</span>
-              <span class="lp-pill" id="lp-p2">1 email hidden</span>
-              <span class="lp-pill" id="lp-p3">1 case no. hidden</span>
-              <span class="lp-pill" id="lp-p4">1 private item hidden</span>
-            </div>
-            <div class="lp-card">
-              <div class="lp-card-head">Personal info hidden</div>
-              <div class="lp-line">INCOMING NOTICE FOR BARANGAY BULLETIN BOARD POSTING</div>
-              <div class="lp-line">Source: Municipal Trial Court (Synthetic Sample)</div>
-              <div class="lp-line">CRIM CASE NO. <span class="lp-tok" id="lp-t1">[Case no. hidden]</span></div>
-              <div class="lp-line">Respondent: <span class="lp-tok" id="lp-t2">[Name hidden]</span></div>
-              <div class="lp-line">Contact No.: <span class="lp-tok" id="lp-t3">[Phone hidden]</span></div>
-              <div class="lp-line">Email: <span class="lp-tok" id="lp-t4">[Email hidden]</span></div>
+        <!-- v4: PURE-CODE Offline-First Visualization (angled LEFT) -->
+        <div id="offline-stage" class="viz-stage">
+          <div class="viz-head-row">
+            <div class="viz-kicker">Works anywhere</div>
+            <div id="wifi-pill" class="wifi-pill online">
+              <svg id="wifi-svg" width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path id="wf-3" d="M3 10.5C9.5 4.8 18.5 4.8 25 10.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                <path id="wf-2" d="M7.2 14.8C11.2 11.2 16.8 11.2 20.8 14.8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                <path id="wf-1" d="M11.3 19C12.9 17.6 15.1 17.6 16.7 19" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                <circle id="wf-dot" cx="14" cy="22.5" r="2.1" fill="currentColor"/>
+                <line id="wf-slash" x1="4" y1="24" x2="24" y2="4" stroke="#BA1A1A" stroke-width="3.2" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+              </svg>
+              <span id="wifi-label">Online</span>
             </div>
           </div>
-
-          <!-- LIVE Ledger status banner + BFR-A7-2026-Q2 status pill (b7: zero image cut!) -->
-          <div id="live-tamper-banner">
-            <div id="lt-icon" class="lt-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path id="lt-icon-path" d="M12 3l8 4v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7l8-4z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div id="offline-title" class="viz-title">Keeps working even offline.</div>
+          <div class="offline-grid">
+            <div class="local-card" id="lc-1">
+              <div class="local-check">✓</div>
+              <div class="local-name">Local ledger</div>
+              <div class="local-desc">Saved right on this computer</div>
+              <div class="local-badge">Active</div>
             </div>
-            <div class="lt-copy">
-              <div id="lt-title" class="lt-title">All records intact</div>
-              <div id="lt-sub" class="lt-sub">All 11 saved files match their original copy.</div>
+            <div class="local-card" id="lc-2">
+              <div class="local-check">✓</div>
+              <div class="local-name">Budget checks</div>
+              <div class="local-desc">Runs with zero internet</div>
+              <div class="local-badge">Running</div>
             </div>
-            <div class="lt-actions">
-              <span class="lt-btn-teal">Check all</span>
-              <span id="lt-btn-action" class="lt-btn-out">Test tamper</span>
-            </div>
-          </div>
-          <div id="live-q2-badge">
-            <span id="lq2-pill" class="lq2-ok">Intact</span>
-          </div>
-
-          <!-- LIVE Trilingual Assistant language bar + live chat switcher (b8: English -> Bisaya -> Tagalog!) -->
-          <div id="live-lang-bar">
-            <div id="ll-active-pill"></div>
-            <span class="ll-opt" id="ll-en">English</span>
-            <span class="ll-opt" id="ll-ceb">Bisaya</span>
-            <span class="ll-opt" id="ll-tl">Tagalog</span>
-          </div>
-          <div id="live-chat-panel">
-            <div class="lc-user-row">
-              <div id="lc-user-bubble" class="lc-user-bubble">Which vouchers are over budget?</div>
-            </div>
-            <div class="lc-bot-row">
-              <div class="lc-bot-meta">
-                <span class="lc-tag-muted">Live check</span>
-                <span id="lc-checked-pill" class="lc-tag-ok">Checked vouchers</span>
-              </div>
-              <div id="lc-bot-text" class="lc-bot-text">
-                <strong>DV-2026-018</strong> is over budget by <strong>PHP 8,500.00</strong> under BL-DEV-03.
-              </div>
+            <div class="local-card" id="lc-3">
+              <div class="local-check">✓</div>
+              <div class="local-name">Privacy guard</div>
+              <div class="local-desc">Hides names before saving</div>
+              <div class="local-badge">Ready</div>
             </div>
           </div>
-
-          <!-- Z-depth lifted DV-2026-018 highlight card (Levo pop-out!) -->
-          <div id="pop-card">
-            <img id="pop-img" src="assets/app/08-assistant-ask.png" alt="" />
+          <div class="offline-bar-wrap">
+            <div class="offline-bar-label">
+              <span>Local check running without Wi-Fi</span>
+              <span id="offline-pct">0%</span>
+            </div>
+            <div class="offline-bar-track">
+              <div id="offline-bar-fill"></div>
+            </div>
           </div>
-
-          <!-- Crisp dead-center vector cursor (SVG tip strictly at 0,0) -->
-          <div id="cursor-wrap"></div>
-          <div id="click-ripple"></div>
         </div>
 
-        <!-- Real sanitized Court Notice photo + AI Vision Scan + exact word-synced RA 10173 slams (b6) -->
+        <!-- v5: PURE-CODE Live Cause-and-Effect Budget Flow (angled RIGHT) -->
+        <div id="budget-flow-stage" class="viz-stage">
+          <div class="viz-head-row">
+            <div class="viz-kicker">Live budget impact</div>
+            <div id="bf-banner-pill" class="bf-banner-pill">Monitoring pending checks</div>
+          </div>
+          <div class="bf-diagram">
+            <!-- Left node: Equipment budget slider -->
+            <div id="bf-left-card" class="bf-node">
+              <div class="bf-node-tag">Approved budget</div>
+              <div class="bf-node-title">Laptop equipment line</div>
+              <div id="bf-cap-val" class="bf-big-num">₱80,000</div>
+              <div class="bf-slider-track">
+                <div id="bf-slider-fill"></div>
+                <div id="bf-slider-thumb"></div>
+              </div>
+              <div class="bf-slider-scale"><span>₱50,000</span><span>₱80,000</span></div>
+            </div>
+
+            <!-- Live SVG connector pulse -->
+            <div class="bf-connector">
+              <svg width="160" height="80" viewBox="0 0 160 80" fill="none">
+                <path d="M 4 40 H 146" stroke="#BFC9C5" stroke-width="5" stroke-linecap="round"/>
+                <path id="bf-sig-line" d="M 4 40 H 146" pathLength="100" stroke="#BA1A1A" stroke-width="6" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>
+                <path id="bf-arrow" d="M 134 28 L 148 40 L 134 52" stroke="#BFC9C5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle id="bf-pulse" cx="4" cy="40" r="10" fill="#BA1A1A" opacity="0"/>
+              </svg>
+              <div id="bf-sig-label" class="bf-sig-label">Re-checking</div>
+            </div>
+
+            <!-- Right node: Pending laptop request -->
+            <div id="bf-right-card" class="bf-node">
+              <div class="bf-node-tag">Pending check</div>
+              <div class="bf-node-title">Laptop purchase request</div>
+              <div class="bf-big-num">₱80,000</div>
+              <div class="bf-overflow-track">
+                <div id="bf-req-bar"></div>
+                <div id="bf-cap-line"></div>
+              </div>
+              <div class="bf-status-row">
+                <span id="bf-status-pill" class="bf-pill-ok">✓ Within budget</span>
+                <span id="bf-diff-num" class="bf-diff-num">₱0 left</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- v6: Real sanitized Court Notice photo + fast time-remap redaction burst -->
         <div id="paper-court-wrap" class="paper-3d">
           <img src="assets/papers/court-notice-sample.jpg" alt="" />
           <div id="scan-beam"></div>
           <div id="redact-layer"></div>
-          <div id="redact-badge">RA 10173 · PROTECTED</div>
+          <div id="redact-badge">REDACTED</div>
+        </div>
+        <div id="redacted-saved-pill">
+          <span class="rs-check">✓</span>
+          <span>Private details redacted · Ready to save</span>
         </div>
 
-        <!-- Real mobile phone companion (b10) -->
+        <!-- v7: PURE-CODE Locked Digital Seal Chain (angled LEFT) -->
+        <div id="seal-chain-stage" class="viz-stage">
+          <div class="viz-head-row">
+            <div class="viz-kicker">Locked record history</div>
+            <div id="sc-check-btn" class="sc-check-btn">Check all</div>
+          </div>
+          <div id="sc-headline" class="viz-title">Every file has a locked seal.</div>
+          <div class="sc-row">
+            <div class="sc-card" id="sc-c1">
+              <div class="sc-top">
+                <span class="sc-type">Annual budget</span>
+                <span class="sc-pill-ok">Intact</span>
+              </div>
+              <div class="sc-val">₱5,118,897</div>
+              <div class="sc-hash">#a84f…21c9</div>
+            </div>
+
+            <div class="sc-link" id="sc-link-1">
+              <div class="sc-link-bar" id="sc-bar-1"></div>
+              <div class="sc-link-dot" id="sc-dot-1">✓</div>
+            </div>
+
+            <div class="sc-card" id="sc-c2">
+              <div class="sc-top">
+                <span class="sc-type">Quarterly report</span>
+                <span id="sc-p2" class="sc-pill-ok">Intact</span>
+              </div>
+              <div id="sc-v2" class="sc-val">₱255,945</div>
+              <div id="sc-h2" class="sc-hash">#91bc…84e0</div>
+            </div>
+
+            <div class="sc-link" id="sc-link-2">
+              <div class="sc-link-bar" id="sc-bar-2"></div>
+              <div class="sc-link-dot" id="sc-dot-2">✓</div>
+            </div>
+
+            <div class="sc-card" id="sc-c3">
+              <div class="sc-top">
+                <span class="sc-type">Public posting</span>
+                <span class="sc-pill-ok">Intact</span>
+              </div>
+              <div class="sc-val">₱508,301</div>
+              <div class="sc-hash">#4d02…f7a1</div>
+            </div>
+          </div>
+          <div id="sc-alert-bar" class="sc-alert-bar">
+            <span id="sc-alert-text">All 3 linked records match their saved fingerprint.</span>
+          </div>
+        </div>
+
+        <!-- v8: PURE-CODE Live Trilingual AI Assistant (angled RIGHT, zero codenames!) -->
+        <div id="ai-chat-stage" class="viz-stage">
+          <div class="viz-head-row">
+            <div class="viz-kicker">AI assistant</div>
+            <div id="ai-lang-bar" class="ai-lang-bar">
+              <div id="ai-lang-pill"></div>
+              <span class="ai-lang-opt" id="al-en">English</span>
+              <span class="ai-lang-opt" id="al-ceb">Bisaya</span>
+              <span class="ai-lang-opt" id="al-tl">Tagalog</span>
+            </div>
+          </div>
+          <div class="ai-thread">
+            <div class="ai-user-row">
+              <div id="ai-user-bubble" class="ai-user-bubble">Which requests are over budget?</div>
+            </div>
+            <div class="ai-bot-row">
+              <div class="ai-bot-meta">
+                <span id="ai-bot-badge" class="ai-badge-ok">Checked live records</span>
+              </div>
+              <div id="ai-bot-text" class="ai-bot-text">
+                Multipurpose outpost materials exceed budget by <strong>₱8,500</strong>. Hold approval until updated.
+              </div>
+            </div>
+            <div id="ai-flag-card" class="ai-flag-card">
+              <div class="af-top">
+                <span class="af-dot"></span>
+                <span id="af-title">Over budget · Short by ₱8,500</span>
+              </div>
+              <div id="af-desc" class="af-desc">Multipurpose outpost materials exceed the remaining fund limit.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- v9: REAL 2x Retina 1-page A4 Brief (English -> Bisaya ink wipe) + REAL Mobile Phone! -->
+        <div id="brief-stage">
+          <img id="brief-en" class="brief-plate" src="assets/app/09-brief-english-full.png" alt="" />
+          <img id="brief-ceb" class="brief-plate" src="assets/app/10-brief-bisaya-full.png" alt="" />
+          <canvas id="brief-fx" width="1280" height="1320"></canvas>
+        </div>
+
         <div id="phone-frame">
           <div class="phone-notch"></div>
           <div class="phone-screen">
@@ -159,40 +238,20 @@
           </div>
           <div class="phone-home-bar"></div>
         </div>
+
+        <!-- Crisp dead-center vector cursor (SVG tip strictly at 0,0) -->
+        <div id="cursor-wrap"></div>
+        <div id="click-ripple"></div>
       </div>
     </div>
 
-    <!-- Real cropped bento cards flying into Home dashboard (b4) -->
-    <div id="bento-layer">
-      <div class="bento-card" id="bc-1"><img src="assets/app/01-home.png" alt="" /></div>
-      <div class="bento-card" id="bc-2"><img src="assets/app/01-home.png" alt="" /></div>
-      <div class="bento-card" id="bc-3"><img src="assets/app/01-home.png" alt="" /></div>
-      <div class="bento-card" id="bc-4"><img src="assets/app/01-home.png" alt="" /></div>
-    </div>
-
-    <!-- Minimal flat floating prompt pill (b8 entry) -->
-    <div id="prompt-pill">
-      <span id="prompt-typed"></span>
-      <span class="prompt-caret"></span>
-      <div class="prompt-send">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-          <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-    </div>
-
-    <!-- Airy kinetic typography interludes (b1 zoom-out, b2 zoom-in) -->
+    <!-- Airy kinetic typography interludes (v1 opening, v2 question — ZERO blank gaps!) -->
     <div id="type-layer">
       <div id="type-star"></div>
       <div id="type-headline"></div>
     </div>
 
-    <!-- Vertical checkmark marquee (b11) -->
-    <div id="marquee-layer">
-      <div id="marquee-track"></div>
-    </div>
-
-    <!-- Flat circular iris + halftone wipe canvas -->
+    <!-- Flat circular iris wipe canvas -->
     <canvas id="wipe-canvas" width="1920" height="1080"></canvas>
   </div>
 

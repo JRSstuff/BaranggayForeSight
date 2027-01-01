@@ -1,11 +1,11 @@
 {
-  "title": "BarangayForesight 16:9 Launch Promo",
+  "title": "BarangayForesight 16:9 Launch Video",
   "voice": "am_michael",
-  "speed": 1.14,
+  "speed": 1.16,
   "bpm": 120,
   "beatSnap": 0.5,
   "lead": 0.25,
-  "gap": 0.18,
+  "gap": 0.16,
   "outro": 2.25,
   "music": "saas-groove",
   "width": 1920,
@@ -13,69 +13,63 @@
   "fps": 30,
   "lines": [
     {
-      "id": "b1",
-      "text": "One budget edit. One paper typo can trigger an audit finding.",
-      "speak": "One budget edit. One paper typo can trigger an audit finding.",
+      "id": "v1",
+      "text": "Barangay offices still run on paper logbooks and spreadsheets. One wrong edit can turn into an audit headache.",
+      "speak": "Barangay offices still run on paper logbooks and spreadsheets. One wrong edit can turn into an audit headache.",
       "gap": 0.16
     },
     {
-      "id": "b2",
-      "text": "How do you catch it before anyone signs?",
-      "speak": "How do you catch it before anyone signs?",
+      "id": "v2",
+      "text": "How do you catch mistakes before anyone signs?",
+      "speak": "How do you catch mistakes before anyone signs?",
       "gap": 0.22
     },
     {
-      "id": "b3",
+      "id": "v3",
       "text": "Meet BarangayForesight.",
       "speak": "Meet Barangay Foresight.",
-      "gap": 0.20
-    },
-    {
-      "id": "b4",
-      "text": "An AI-assisted, offline-first radar built beside existing barangay workflows.",
-      "speak": "An AI assisted, offline-first radar built beside existing barangay workflows.",
       "gap": 0.18
     },
     {
-      "id": "b5",
-      "text": "Cut the laptop budget from 80,000 to 65,000, and voucher DV-014 flags outdated and over budget instantly.",
-      "speak": "Cut the laptop budget from eighty thousand to sixty-five thousand, and voucher D V zero fourteen flags outdated and over budget instantly.",
+      "id": "v4",
+      "text": "An AI-assisted civic radar that keeps working even when the Wi-Fi drops.",
+      "speak": "An AI assisted civic radar that keeps working even when the Wi-Fi drops.",
       "gap": 0.18
     },
     {
-      "id": "b6",
-      "text": "Snap any court notice or sheet. AI reads the page and redacts emails, phone numbers, case IDs, and names under RA 10173.",
-      "speak": "Snap any court notice or sheet. AI reads the page and redacts emails, phone numbers, case I Ds, and names under Republic Act ten one seventy-three.",
+      "id": "v5",
+      "text": "Lower one budget mid-year, and every pending request updates live, catching an over-budget check before a single peso leaves.",
+      "speak": "Lower one budget mid-year, and every pending request updates live, catching an over-budget check before a single peso leaves.",
       "gap": 0.18
     },
     {
-      "id": "b7",
-      "text": "Every record carries a locked fingerprint. One click spots any outside change.",
-      "speak": "Every record carries a locked fingerprint. One click spots any outside change.",
+      "id": "v6",
+      "text": "Snap any paper photo. AI reads it, automatically redacts private details, and moves straight on.",
+      "speak": "Snap any paper photo. AI reads it, automatically redacts private details, and moves straight on.",
       "gap": 0.18
     },
     {
-      "id": "b8",
-      "text": "Ask the AI assistant in English, Bisaya, or Tagalog to check live records and highlight flagged vouchers.",
-      "speak": "Ask the AI assistant in English, Bisaya, or Tagalog to check live records and highlight flagged vouchers.",
+      "id": "v7",
+      "text": "Every record carries a locked digital seal. Change one number outside the app, and one click spots it.",
+      "speak": "Every record carries a locked digital seal. Change one number outside the app, and one click spots it.",
       "gap": 0.18
     },
     {
-      "id": "b9",
-      "text": "For council day, AI builds one complete A4 brief: what is happening, what might happen next, and what to do now.",
-      "speak": "For council day, AI builds one complete A-4 brief: what is happening, what might happen next, and what to do now.",
+      "id": "v8",
+      "text": "Ask the AI assistant in English, Bisaya, or Tagalog to check live spending and flag problems fast.",
+      "speak": "Ask the AI assistant in English, Bisaya, or Tagalog to check live spending and flag problems fast.",
       "gap": 0.18
     },
     {
-      "id": "b10",
-      "text": "Switch to Bisaya in one click, or open it on mobile.",
-      "speak": "Switch to Bisaya in one click, or open it on mobile.",
+      "id": "v9",
+      "text": "Before council day, AI builds one clean A4 brief: what's happening, what's next, and what to do now. Switch languages or view it on your phone.",
+      "speak": "Before council day, AI builds one clean A-4 brief: what's happening, what's next, and what to do now. Switch languages or view it on your phone.",
       "gap": 0.22
     },
     {
-      "id": "b11",
-      "text": "AI-assisted. Offline-ready. Never blocks signing. BarangayForesight. Clear numbers for every barangay hall.",
-      "speak": "AI assisted. Offline-ready. Never blocks signing. Barangay Foresight. Clear numbers for every barangay hall.",
+      "id": "v10",
+      "text": "BarangayForesight. Clear numbers for every barangay hall.",
+      "speak": "Barangay Foresight. Clear numbers for every barangay hall.",
       "gap": 0.20
     }
   ]
