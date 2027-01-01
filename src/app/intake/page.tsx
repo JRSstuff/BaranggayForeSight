@@ -307,7 +307,7 @@ export default function IntakePage() {
   };
 
   const handleRegisterDocument = async () => {
-    if (!result) return;
+    if (!result || registering || registeredDoc) return;
     const trimmedPeriod = editPeriod.trim();
     if (trimmedPeriod.length < 2) {
       const msg = "Enter the period this paper covers.";
@@ -790,12 +790,12 @@ export default function IntakePage() {
               </p>
               <button
                 type="button"
-                disabled={registering}
+                disabled={registering || Boolean(registeredDoc)}
                 onClick={() => void handleRegisterDocument()}
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-6 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
               >
                 <LockKeyhole className="h-4 w-4" />
-                {registering ? "Saving..." : "Save"}
+                {registering ? "Saving..." : registeredDoc ? "Saved" : "Save"}
               </button>
             </div>
 
@@ -815,6 +815,9 @@ export default function IntakePage() {
                         : "Photo saved on this PC"}
                     </p>
                   )}
+                  <p className="text-xs text-[var(--md-sys-color-on-primary-container)]">
+                    To save another copy, read the paper again.
+                  </p>
                 </div>
                 <Link
                   href="/ledger"

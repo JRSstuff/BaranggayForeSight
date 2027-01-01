@@ -6,6 +6,7 @@ This file lists updates for BarangayForesight. The project uses pre-release vers
 
 Current testing build.
 
+- Prevented duplicate saves from a single `/intake` extraction: `Save` is disabled and labeled `Saved` once a record is saved, `handleRegisterDocument` returns early if already saving or saved, and the saved panel instructs the user to read the paper again to save another copy.
 - Stopped `/intake` and document extraction from defaulting missing periods to `CY 2026`; now returns an empty period when absent, validates Gemini's extracted year against the source text, requires a period before saving, and builds fallback reference numbers with the current year.
 - Added clear client-side size limit messages on `/intake` for images/PDFs over 6 MB (checked before reading) and text over 40,000 characters (checked before calling `/api/ocr`).
 - Fixed `/intake` state reset when switching files or loading samples: immediately clears previous extraction results, saved status, errors, file data, and `attestedNoPii`, clears file-loaded `rawText` while preserving typed/pasted text, resets file input value for re-selecting the same file, and ignores stale async file-read, OCR, and save responses.
