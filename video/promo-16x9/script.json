@@ -1,12 +1,12 @@
 {
   "title": "BarangayForesight 16:9 Launch Video",
   "voice": "am_michael",
-  "speed": 1.16,
+  "speed": 1.04,
   "bpm": 120,
   "beatSnap": 0.5,
-  "lead": 0.25,
-  "gap": 0.16,
-  "outro": 2.25,
+  "lead": 0.30,
+  "gap": 0.65,
+  "outro": 2.60,
   "music": "saas-groove",
   "width": 1920,
   "height": 1080,
@@ -14,62 +14,62 @@
   "lines": [
     {
       "id": "v1",
-      "text": "Barangay offices still run on paper logbooks and spreadsheets. One wrong edit can turn into an audit headache.",
-      "speak": "Barangay offices still run on paper logbooks and spreadsheets. One wrong edit can turn into an audit headache.",
-      "gap": 0.16
+      "text": "Every month, barangay treasurers and captains stake their names on paper logbooks and crowded spreadsheets. One small formula mistake, and a clean project turns into an audit nightmare.",
+      "speak": "Every month, barangay treasurers and captains stake their names on paper logbooks and crowded spreadsheets. One small formula mistake, and a clean project turns into an audit nightmare.",
+      "gap": 0.55
     },
     {
       "id": "v2",
-      "text": "How do you catch mistakes before anyone signs?",
-      "speak": "How do you catch mistakes before anyone signs?",
-      "gap": 0.22
+      "text": "What if you could catch every mistake before a single check is signed?",
+      "speak": "What if you could catch every mistake before a single check is signed?",
+      "gap": 0.55
     },
     {
       "id": "v3",
       "text": "Meet BarangayForesight.",
       "speak": "Meet Barangay Foresight.",
-      "gap": 0.18
+      "gap": 0.70
     },
     {
       "id": "v4",
-      "text": "One live radar flags over-budget vouchers, expiring funds, and spreadsheet errors the second you open it.",
-      "speak": "One live radar flags over-budget vouchers, expiring funds, and spreadsheet errors the second you open it.",
-      "gap": 0.18
+      "text": "Open one calm screen, and the numbers speak clearly. Over-budget requests, expiring disaster funds, and spreadsheet misprints stand out right away.",
+      "speak": "Open one calm screen, and the numbers speak clearly. Over-budget requests, expiring disaster funds, and spreadsheet misprints stand out right away.",
+      "gap": 0.75
     },
     {
       "id": "v5",
-      "text": "Lower one budget mid-year, and every pending request updates live, catching an over-budget check before a single peso leaves.",
-      "speak": "Lower one budget mid-year, and every pending request updates live, catching an over-budget check before a single peso leaves.",
-      "gap": 0.18
+      "text": "When the council lowers a budget mid-year, every pending request updates live right in front of you. You spot the shortfall instantly, before a single peso leaves the hall.",
+      "speak": "When the council lowers a budget mid-year, every pending request updates live right in front of you. You spot the shortfall instantly, before a single peso leaves the hall.",
+      "gap": 0.80
     },
     {
       "id": "v6",
-      "text": "Snap any paper photo. AI reads it, automatically redacts private details, and moves straight on.",
-      "speak": "Snap any paper photo. AI reads it, automatically redacts private details, and moves straight on.",
-      "gap": 0.18
+      "text": "Snap a photo of any paper notice. AI reads the details, hides private citizen information automatically, and keeps your records clean.",
+      "speak": "Snap a photo of any paper notice. AI reads the details, hides private citizen information automatically, and keeps your records clean.",
+      "gap": 0.80
     },
     {
       "id": "v7",
-      "text": "Every record carries a locked digital seal. Change one number outside the app, and one click spots it.",
-      "speak": "Every record carries a locked digital seal. Change one number outside the app, and one click spots it.",
-      "gap": 0.18
+      "text": "Every saved ordinance carries a locked digital seal. If a single peso changes outside the app, one click catches it on the spot.",
+      "speak": "Every saved ordinance carries a locked digital seal. If a single peso changes outside the app, one click catches it on the spot.",
+      "gap": 0.80
     },
     {
       "id": "v8",
-      "text": "Ask the AI assistant in English, Bisaya, or Tagalog to check live spending and flag problems fast.",
-      "speak": "Ask the AI assistant in English, Bisaya, or Tagalog to check live spending and flag problems fast.",
-      "gap": 0.18
+      "text": "Need a quick answer before session? Ask the AI assistant in English, Bisaya, or Tagalog, and get the exact numbers in seconds.",
+      "speak": "Need a quick answer before session? Ask the AI assistant in English, Bisaya, or Tagalog, and get the exact numbers in seconds.",
+      "gap": 0.80
     },
     {
       "id": "v9",
-      "text": "Before council day, AI builds one clean A4 brief: what's happening, what's next, and what to do now. Switch languages or view it on your phone.",
-      "speak": "Before council day, AI builds one clean A-4 brief: what's happening, what's next, and what to do now. Switch languages or view it on your phone.",
-      "gap": 0.22
+      "text": "Before council day begins, AI builds one clean A4 brief: what's happening, what's next, and what to do now. Switch languages in one tap, or read it right from your phone.",
+      "speak": "Before council day begins, AI builds one clean A-4 brief: what's happening, what's next, and what to do now. Switch languages in one tap, or read it right from your phone.",
+      "gap": 0.65
     },
     {
       "id": "v10",
-      "text": "BarangayForesight. Clear numbers for every barangay hall.",
-      "speak": "Barangay Foresight. Clear numbers for every barangay hall.",
+      "text": "BarangayForesight. Clear numbers, honest records, and peace of mind for every barangay hall.",
+      "speak": "Barangay Foresight. Clear numbers, honest records, and peace of mind for every barangay hall.",
       "gap": 0.20
     }
   ]
