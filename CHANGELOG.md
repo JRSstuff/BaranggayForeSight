@@ -6,6 +6,7 @@ This file lists updates for BarangayForesight. The project uses pre-release vers
 
 Current testing build.
 
+- Updated offline period extraction (`parseDeterministicExtraction`) to recognize `FY` periods and hyphenated `CY-`/`FY-` years (normalized to a space), while ignoring `CY`/`FY` preceded by a hyphen (such as `REF-CY-2026`).
 - Ignored years embedded inside letter-prefixed hyphenated reference codes (such as `PR-2026-089` or `DV-2026-014`) and inside larger numbers (such as `PHP 120260.00`) when validating Gemini's extracted period against the source text, while keeping `CY-`/`FY-` codes, month-year dates (such as `Jan-2027`, `Sept-2027`, or `October-2027`), `CY2027`, and ISO dates.
 - Prevented duplicate saves from a single `/intake` extraction: `Save` is disabled and labeled `Saved` once a record is saved, `handleRegisterDocument` returns early if already saving or saved, and the saved panel instructs the user to read the paper again to save another copy.
 - Stopped `/intake` and document extraction from defaulting missing periods to `CY 2026`; now returns an empty period when absent, validates Gemini's extracted year against the source text, requires a period before saving, and builds fallback reference numbers with the current year.

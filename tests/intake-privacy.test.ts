@@ -534,4 +534,44 @@ describe("RA 10173 intake privacy gaps", () => {
     expect(result.aiMode).toBe("GEMINI_FLASH");
     expect(result.extracted.period).toBe("CY 2027");
   });
+
+  it("returns FY 2027 offline when text contains FY 2027", async () => {
+    const result = await extractDocumentWithGemini({
+      rawText: "Annual budget summary for FY 2027.",
+      offlineMode: true,
+    });
+
+    expect(result.aiMode).toBe("OFFLINE_DETERMINISTIC");
+    expect(result.extracted.period).toBe("FY 2027");
+  });
+
+  it("returns FY 2027 offline when text contains FY-2027", async () => {
+    const result = await extractDocumentWithGemini({
+      rawText: "Annual budget summary for FY-2027.",
+      offlineMode: true,
+    });
+
+    expect(result.aiMode).toBe("OFFLINE_DETERMINISTIC");
+    expect(result.extracted.period).toBe("FY 2027");
+  });
+
+  it("returns CY 2027 offline when text contains CY-2027", async () => {
+    const result = await extractDocumentWithGemini({
+      rawText: "Annual budget summary for CY-2027.",
+      offlineMode: true,
+    });
+
+    expect(result.aiMode).toBe("OFFLINE_DETERMINISTIC");
+    expect(result.extracted.period).toBe("CY 2027");
+  });
+
+  it("returns empty period offline when text only contains REF-CY-2026", async () => {
+    const result = await extractDocumentWithGemini({
+      rawText: "Reference code REF-CY-2026 only.",
+      offlineMode: true,
+    });
+
+    expect(result.aiMode).toBe("OFFLINE_DETERMINISTIC");
+    expect(result.extracted.period).toBe("");
+  });
 });

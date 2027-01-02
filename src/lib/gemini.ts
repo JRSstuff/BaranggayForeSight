@@ -333,7 +333,12 @@ function parseDeterministicExtraction(
   const refMatch = redactedText.match(
     /(?:REF(?:\s*NO\.?)?|DV|PR|ORD|MEMO|BFR)[-\s:#]*([A-Z0-9-]{4,24})/i
   );
-  const periodMatch = redactedText.match(/\b(Q[1-4]\s*20\d{2}|CY\s*20\d{2})\b/i);
+  const periodMatch = redactedText.match(
+    /\b(Q[1-4]\s*20\d{2})\b|(?<!-)\b((?:CY|FY)(?:[-\s]*)20\d{2})\b/i
+  );
+  const extractedPeriod = periodMatch
+    ? (periodMatch[1] || periodMatch[2]).replace(/-/g, " ").toUpperCase()
+    : "";
   const firstLine =
     redactedText
       .split(/\r?\n/)
@@ -358,7 +363,7 @@ function parseDeterministicExtraction(
         : firstLine.slice(0, 90),
     docType,
     office,
-    period: periodMatch ? periodMatch[1].toUpperCase() : "",
+    period: extractedPeriod,
     refNo: refMatch
       ? refMatch[1].toUpperCase()
       : `DOC-${Date.now().toString().slice(-5)}`,
